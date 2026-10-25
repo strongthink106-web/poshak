@@ -1,0 +1,510 @@
+(async()=>{
+const SYNC=["extra","hide","pst","cfg","site","ofr","demo","hero","txt","vis","slides","pages","ord"];let REM={},API_OK=false,CSRF="",ME={admin:false};
+try{const r=await fetch("/api/state",{credentials:"same-origin"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){REM=await r.json();API_OK=true;try{ME=await(await fetch("/api/me",{credentials:"same-origin"})).json()}catch(e){}CSRF=ME.csrf||""}}catch(e){}
+
+const CFG={shop:"Fashion House",addr:"আপনার দোকানের ঠিকানা, শহর",tel:"01XXXXXXXXX",wa:"8801XXXXXXXXX",email:"info@yourshop.com"};
+const RAW=[
+// [ক্যাটাগরি, নাম, অবস্থা(new/sale), ইম্পোর্টেড, দাম, আগের দাম, ছবির ধরন, মূল রং, সাইজ, রং, ফ্যাব্রিক, ফিট/স্টাইল, শ্রেণি, স্টক, রেটিং, রিভিউ]
+["শার্ট","প্রিমিয়াম কটন ফর্মাল শার্ট","new",0,1450,1850,"shirt","#1e3a8a","M,L,XL,XXL","নেভি:#1e3a8a,সাদা:#f8fafc,আকাশি:#7dd3fc","১০০% কটন","রেগুলার ফিট","পুরুষ",24,4.6,112],
+["শার্ট","চেক ক্যাজুয়াল শার্ট","new",0,1190,0,"shirt","#b91c1c","M,L,XL","লাল চেক:#b91c1c,সবুজ চেক:#15803d","কটন ব্লেন্ড","স্লিম ফিট","পুরুষ",15,4.4,63],
+["টি-শার্ট","পোলো টি-শার্ট","new",0,690,850,"tee","#0f766e","S,M,L,XL,XXL","টিল:#0f766e,কালো:#111827,মেরুন:#7f1d1d,সাদা:#f8fafc","পিকে কটন","রেগুলার ফিট","পুরুষ",40,4.7,204],
+["টি-শার্ট","গ্রাফিক রাউন্ড-নেক টি-শার্ট","new",0,490,0,"tee","#475569","S,M,L,XL","ছাই:#475569,কালো:#111827","জার্সি কটন","রিল্যাক্সড ফিট","পুরুষ",52,4.3,91],
+["পাঞ্জাবি","এমব্রয়ডারি ঈদ পাঞ্জাবি","new",0,3250,3990,"panjabi","#fef3c7","M,L,XL,XXL","ক্রিম:#fef3c7,নেভি:#1e3a8a,মেরুন:#7f1d1d","ভিসকস ব্লেন্ড","রেগুলার ফিট","পুরুষ",12,4.8,88],
+["পাঞ্জাবি","সলিড কটন পাঞ্জাবি","new",0,1890,0,"panjabi","#0e7490","M,L,XL","টিল:#0e7490,কালো:#111827,সাদা:#f8fafc","কটন","রেগুলার ফিট","পুরুষ",20,4.5,57],
+["জিন্স","স্লিম ফিট ডেনিম জিন্স","new",1,2150,2650,"jeans","#1e3a8a","30,32,34,36","ডার্ক ব্লু:#1e3a8a,ব্ল্যাক:#111827","স্ট্রেচ ডেনিম","স্লিম ফিট","পুরুষ",18,4.5,140],
+["জিন্স","হাই-ওয়েস্ট জিন্স (মহিলা)","new",0,2290,0,"jeans","#60a5fa","28,30,32","লাইট ব্লু:#60a5fa,ডার্ক ব্লু:#1e3a8a","ডেনিম","হাই-ওয়েস্ট","মহিলা",9,4.4,42],
+["শাড়ি","জামদানি স্টাইল সফট শাড়ি","new",0,4850,5900,"saree","#be123c","ফ্রি সাইজ","লাল:#be123c,সবুজ:#047857,নীল:#1d4ed8","সফট কটন–সিল্ক ব্লেন্ড","৬ গজ + ব্লাউজ পিস","মহিলা",7,4.9,76],
+["শাড়ি","কাতান স্টাইল বিয়ের শাড়ি","new",0,8900,10500,"saree","#7f1d1d","ফ্রি সাইজ","মেরুন:#7f1d1d,গোল্ডেন:#b45309","কাতান ব্লেন্ড","৬ গজ + ব্লাউজ পিস","মহিলা",4,4.8,33],
+["শাড়ি","প্রিন্টেড ক্যাজুয়াল সুতি শাড়ি","new",0,1650,0,"saree","#0f766e","ফ্রি সাইজ","টিল:#0f766e,হলুদ:#ca8a04","সুতি","৬ গজ","মহিলা",22,4.3,59],
+["থ্রি-পিস","এমব্রয়ডারি থ্রি-পিস (আনস্টিচড)","new",0,3450,4200,"dress","#7e22ce","ফ্রি সাইজ","বেগুনি:#7e22ce,পিঙ্ক:#db2777","জর্জেট","কামিজ + সালোয়ার + ওড়না","মহিলা",11,4.6,49],
+["থ্রি-পিস","সুতির প্রিন্টেড থ্রি-পিস","sale",0,1890,2490,"dress","#ea580c","ফ্রি সাইজ","কমলা:#ea580c,সবুজ:#15803d","সুতি","কামিজ + সালোয়ার + ওড়না","মহিলা",30,4.2,71],
+["কুর্তি","ডেইলি ওয়্যার কটন কুর্তি","new",0,1250,1590,"dress","#0891b2","S,M,L,XL","আকাশি:#0891b2,গোলাপি:#db2777,সাদা:#f8fafc","কটন","স্ট্রেইট কাট","মহিলা",26,4.5,98],
+["শিশুদের","ছেলেদের পাঞ্জাবি সেট (২–৮ বছর)","new",0,1190,1490,"kids","#1d4ed8","২-৩ বছর,৪-৫ বছর,৬-৮ বছর","নীল:#1d4ed8,সাদা:#f8fafc","কটন","রেগুলার","শিশু",14,4.7,37],
+["শিশুদের","মেয়েদের পার্টি ফ্রক","new",0,1390,0,"kids","#db2777","২-৩ বছর,৪-৫ বছর,৬-৮ বছর","পিঙ্ক:#db2777,লাল:#dc2626","নেট ও কটন","ফ্লেয়ার্ড","শিশু",10,4.8,52],
+["জ্যাকেট","উইন্টার পাফার জ্যাকেট","new",1,3890,4800,"jacket","#111827","M,L,XL,XXL","কালো:#111827,নেভি:#1e3a8a,অলিভ:#4d7c0f","ওয়াটার-রেজিস্ট্যান্ট নাইলন","রেগুলার","পুরুষ",8,4.6,44],
+["টি-শার্ট","ওভারসাইজড টি-শার্ট (মহিলা)","sale",0,590,890,"tee","#f472b6","S,M,L","গোলাপি:#f472b6,সাদা:#f8fafc,কালো:#111827","জার্সি কটন","ওভারসাইজড","মহিলা",0,4.4,80]
+];
+const BASE=RAW.map((r,i)=>({id:i,b:r[0],m:r[1],c:r[2],imp:!!r[3],p:r[4],o:r[5],t:r[6],col:r[7],sz:r[8],clr:r[9],fab:r[10],fit:r[11],cat:r[12],stk:r[13],r:r[14],n:r[15],d:1}));
+const esc=s=>String(s).replace(/[<>&"'`]/g,"");
+const ls=(k,d)=>{if(API_OK&&SYNC.includes(k)){const v=REM[k];return v===undefined?d:v}try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{if(API_OK&&SYNC.includes(k)){REM[k]=v;queueSave();return true}try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let sq;function queueSave(){clearTimeout(sq);sq=setTimeout(async()=>{try{const r=await fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify(REM)});
+  if(r.ok)toast("☁️ সার্ভারে সংরক্ষিত");else if(r.status===401){ADM=false;render();toast("সেশন শেষ – আবার লগইন করুন")}else{const j=await r.json().catch(()=>({}));toast("⚠️ "+(j.error||"সংরক্ষণ হয়নি"))}}catch(e){toast("⚠️ ইন্টারনেট সমস্যা – সংরক্ষণ হয়নি")}},500)}
+function apiLogout(){fetch("/api/logout",{method:"POST",headers:{"x-csrf-token":CSRF},credentials:"same-origin"}).catch(()=>{})}
+let ADM=false;try{ADM=sessionStorage.getItem("adm")==="1"}catch(e){}if(API_OK)ADM=!!ME.admin;
+let EXTRA=ls("extra",[]),HIDE=ls("hide",[]),P=[];
+Object.assign(CFG,ls("cfg",{}));
+let PS=ls("pst",{}),CQ=ls("cq",{}),DEMO=ls("demo","1"),PEND=[];const build=()=>{P=BASE.filter(b=>!EXTRA.some(e=>e.id===b.id)).concat(EXTRA).filter(p=>!HIDE.includes(p.id)&&!(p.d&&DEMO==="0")&&(ADM||!(PS[p.id]&&PS[p.id].h)))};
+const byId=id=>P.find(p=>p.id===id);
+build();
+let BR=["শার্ট","টি-শার্ট","পাঞ্জাবি","জিন্স","শাড়ি","থ্রি-পিস","কুর্তি","শিশুদের"];
+const ICON={"শার্ট":"👔","টি-শার্ট":"👕","পাঞ্জাবি":"🥼","জিন্স":"👖","শাড়ি":"🥻","থ্রি-পিস":"👗","কুর্তি":"👚","শিশুদের":"🧒","জ্যাকেট":"🧥"};
+let CONDS=[["all","সব"],["new","নতুন আগমন"],["sale","সেল / ক্লিয়ারেন্স"],["local","দেশি"],["imp","ইম্পোর্টেড"]];
+let RANGES=[["সব বাজেট",0,Infinity],["৳500 এর নিচে",0,500],["৳500 – 1k",500,1000],["৳1k – 2k",1000,2000],["৳2k – 5k",2000,5000],["৳5k+",5000,Infinity]];
+let LIM=6;
+const S={q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false};
+let cart=[];
+try{cart=(JSON.parse(localStorage.getItem("cart2")||"[]")||[]).filter(x=>x&&Number.isInteger(x.id)&&x.q>0)}catch(e){}
+const $=id=>document.getElementById(id);
+const fmt=n=>"৳ "+n.toLocaleString("en-IN");
+const bn=n=>n.toLocaleString("en-IN");
+const save=()=>{try{localStorage.setItem("cart2",JSON.stringify(cart))}catch(e){}};
+function addToCart(id,sz,cl){const k=cart.find(x=>x.id===id&&x.sz===sz&&x.cl===cl);if(k)k.q=Math.min(9,k.q+1);else cart.push({id,sz,cl,q:1});save()}
+
+let _id=0;
+const shade=(h,a)=>{const n=parseInt(h.slice(1),16)||0,f=x=>Math.max(0,Math.min(255,Math.round(x+a)));return"#"+[n>>16,n>>8&255,n&255].map(x=>f(x).toString(16).padStart(2,"0")).join("")};
+const TYPES={tee:"টি-শার্ট",shirt:"শার্ট",panjabi:"পাঞ্জাবি",jeans:"জিন্স / প্যান্ট",saree:"শাড়ি",dress:"থ্রি-পিস / কুর্তি",kids:"শিশুদের পোশাক",jacket:"জ্যাকেট"};
+const isImg=c=>/^(https?:|data:|\/api\/img\/)/.test(c);
+const SIL={tee:"M30 22L42 16Q50 25 58 16L70 22L91 41L81 53L70 47V103H30V47L19 53L9 41Z",shirt:"M30 19L42 14L50 26L58 14L70 19L93 52L83 62L70 47V105H30V47L17 62L7 52Z",
+ panjabi:"M33 13L44 9Q50 18 56 9L67 13L88 45L78 54L68 40L71 113H29L32 40L22 54L12 45Z",jeans:"M28 10H72L74 42L70 112H52L50 46L48 112H30L26 42Z",
+ saree:"M16 10Q50 2 84 10L88 106Q50 116 12 106Z",dress:"M38 12L45 9Q50 17 55 9L62 12L67 38L86 108H14L33 38Z",
+ kids:"M37 17L44 13Q50 20 56 13L63 17L72 33L65 40L63 35L77 99H23L37 35L35 40L28 33Z",jacket:"M25 16L42 10Q50 22 58 10L75 16L95 60L85 71L75 53V104H25V53L15 71L5 60Z"};
+function garment(c,t,v){
+  if(isImg(c))return `<img src="${c.replace(/"/g,"%22")}" alt="${esc(TYPES[t]||"পণ্য")}" loading="lazy" data-b="${esc(t||"")}" class="h-full w-full object-contain">`;
+  const k=++_id,ty=SIL[t]?t:"tee",c0=/^#[0-9a-f]{6}$/i.test(c)?c:"#6b7280",hi=shade(c0,52),lo=shade(c0,-62),ln=shade(c0,-40),b=v==="b",
+  tn=(x)=>`stroke="${ln}" stroke-width="${x}" fill="none" stroke-linecap="round"`,btn=ys=>ys.map(y=>`<circle cx="50" cy="${y}" r="1.3" fill="${lo}"/>`).join("");
+  const det={
+   tee:b?`<path d="M42 16Q50 21 58 16" ${tn(2)}/><path d="M30 47Q50 51 70 47" ${tn(.7)} opacity=".5"/>`:`<path d="M42 16Q50 27 58 16" ${tn(2.6)}/><path d="M30 47Q50 52 70 47" ${tn(.7)} opacity=".5"/>`,
+   shirt:b?`<path d="M42 14L50 22L58 14" ${tn(1.6)}/><path d="M50 22V105" ${tn(.8)} opacity=".6"/><path d="M33 40Q50 46 67 40" ${tn(.8)} opacity=".6"/>`:`<path d="M42 14L50 26L44 31L36 22Z" fill="${hi}" stroke="${ln}" stroke-width=".8"/><path d="M58 14L50 26L56 31L64 22Z" fill="${hi}" stroke="${ln}" stroke-width=".8"/><path d="M50 26V105" ${tn(.9)}/>${btn([38,52,66,80,94])}<rect x="55" y="50" width="11" height="12" rx="1.5" ${tn(.8)}/>`,
+   panjabi:b?`<path d="M44 9Q50 14 56 9" ${tn(1.8)}/><path d="M50 14V113" ${tn(.8)} opacity=".5"/>`:`<rect x="46" y="14" width="8" height="54" rx="2" fill="${hi}" opacity=".6"/><path d="M44 9Q50 18 56 9" ${tn(2)}/>${btn([24,36,48,60])}<path d="M30 108H70" ${tn(1)} opacity=".6"/><path d="M33 100Q50 104 67 100" ${tn(.8)} opacity=".5"/>`,
+   jeans:`<rect x="27" y="10" width="46" height="7" fill="${lo}" opacity=".55"/>${b?`<path d="M31 24Q40 34 49 24M51 24Q60 34 69 24" ${tn(1)} stroke-dasharray="2 1.6"/>`:`<path d="M50 17V46" ${tn(.9)}/><path d="M33 20Q40 32 46 22M67 20Q60 32 54 22" ${tn(1)} stroke-dasharray="2 1.6"/>`}<path d="M31 100H48M52 100H69" ${tn(.8)} opacity=".6"/>`,
+   saree:`<path d="M16 10Q50 2 84 10L88 106Q50 116 12 106Z" fill="url(#g${k})"/><path d="M28 12V108M40 10V110M52 9V112M64 10V110M76 12V108" ${tn(.7)} opacity=".35"/><path d="M12 100Q50 110 88 100L88 106Q50 116 12 106Z" fill="#fcd34d" opacity=".95"/><path d="M16 10L50 6L88 82V106Z" fill="${lo}" opacity=".32"/><path d="M50 6L88 82" stroke="#fcd34d" stroke-width="3.2" opacity=".95"/>`,
+   dress:b?`<path d="M45 9Q50 13 55 9" ${tn(1.6)}/><path d="M50 12V108" ${tn(.8)} opacity=".5"/><path d="M36 50Q50 54 64 50" ${tn(.9)} opacity=".6"/>`:`<path d="M45 9Q50 20 55 9" ${tn(2)}/><path d="M36 50Q50 55 64 50" ${tn(1)} opacity=".7"/><path d="M18 100Q50 106 82 100" ${tn(1.4)} opacity=".6"/><circle cx="44" cy="74" r="2" fill="${hi}"/><circle cx="58" cy="82" r="2" fill="${hi}"/><circle cx="48" cy="92" r="2" fill="${hi}"/><circle cx="62" cy="66" r="1.6" fill="${hi}"/>`,
+   kids:`<path d="M44 13Q50 22 56 13" ${tn(1.8)}/><path d="M25 92Q50 98 75 92" ${tn(1.4)} opacity=".6"/>${b?"":`<path d="M50 52l2 4 4.5.6-3.3 3 .9 4.4-4.1-2.2-4.1 2.2.9-4.4-3.3-3 4.5-.6z" fill="${hi}"/>`}`,
+   jacket:b?`<path d="M42 10Q50 20 58 10" ${tn(2.4)}/><path d="M25 40H75M25 62H75M25 84H75" ${tn(.8)} opacity=".4"/>`:`<path d="M42 10Q50 22 58 10" ${tn(2.6)}/><path d="M50 20V104" stroke="${lo}" stroke-width="1.6" stroke-dasharray="1.6 1.4"/><path d="M25 42H44M56 42H75M25 64H44M56 64H75M25 86H44M56 86H75" ${tn(.8)} opacity=".4"/><rect x="29" y="66" width="12" height="2" rx="1" fill="${lo}" opacity=".6"/><rect x="59" y="66" width="12" height="2" rx="1" fill="${lo}" opacity=".6"/>`}[ty];
+  const hang=["saree","jeans"].includes(ty)?"":`<path d="M50 9Q50 3 55 3Q59 3 59 7M26 24L50 9L74 24" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-linecap="round"/>`;
+  const body=ty==="saree"?"":`<path d="${SIL[ty]}" fill="url(#g${k})" stroke="${ln}" stroke-width=".9" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 100 120" class="h-full w-full" role="img" aria-label="${esc(TYPES[ty])}"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${c0}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs><ellipse cx="50" cy="116" rx="30" ry="2.6" fill="#000" opacity=".12"/>${hang}${body}${det}</svg>`}
+const viewsOf=(p,c)=>p.imgs&&p.imgs.length?p.imgs.map(u=>[u,p.t]):(isImg(p.col)?[[p.col,p.t]]:[[c||p.col,p.t,"f"],[c||p.col,p.t,"b"]]);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.dataset.b!==undefined){const d=document.createElement("div");d.className="h-full w-full";d.innerHTML=garment("#6b7280",t.dataset.b);t.replaceWith(d)}},true);
+const colorsOf=p=>(p.clr||"").split(",").map(s=>{const i=s.lastIndexOf(":");if(i<1)return null;const n=s.slice(0,i).trim(),h=s.slice(i+1).trim();return/^#[0-9a-fA-F]{6}$/.test(h)&&n?{n,h}:null}).filter(Boolean);
+const sizesOf=p=>(p.sz||"").split(",").map(s=>s.trim()).filter(Boolean);
+const stkTxt=p=>p.stk===0?"স্টক শেষ":(p.stk>0&&p.stk<=5?"মাত্র "+p.stk.toLocaleString("en-IN")+" টি বাকি":"");
+const outOf=p=>p.stk===0||!!(PS[p.id]&&PS[p.id].s);
+
+const stars=r=>"★".repeat(Math.round(r))+"☆".repeat(5-Math.round(r));
+
+function filtered(){
+  const w=S.q.split(/\s+/).filter(Boolean);
+  const r=P.filter(p=>{
+    const c=S.c==="all"||(S.c==="new"&&p.c==="new")||(S.c==="sale"&&p.c==="sale")||(S.c==="local"&&!p.imp)||(S.c==="imp"&&p.imp);
+    const hay=[p.b,p.m,p.cat,p.fab,p.fit,p.clr,p.sz,p.t&&TYPES[p.t]].join(" ").toLowerCase();
+    return c&&(!S.b||p.b===S.b)&&p.p>=S.min&&p.p<=S.max&&(!S.deal||p.o>p.p)&&(!S.cat||p.cat===S.cat)&&w.every(x=>hay.includes(x));
+  });
+  if(S.sort==="pa")r.sort((a,b)=>a.p-b.p);else if(S.sort==="pd")r.sort((a,b)=>b.p-a.p);else if(S.sort==="rt")r.sort((a,b)=>b.r-a.r);else if(S.min>0||S.max<Infinity)r.sort((a,b)=>b.p-a.p);
+  return r;
+}
+
+function card(p){
+  const out=outOf(p),cl=colorsOf(p),sz=sizesOf(p),low=stkTxt(p);
+  return `<article data-open="${p.id}" class="card flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white ${PS[p.id]&&PS[p.id].h?"opacity-50":""}">
+    <div class="relative aspect-square bg-gray-50 p-4">
+      <span class="absolute left-2 top-2 rounded-md px-2 py-0.5 text-[11px] font-bold ${p.c==="new"?"bg-emerald-50 text-emerald-700":"bg-rose-50 text-rose-700"}">${p.c==="new"?"নতুন":"সেল"}</span>
+      ${p.imp?`<span class="absolute right-2 top-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 cf-imp">ইম্পোর্টেড</span>`:""}${p.d?`<span class="absolute bottom-2 left-2 rounded-md bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white">DEMO</span>`:""}${out?`<div class="absolute inset-0 flex items-center justify-center bg-white/60"><span class="-rotate-12 rounded-lg bg-rose-600 px-3 py-1 text-sm font-bold text-white">স্টক শেষ</span></div>`:""}${ADM?`<button data-pm="${p.id}" aria-label="অপশন" class="absolute bottom-2 right-2 z-[1] flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg font-bold shadow ring-1 ring-gray-200">⋮</button>`:""}
+      ${garment(p.col,p.t)}
+    </div>
+    <div class="flex flex-1 flex-col p-3">
+      <div class="text-[11px] font-medium text-gray-500 cf-brand">${p.b}${p.cat?" · "+p.cat:""}</div>
+      <h3 class="text-sm font-semibold leading-snug">${p.m}</h3>
+      <div class="mt-1 text-[11px] text-amber-500 cf-rat">${p.r?stars(p.r)+` <span class="text-gray-500">${p.r.toLocaleString("en-IN")} (${bn(p.n)})</span>`:""}</div>
+      <div class="mt-1.5 space-y-1 text-[11px] text-gray-600">
+        ${sz.length?`<div class="cf-sz truncate">📏 ${sz.slice(0,5).join(" · ")}${sz.length>5?" …":""}</div>`:""}
+        ${p.fab?`<div class="cf-fab truncate">🧵 ${p.fab}</div>`:""}
+        ${cl.length?`<div class="cf-clr flex items-center gap-1">${cl.slice(0,5).map(c=>`<span title="${c.n}" class="h-3.5 w-3.5 rounded-full border border-gray-300" style="background:${c.h}"></span>`).join("")}${cl.length>5?`<span class="text-[10px]">+${cl.length-5}</span>`:""}</div>`:""}
+      </div>
+      <div class="mt-auto pt-2">
+        ${low&&!out?`<div class="mb-1 text-[11px] font-semibold text-rose-600">${low}</div>`:""}${p.o>p.p?`<div class="flex items-center gap-1.5 cf-old"><span class="text-xs text-gray-400 line-through">${fmt(p.o)}</span><span class="rounded-md bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold text-rose-600">-${Math.round((1-p.p/p.o)*100)}%</span></div>`:""}<div class="text-base font-bold ${p.o>p.p?"text-rose-600":"text-gray-900"}">${fmt(p.p)}</div>
+        <div class="cf-btn mt-2 w-full rounded-lg border border-gray-900 py-2 text-center text-xs font-semibold text-gray-900">${out?"বিস্তারিত দেখুন":"সাইজ বাছুন ›"}</div>
+      </div>
+    </div></article>`;
+}
+
+function render(){
+  const all=filtered(),list=S.open?all:all.slice(0,LIM);
+  $("grid").innerHTML=list.map(card).join("");
+  $("empty").classList.toggle("hidden",all.length>0);
+  $("count").textContent=bn(all.length)+"টি পণ্য পাওয়া গেছে"+(S.b?" · "+S.b:"")+(S.deal?" · ধামাকা অফার":"");
+  const m=$("more");m.classList.toggle("hidden",all.length<=LIM);m.classList.toggle("flex",all.length>LIM);
+  $("moreT").textContent=S.open?"কম দেখুন":"আরও "+bn(all.length-LIM)+"টি পণ্য দেখুন";
+  $("arr").style.transform=S.open?"rotate(180deg)":"";
+  $("conds").innerHTML=(P.some(p=>p.o>p.p)?`<button class="pill ${S.deal?"on":""}" data-o="1" style="${S.deal?"":"border-color:#f59e0b;color:#b45309;background:#fffbeb"}">🔥 অফার</button>`:"")+CONDS.map(c=>`<button class="pill ${S.c===c[0]?"on":""}" data-c="${c[0]}">${c[1]}</button>`).join("");
+  $("brands").innerHTML=[...new Set([...BR,...P.map(p=>p.b)])].map(b=>`<button data-b="${b}" class="rounded-xl border px-1 py-2.5 text-xs font-semibold transition ${S.b===b?"border-gray-900 bg-gray-900 text-white":"border-gray-200 bg-gray-50 text-gray-800"}"><span class="mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-full text-lg ${S.b===b?"bg-white":"bg-white border border-gray-200"}">${ICON[b]||"🧵"}</span>${b}</button>`).join("");
+  $("ranges").innerHTML=RANGES.map((r,i)=>`<button class="pill ${S.rg===i?"on":""}" data-r="${i}">${r[0]}</button>`).join("");
+  $("dealBtn").textContent=S.deal?"সব পণ্য দেখুন":OFR.btn;
+  const n=cart.reduce((s,x)=>s+x.q,0);
+  $("nav").innerHTML=[
+    ["home","হোম","M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"],
+    ["filter","ফিল্টার","M3 5h18l-7 8v6l-4 2v-8z"],
+    ["cart","কার্ট / বুকিং","M6 7h12l1 13H5zM9 7a3 3 0 016 0"],
+    ["contact","যোগাযোগ","M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z"]
+  ].flatMap((x,i)=>i===2&&ADM?[["settings","Settings","M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"],x]:[x]).map(x=>`<button data-n="${x[0]}" class="flex-1 relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-gray-600 active:text-gray-900"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${x[2]}"/></svg>${tx("nav."+x[0],x[1])}${x[0]==="cart"&&n?`<span class="absolute right-[22%] top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">${bn(n)}</span>`:""}</button>`).join("");
+}
+let ft;const feedback=(dl=400)=>{clearTimeout(ft);ft=setTimeout(()=>{const act=S.q||S.b||S.cat||S.c!=="all"||S.deal||S.min>0||S.max<Infinity;if(!act)return;const n=filtered().length;toast(n?n+"টি পণ্য পাওয়া গেছে ↓":"কোনো পণ্য পাওয়া যায়নি");const el=$("grid").parentElement,top=el.getBoundingClientRect().top;if(n&&(top>innerHeight*.5||top<-40))el.scrollIntoView({behavior:"smooth",block:"start"})},dl)};
+const upd=()=>{S.open=false;render();feedback()};
+
+$("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();upd()});
+$("bud").addEventListener("input",e=>{
+  const v=parseInt(e.target.value,10);S.rg=-1;
+  if(v>0){S.min=0;S.max=v}else{S.min=0;S.max=Infinity;S.rg=0}
+  upd();
+});
+$("conds").onclick=e=>{const o=e.target.closest("[data-o]");if(o){S.deal=!S.deal;upd();return}const b=e.target.closest("[data-c]");if(b){S.c=b.dataset.c;if(S.c==="all")S.deal=false;upd()}};
+$("brands").onclick=e=>{const b=e.target.closest("[data-b]");if(b){S.b=S.b===b.dataset.b?"":b.dataset.b;upd()}};
+$("ranges").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;
+  const i=+b.dataset.r,r=RANGES[i];S.rg=i;S.min=r[1];S.max=r[2];
+  $("bud").value=(r[2]===Infinity||r[2]===0)?"":r[2];upd()};
+$("dealBtn").onclick=()=>{S.deal=!S.deal;upd();if(S.deal)$("grid").scrollIntoView()};
+$("more").onclick=()=>{S.open=!S.open;render();if(!S.open)$("grid").scrollIntoView()};
+$("reset").onclick=()=>{Object.assign(S,{q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false});$("q").value="";$("bud").value="";render()};
+$("grid").onclick=e=>{const pm=e.target.closest("[data-pm]");if(pm){productMenu(+pm.dataset.pm);return}const o=e.target.closest("[data-open]");if(o)showDetail(+o.dataset.open)};
+
+function openSheet(html){$("sheetBody").innerHTML=html;$("sheet").classList.remove("hidden");$("sheet").classList.add("flex")}
+function closeSheet(){$("sheet").classList.add("hidden");$("sheet").classList.remove("flex")}
+function cartSheet(){
+  const items=cart.map((x,i)=>({x,i,p:byId(x.id)})).filter(o=>o.p);
+  if(!items.length){openSheet(`<h3 class="mb-2 text-lg font-bold">কার্ট / বুকিং</h3><p class="py-6 text-center text-gray-500">এখনো কিছু যোগ করা হয়নি।</p>`);return}
+  const hexOf=o=>{const c=colorsOf(o.p).find(c=>c.n===o.x.cl);return isImg(o.p.col)||!c?o.p.col:c.h};
+  const total=items.reduce((s,o)=>s+o.p.p*o.x.q,0),line=o=>`${o.p.b} – ${o.p.m}${o.x.sz?` (সাইজ ${o.x.sz})`:""}${o.x.cl?` (রং ${o.x.cl})`:""} × ${o.x.q}`;
+  const msg=`আসসালামু আলাইকুম, আমি ${CFG.shop} থেকে এই পণ্যগুলো নিতে চাই:\n`+items.map(o=>`• ${line(o)} – ৳${o.p.p*o.x.q}`).join("\n")+`\nমোট: ৳${total}`;
+  openSheet(`<h3 class="mb-3 text-lg font-bold">কার্ট / বুকিং</h3>
+  ${items.map(o=>`<div class="flex items-center gap-3 border-b border-gray-100 py-3"><div class="h-16 w-14 shrink-0 rounded-lg bg-gray-50 p-1">${garment(hexOf(o),o.p.t)}</div><div class="min-w-0 flex-1"><div class="truncate text-sm font-semibold">${o.p.m}</div><div class="text-xs text-gray-500">${o.x.sz?"সাইজ "+o.x.sz:""}${o.x.sz&&o.x.cl?" · ":""}${o.x.cl?"রং "+o.x.cl:""}</div><div class="text-sm font-bold">${fmt(o.p.p*o.x.q)}</div><div class="mt-1 flex items-center gap-2"><button data-qd="${o.i}" aria-label="কমান" class="h-7 w-7 rounded-lg border border-gray-300 font-bold">−</button><span class="w-5 text-center text-sm font-semibold">${o.x.q}</span><button data-qu="${o.i}" aria-label="বাড়ান" class="h-7 w-7 rounded-lg border border-gray-300 font-bold">+</button></div></div><button data-rm="${o.i}" class="text-xs font-medium text-rose-600">সরান</button></div>`).join("")}
+  <div class="flex justify-between py-3 text-base font-bold"><span>মোট</span><span>${fmt(total)}</span></div>
+  <a href="https://wa.me/${CFG.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" class="block rounded-xl bg-emerald-600 py-3 text-center font-semibold text-white">WhatsApp-এ অর্ডার পাঠান</a><div class="mt-2 grid grid-cols-2 gap-2"><a href="mailto:${CFG.email}?subject=${encodeURIComponent("অর্ডার – "+CFG.shop)}&body=${encodeURIComponent(msg)}" class="rounded-xl border-2 border-blue-200 bg-blue-50 py-3 text-center font-semibold text-blue-700">✉️ ইমেইলে পাঠান</a><a href="tel:${CFG.tel}" class="rounded-xl border border-gray-900 py-3 text-center font-semibold">📞 কল করুন</a></div>
+  <p class="mt-2 text-center text-xs text-gray-500">ডেমো অর্ডার: অনলাইন পেমেন্ট নেই। দোকানে এসে বা ডেলিভারির সময় পেমেন্টের নিয়ম দোকানে জানুন।</p>`);
+}
+function contactSheet(){
+  const m=`আসসালামু আলাইকুম, আমি ${CFG.shop}-এর পণ্য সম্পর্কে জানতে চাই।`;
+  openSheet(`<h3 class="mb-1 text-lg font-bold">${CFG.shop}</h3><p class="mb-4 text-sm text-gray-600">📍 ${CFG.addr}</p>
+  <div class="grid grid-cols-2 gap-3">
+   <a href="tel:${CFG.tel}" class="rounded-xl border border-gray-900 py-3 text-center font-semibold">📞 কল করুন</a>
+   <a href="https://wa.me/${CFG.wa}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener" class="rounded-xl bg-emerald-600 py-3 text-center font-semibold text-white">💬 WhatsApp</a>
+   <a href="mailto:${CFG.email}?subject=${encodeURIComponent(CFG.shop)}&body=${encodeURIComponent(m)}" class="rounded-xl border-2 border-blue-200 bg-blue-50 py-3 text-center font-semibold text-blue-700">✉️ ইমেইল</a>
+   <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.addr)}" target="_blank" rel="noopener" class="rounded-xl bg-gray-100 py-3 text-center font-semibold">🗺️ ম্যাপ</a></div>
+  ${ADM?`<button data-adm class="mt-6 block w-full text-center text-xs text-gray-400">সেটিংস খুলুন</button>`:""}`)}
+$("sheetBody").onclick=e=>{
+  const qq=e.target.closest("[data-qd],[data-qu]");if(qq){const i=+(qq.dataset.qd||qq.dataset.qu),x=cart[i];if(x){x.q=Math.min(9,Math.max(1,x.q+(qq.dataset.qu?1:-1)));save();render()}cartSheet();return}
+  const b=e.target.closest("[data-rm]");if(b){cart.splice(+b.dataset.rm,1);save();render();cartSheet();return}
+  const t=e.target.closest("[data-adm],[data-s],[data-do],[data-del],[data-edit],[data-pa],[data-sm]");if(t)adminAct(t)};
+$("nav").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;
+  const n=b.dataset.n;
+  if(n==="home"){hideDetail();window.scrollTo({top:0})}
+  if(n==="filter"){hideDetail();$("filters").scrollIntoView();const i=$("bud");i.parentElement.classList.add("pulse");setTimeout(()=>i.parentElement.classList.remove("pulse"),2200)}
+  if(n==="cart")cartSheet();
+  if(n==="contact")contactSheet();if(n==="settings")settingsSheet()};
+
+/* ---------- পণ্যের বিস্তারিত পেজ ---------- */
+let cur=null;
+const row=(k,v)=>v?`<div class="flex justify-between gap-4 border-b border-gray-100 py-2.5 text-sm"><span class="text-gray-500">${k}</span><span class="text-right font-medium">${v}</span></div>`:"";
+function related(p){return P.filter(x=>x.id!==p.id).map(x=>({x,s:Math.abs(x.p-p.p)/p.p-(x.b===p.b?.25:0)-(x.c===p.c?.05:0)})).sort((a,b)=>a.s-b.s).slice(0,8).map(o=>o.x)}
+function hideDetail(){$("detail").classList.add("hidden");document.body.style.overflow=""}
+window.addEventListener("popstate",hideDetail);
+const D_EXCH="🔄 সাইজ না মিললে এক্সচেঞ্জের নিয়ম ও সময় দোকানে জানুন।",D_SG="বুকের মাপ (ইঞ্চি, আনুমানিক): S ৩৬–৩৮ · M ৩৮–৪০ · L ৪০–৪২ · XL ৪২–৪৪ · XXL ৪৪–৪৬\nদোকানে মাপ যাচাই করে নেওয়া ভালো।";
+let SEL={id:-1,sz:"",cl:""};
+const selHex=p=>{const c=colorsOf(p).find(c=>c.n===SEL.cl);return isImg(p.col)||!c?p.col:c.h};
+function showDetail(id,keep){
+  const p=byId(id);if(!p)return;
+  if(SEL.id!==id){const c0=colorsOf(p)[0];SEL={id,sz:"",cl:c0?c0.n:""}}
+  const cl=colorsOf(p),sz=sizesOf(p),hex=selHex(p),out=outOf(p),low=stkTxt(p);
+  const d=$("detail"),was=!d.classList.contains("hidden"),top=keep?d.scrollTop:0;cur=id;
+  const q=`আসসালামু আলাইকুম, আমি "${p.b} – ${p.m}" (${fmt(p.p)})`+(SEL.sz?`, সাইজ ${SEL.sz}`:"")+(SEL.cl?`, রং ${SEL.cl}`:"")+` সম্পর্কে জানতে চাই।`;
+  const wa=`https://wa.me/${CFG.wa}?text=`+encodeURIComponent(q);
+  const mail=`mailto:${CFG.email}?subject=`+encodeURIComponent(p.b+" – "+p.m)+"&body="+encodeURIComponent(q);
+  d.innerHTML=`<div class="sticky top-0 z-10 flex items-center gap-3 border-b border-gray-100 bg-white px-3 pb-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 12px)"><button data-back aria-label="পিছনে" class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></button><div class="truncate font-bold">${p.m}</div>${ADM?`<button data-pm="${p.id}" aria-label="অপশন" class="ml-auto flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-lg font-bold">⋮</button>`:""}</div>
+<div class="mx-auto max-w-2xl px-4 pb-28">
+<div id="dmain" class="mx-auto mt-3 aspect-[4/3] max-h-80 rounded-2xl bg-gray-50 p-5">${garment(hex,p.t)}</div><div class="mt-2 flex gap-2">${viewsOf(p,hex).map((v,i)=>`<button data-gi="${i}" aria-label="ছবি ${i+1}" class="h-14 w-12 rounded-xl border border-gray-200 bg-gray-50 p-1">${garment(v[0],v[1],v[2])}</button>`).join("")}</div>
+<div class="mt-4 flex flex-wrap gap-2 text-xs font-bold"><span class="rounded-md px-2 py-1 ${p.c==="new"?"bg-emerald-50 text-emerald-700":"bg-rose-50 text-rose-700"}">${p.c==="new"?"নতুন আগমন":"সেল / ক্লিয়ারেন্স"}</span><span class="rounded-md bg-amber-50 px-2 py-1 text-amber-800">${p.imp?"ইম্পোর্টেড":"দেশি"}</span>${out?`<span class="rounded-md bg-rose-600 px-2 py-1 text-white">স্টক শেষ</span>`:low?`<span class="rounded-md bg-rose-50 px-2 py-1 text-rose-700">${low}</span>`:""}</div>
+<div class="mt-2 text-xs text-gray-500">${p.b}${p.cat?" · "+p.cat:""}</div><h1 class="text-xl font-bold">${p.m}</h1>
+${p.r?`<div class="text-sm text-amber-500">${stars(p.r)} <span class="text-gray-500">${p.r.toLocaleString("en-IN")} (${bn(p.n)} রিভিউ)</span></div>`:""}
+<div class="mt-2 text-2xl font-bold ${p.o>p.p?"text-rose-600":""}">${fmt(p.p)} ${p.o>p.p?`<span class="text-sm font-normal text-gray-400 line-through">${fmt(p.o)}</span> <span class="rounded-md bg-rose-50 px-1.5 py-0.5 text-sm font-semibold text-rose-600">-${Math.round((1-p.p/p.o)*100)}%</span>`:""}</div>
+${cl.length?`<h2 class="mb-2 mt-5 text-sm font-bold">রং: <span class="font-medium text-gray-600">${SEL.cl}</span></h2><div class="flex flex-wrap gap-2.5">${cl.map(c=>`<button data-cl="${c.n}" aria-label="${c.n}" title="${c.n}" class="h-9 w-9 rounded-full border-2 ${c.n===SEL.cl?"ring-2 ring-offset-2":""}" style="background:${c.h};border-color:${c.n===SEL.cl?"var(--ac,#7f1d3f)":"#d1d5db"};--tw-ring-color:var(--ac,#7f1d3f)"></button>`).join("")}</div>`:""}
+${sz.length?`<div class="mb-2 mt-5 flex items-center justify-between text-sm font-bold"><span>সাইজ বাছুন</span><button data-sg class="text-xs font-medium underline">সাইজ গাইড</button></div><div id="szrow" class="flex flex-wrap gap-2">${sz.map(s=>`<button data-sz="${s}" class="min-w-[44px] rounded-xl border px-3 py-2 text-sm font-semibold ${s===SEL.sz?"border-gray-900 bg-gray-900 text-white":"border-gray-300 bg-white text-gray-800"}">${s}</button>`).join("")}</div><p id="szerr" class="mt-1 hidden text-xs font-medium text-rose-600">দয়া করে একটি সাইজ বাছুন</p>
+<details id="sg" class="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700"><summary class="cursor-pointer font-semibold">সাইজ গাইড</summary><p class="mt-2 whitespace-pre-line">${tx("size.guide",D_SG)}</p></details>`:""}
+<button data-add ${out?"disabled":""} class="mt-5 w-full rounded-xl bg-gray-900 py-3.5 text-base font-semibold text-white ${out?"opacity-40":""}">${out?"স্টক শেষ":"🛍️ কার্টে যোগ করুন"}</button>
+<div class="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">${tx("exch.note",D_EXCH)}</div>
+<h2 class="mb-1 mt-5 text-base font-bold">পণ্যের বিবরণ</h2>
+<div class="rounded-2xl border border-gray-200 px-4">${row("ক্যাটাগরি",p.b)}${row("শ্রেণি",p.cat)}${row("ফ্যাব্রিক",p.fab)}${row("ফিট / স্টাইল",p.fit)}${row("ধোয়ার নিয়ম",p.care)}${row("উৎস",p.imp?"ইম্পোর্টেড":"দেশি")}${row("উপলব্ধ সাইজ",sz.join(", "))}${row("উপলব্ধ রং",cl.map(c=>c.n).join(", "))}${row("অবস্থা",p.c==="new"?"নতুন আগমন":"সেল / ক্লিয়ারেন্স")}</div>
+${p.note?`<p class="mt-3 rounded-xl bg-gray-50 p-3 text-sm text-gray-700">${p.note}</p>`:""}
+<h2 class="mb-2 mt-6 text-base font-bold">যোগাযোগ করুন</h2>
+<div class="grid grid-cols-2 gap-3">
+<a href="${mail}" class="flex h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-blue-200 bg-blue-50 text-base font-bold text-blue-700 active:scale-95"><span class="text-2xl">✉️</span>ইমেইল</a>
+<a href="${wa}" target="_blank" rel="noopener" class="wa flex h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-emerald-500 text-base font-bold text-white active:scale-95"><span class="text-2xl">💬</span>হোয়াটসঅ্যাপ</a></div>
+<a href="tel:${CFG.tel}" class="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-gray-300 py-3.5 text-lg font-bold active:bg-gray-50">📞 ${CFG.tel}</a>
+<p class="mt-1 text-center text-xs text-gray-500">নম্বরে ট্যাপ করলে সরাসরি কল যাবে</p>
+<h2 class="mb-3 mt-7 text-base font-bold">আপনার আরও পছন্দ হতে পারে</h2>
+<div class="grid grid-cols-2 gap-3">${related(p).map(card).join("")}</div></div>`;
+  d.classList.remove("hidden");document.body.style.overflow="hidden";d.scrollTop=top;
+  if(!was)try{history.pushState({d:1},"")}catch(e){}
+}
+$("detail").onclick=e=>{
+  const pm=e.target.closest("[data-pm]");if(pm){productMenu(+pm.dataset.pm);return}
+  if(e.target.closest("[data-back]")){history.state&&history.state.d?history.back():hideDetail();return}
+  const c=e.target.closest("[data-cl]");if(c){SEL.cl=c.dataset.cl;showDetail(cur,true);return}
+  const z=e.target.closest("[data-sz]");if(z){SEL.sz=SEL.sz===z.dataset.sz?"":z.dataset.sz;showDetail(cur,true);return}
+  if(e.target.closest("[data-sg]")){const g=$("sg");if(g){g.open=true;g.scrollIntoView({behavior:"smooth",block:"center"})}return}
+  if(e.target.closest("[data-add]")){const p=byId(cur);if(!p||outOf(p))return;if(sizesOf(p).length&&!SEL.sz){$("szerr").classList.remove("hidden");$("szrow").scrollIntoView({behavior:"smooth",block:"center"});return}addToCart(cur,SEL.sz,SEL.cl);toast("✅ কার্টে যোগ হয়েছে – নিচের মেনুর কার্ট দেখুন");render();return}
+  const gi=e.target.closest("[data-gi]");if(gi){const p=byId(cur),v=viewsOf(p,selHex(p))[+gi.dataset.gi];$("dmain").innerHTML=garment(v[0],v[1],v[2]);return}
+  const o=e.target.closest("[data-open]");if(o)showDetail(+o.dataset.open)};
+
+/* ---------- অ্যাডমিন / সেটিংস ---------- */
+const CL="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-500";
+const inp=(id,l,ph,t)=>`<label class="block text-xs font-medium text-gray-600">${l}<input id="${id}" type="${t||"text"}" ${t==="number"?'inputmode="numeric"':""} placeholder="${ph||""}" class="${CL}"></label>`;
+const sel=(id,l,o)=>`<label class="block text-xs font-medium text-gray-600">${l}<select id="${id}" class="${CL}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label>`;
+const btn=(a,t,c)=>`<button data-do="${a}" class="mt-4 w-full rounded-xl py-3 font-semibold ${c||"bg-gray-900 text-white"}">${t}</button>`;
+const back=`<button data-s="menu" class="mb-3 text-sm font-medium text-blue-600">← সেটিংস</button>`;
+function adminLogin(){const first=!API_OK&&!ls("ph",null);openSheet(`<h3 class="mb-3 text-lg font-bold">${first?"নতুন অ্যাডমিন পিন তৈরি করুন":"অ্যাডমিন লগইন"}</h3>${inp("pin",first?"নতুন পিন (কমপক্ষে ৬ অক্ষর)":(API_OK?"অ্যাডমিন পাসওয়ার্ড":"পিন"),"","password")}${first?`<div class="mt-3">${inp("pin2","পিন আবার লিখুন","","password")}</div>`:""}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn(first?"setup":"login",first?"পিন সেট করে ঢুকুন":"লগইন")}`)}
+function settingsSheet(v){
+  if(!ADM){adminLogin();return}
+  if(v==="add")openSheet(`${back}<h3 class="mb-1 text-lg font-bold">নতুন পণ্য যোগ করুন</h3><p class="mb-3 text-xs text-gray-500">শুধু নাম ও দাম আবশ্যক। যেটা দিতে চান না, খালি রাখুন।</p><div class="grid grid-cols-2 gap-3">${inp("f_m","পণ্যের নাম *","কটন ফর্মাল শার্ট")}<label class="block text-xs font-medium text-gray-600">ক্যাটাগরি<input id="f_b" list="bl" placeholder="শার্ট, পাঞ্জাবি, শাড়ি…" class="${CL}"><datalist id="bl">${[...new Set([...BR,...P.map(p=>p.b)])].map(b=>`<option value="${b}">`).join("")}</datalist></label>${inp("f_cat","শ্রেণি (পুরুষ / মহিলা / শিশু)","পুরুষ")}${sel("f_t","ছবির ধরন (ডিফল্ট ছবির জন্য)",Object.entries(TYPES))}${inp("f_p","বর্তমান / অফারের দাম (টাকা) *","1450","number")}${inp("f_op","আগের দাম (কাটা দাম)","","number")}${inp("f_dp","অথবা ছাড় % (দাম নিজে হিসাব হবে)","10","number")}${sel("f_c","অবস্থা",[["new","নতুন আগমন"],["sale","সেল / ক্লিয়ারেন্স"]])}${sel("f_o","উৎস",[["0","দেশি"],["1","ইম্পোর্টেড"]])}${inp("f_stk","স্টক সংখ্যা (ফাঁকা = সীমাহীন)","20","number")}</div><div class="mt-3 space-y-3">${inp("f_sz","সাইজ (কমা দিয়ে লিখুন)","S,M,L,XL")}${inp("f_clr","রং (নাম:#কোড, কমা দিয়ে)","লাল:#dc2626, কালো:#111827")}${inp("f_fab","ফ্যাব্রিক","১০০% কটন")}${inp("f_fit","ফিট / স্টাইল","রেগুলার ফিট")}${inp("f_care","ধোয়ার নিয়ম / যত্ন","ঠান্ডা পানিতে ধুবেন")}<div class="grid grid-cols-2 gap-3">${inp("f_r","রিভিউ রেটিং (১-৫)","4.5","number")}${inp("f_n","রিভিউ সংখ্যা","20","number")}</div>${inp("f_img","ছবির লিংক (https://...)","খালি রাখলে ডিফল্ট ছবি")}<label class="block text-xs font-medium text-gray-600">ছবি আপলোড (একাধিক · jpg/png/webp)<input id="f_files" type="file" accept="image/jpeg,image/png,image/webp" multiple class="${CL}"></label><div id="fprev" class="flex flex-wrap gap-2"></div>${inp("f_note","অতিরিক্ত নোট","")}</div><p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("save","পণ্য সংরক্ষণ করুন")}`);
+  else if(v==="manage")openSheet(`${back}<h3 class="mb-2 text-lg font-bold">পণ্য ম্যানেজ (${bn(P.length)}টি)</h3>${P.map(p=>`<div class="flex items-center justify-between gap-2 border-b border-gray-100 py-2.5 text-sm"><div class="min-w-0"><div class="truncate font-semibold">${p.m}</div><div class="text-xs text-gray-500">${fmt(p.p)}${p.id>=100?" · নিজের যোগ করা":" · স্যাম্পল"}</div></div><div class="flex shrink-0 gap-3"><button data-edit="${p.id}" class="text-xs font-medium text-blue-600">সম্পাদনা</button><button data-del="${p.id}" class="text-xs font-medium text-rose-600">মুছুন</button></div></div>`).join("")||"<p class='py-4 text-gray-500'>কোনো পণ্য নেই।</p>"}${btn("hidesample","সব স্যাম্পল পণ্য মুছুন","border border-rose-300 text-rose-600")}${HIDE.length?btn("showsample","স্যাম্পল পণ্য ফিরিয়ে আনুন","border border-gray-300"):""}`);
+  else if(v==="offer"){const f=(id,l,t)=>inp(id,l,"",t);
+    openSheet(`${back}<h3 class="mb-2 text-lg font-bold">🔥 অফার তৈরি ও ডিজাইন</h3><div id="opv" class="mb-3 rounded-2xl p-4"><div id="opvT" class="text-lg font-bold"></div><div id="opvX" class="text-xs"></div></div><div class="space-y-3">${sel("o_on","অফার ব্যানার",[["1","চালু"],["0","বন্ধ"]])}${f("o_t","শিরোনাম")}${f("o_x","ছোট বর্ণনা")}${f("o_btn","বাটনের লেখা")}${f("o_end","অফার শেষ হওয়ার সময় (খালি রাখলে ৩ দিন)","datetime-local")}${sel("o_th","রঙের থিম",[["navy","নেভি ও সোনালি"],["red","লাল ধামাকা"],["green","সবুজ উৎসব"],["purple","বেগুনি প্রিমিয়াম"],["gold","হালকা সোনালি"],["custom","নিজের রং"]])}<div class="grid grid-cols-3 gap-3">${f("o_c1","রং ১","color")}${f("o_c2","রং ২","color")}${f("o_ca","হাইলাইট","color")}</div>${sel("o_pop","ঢোকামাত্র পপ-আপ",[["1","চালু"],["0","বন্ধ"]])}</div><p class="mt-3 text-xs text-gray-500">পণ্যে অফার দিতে: পণ্য যোগ বা এডিটে "আগের দাম" ও বর্তমান দাম (অথবা ছাড় %) দিন।</p>${btn("saveoffer","অফার সংরক্ষণ করুন")}${btn("resetoffer","ডেমো অফার ফিরিয়ে আনুন","border border-gray-300")}`);
+    [["o_on","on"],["o_t","t"],["o_x","x"],["o_btn","btn"],["o_end","end"],["o_th","th"],["o_c1","c1"],["o_c2","c2"],["o_ca","ca"],["o_pop","pop"]].forEach(([i,k])=>$(i).value=OFR[k]);opv()}
+  else if(v==="brand"){openSheet(`${back}<h3 class="mb-2 text-lg font-bold">🏷️ লোগো, ফন্ট ও সোশ্যাল</h3><div class="space-y-3"><label class="block text-xs font-medium text-gray-600">দোকানের লোগো (ছবি)<input id="b_file" type="file" accept="image/jpeg,image/png,image/webp" class="${CL}"></label><div id="bprev">${SITE.logo?`<img src="${SITE.logo}" alt="" class="h-12 rounded-lg border bg-white object-contain p-1">`:""}</div>${SITE.logo?`<button data-do="logoclr" class="text-xs font-medium text-rose-600">বর্তমান লোগো সরান</button>`:""}
+    ${sel("b_font","লেখার ফন্ট",Object.entries(FONTS).map(([k,v])=>[k,v[0]]))}<p class="pt-2 text-sm font-semibold">সোশ্যাল লিংক (https:// দিয়ে শুরু; ফাঁকা রাখলে দেখাবে না)</p>${inp("b_fb","Facebook পেজের লিংক","")}${inp("b_ig","Instagram লিংক","")}${inp("b_yt","YouTube লিংক","")}${inp("b_tt","TikTok লিংক","")}</div><p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("savebrand","সংরক্ষণ করুন")}`);BL=null;$("b_font").value=SITE.font||"";$("b_fb").value=CFG.fb||"";$("b_ig").value=CFG.ig||"";$("b_yt").value=CFG.yt||"";$("b_tt").value=CFG.tt||""}
+  else if(v==="slides"){SL=slList().map(s=>({...s}));slidesView()}
+  else if(v==="pages"){PG=(ls("pages",[])||[]).map(p=>({...p}));pagesView()}
+  else if(v==="layout")openSheet(`${back}<h3 class="mb-1 text-lg font-bold">↕️ সেকশন সাজানো</h3><p class="mb-2 text-xs text-gray-500">তীর চেপে উপরে-নিচে সরান। পরিবর্তন সঙ্গে সঙ্গে সাইটে দেখা যায়।</p>${ordIds().map((k,i,a)=>`<div class="flex items-center justify-between border-b border-gray-100 py-3"><span class="text-sm font-semibold">${SECORD.find(x=>x[0]===k)[1]}</span><span class="flex gap-2"><button data-do="ordup" data-k="${k}" ${i?"":"disabled"} aria-label="উপরে" class="h-9 w-9 rounded-lg border border-gray-300">↑</button><button data-do="orddn" data-k="${k}" ${i<a.length-1?"":"disabled"} aria-label="নিচে" class="h-9 w-9 rounded-lg border border-gray-300">↓</button></span></div>`).join("")}${btn("ordreset","ডিফল্ট ক্রমে ফেরান","border border-gray-300")}`);
+  else if(v==="hero"){const d=id=>(REG.find(r=>r[0]===id)||[])[2];
+    openSheet(`${back}<h3 class="mb-2 text-lg font-bold">🖼️ হিরো ব্যানার</h3><p class="mb-3 text-xs text-gray-500">সাইটের একদম উপরের বড় অংশ: লেখা, রং, পণ্য বা নিজের ছবি।</p><div class="space-y-3">${sel("h_on","হিরো ব্যানার",[["1","দেখান"],["0","লুকান"]])}${inp("h_l","ছোট লেবেল (উপরের ক্ষুদ্র লেখা)","")}${inp("h_t","বড় শিরোনাম","")}${inp("h_s","ছোট বর্ণনা","")}<div class="grid grid-cols-2 gap-3">${inp("h_b1","বাটন ১ এর লেখা","")}${inp("h_b2","বাটন ২ এর লেখা","")}</div>${sel("h_th","রঙের থিম",[["light","হালকা নীল"],["dark","গাঢ় নেভি"],["warm","উষ্ণ কমলা"],["green","সবুজ"],["purple","বেগুনি"],["custom","নিজের রং"]])}<div class="grid grid-cols-2 gap-3">${inp("h_c1","রং ১","","color")}${inp("h_c2","রং ২","","color")}</div><div class="grid grid-cols-2 gap-3">${sel("h_p1","বাম পণ্য (পিছন দিক)",[["auto","স্বয়ংক্রিয়"],...P.map(p=>[String(p.id),p.b+" "+p.m])])}${sel("h_p2","ডান পণ্য (সামনে)",[["auto","স্বয়ংক্রিয়"],...P.map(p=>[String(p.id),p.b+" "+p.m])])}</div>
+    <label class="block text-xs font-medium text-gray-600">অথবা নিজের ছবি (পণ্যের বদলে দেখাবে)<input id="h_file" type="file" accept="image/jpeg,image/png,image/webp" class="${CL}"></label><div id="hprev">${HERO.img?`<img src="${HERO.img}" alt="" class="h-20 rounded-lg border object-contain">`:""}</div>${HERO.img?`<button data-do="heroclr" class="text-xs font-medium text-rose-600">বর্তমান ছবি সরান</button>`:""}</div>${btn("savehero","হিরো সংরক্ষণ করুন")}`);
+    $("h_on").value=String(HERO.on);$("h_th").value=HERO.th;$("h_c1").value=HERO.c1;$("h_c2").value=HERO.c2;$("h_p1").value=String(HERO.p1);$("h_p2").value=String(HERO.p2);
+    $("h_l").value=TXTS["hero.lbl"]||d("hero.lbl");$("h_t").value=SITE.ht;$("h_s").value=SITE.hs;$("h_b1").value=TXTS["hero.b1"]||d("hero.b1");$("h_b2").value=TXTS["hero.b2"]||d("hero.b2");HI=null}
+  else if(v==="texts"){openSheet(`${back}<h3 class="mb-2 text-lg font-bold">✏️ সব লেখা ও সেকশন</h3><p class="mb-2 text-sm font-semibold">কোন সেকশন দেখাবে</p>${SECS.map(([k,l])=>`<label class="flex items-center justify-between border-b border-gray-100 py-2.5 text-sm"><span>${l}</span><input type="checkbox" id="v_${k}" class="h-5 w-5"></label>`).join("")}<p class="mb-1 mt-4 text-sm font-semibold">লেখা বদলান <span class="text-xs font-normal text-gray-500">(ফাঁকা রাখলে আগের লেখা)</span></p><div class="space-y-3">${REG.map(([k,l])=>inp("t_"+k.replace(/\./g,"_"),l,"")).join("")}</div>${btn("savetxt","সংরক্ষণ করুন")}${btn("resettxt","সব লেখা ডিফল্টে ফেরান","border border-gray-300")}`);
+    SECS.forEach(([k])=>$("v_"+k).checked=!VIS[k]);REG.forEach(([k,l,d])=>$("t_"+k.replace(/\./g,"_")).value=TXTS[k]||d)}
+  else if(v==="demo")openSheet(`${back}<h3 class="mb-2 text-lg font-bold">🧪 ডেমো মোড</h3><p class="mb-3 text-sm text-gray-600">চালু থাকলে উপরে ডেমো বার দেখায় এবং নমুনা পণ্যে <b>DEMO</b> ট্যাগ থাকে। বন্ধ করলে সব নমুনা পণ্য লুকিয়ে যায়, শুধু আপনার নিজের যোগ করা আসল পণ্য দেখাবে।</p>${btn("toggledemo",DEMO==="1"?"ডেমো মোড বন্ধ করুন":"ডেমো মোড চালু করুন")}`);
+  else if(v==="look"){const T=[["rat","রেটিং ও রিভিউ"],["sz","সাইজ"],["fab","ফ্যাব্রিক"],["clr","রঙের ডট"],["old","আগের দাম (কাটা)"],["imp","ইম্পোর্টেড ট্যাগ"],["btn","সাইজ বাছুন বাটন"],["brand","ক্যাটাগরির নাম"]];
+    openSheet(`${back}<h3 class="mb-2 text-lg font-bold">কার্ড ও লুক ডিজাইন</h3><p class="text-sm font-semibold">কার্ডে যা যা দেখাবে</p>${T.map(t=>`<label class="flex items-center justify-between border-b border-gray-100 py-2.5 text-sm"><span>${t[1]}</span><input type="checkbox" id="k_${t[0]}" class="h-5 w-5"></label>`).join("")}<div class="mt-4 grid grid-cols-2 gap-3">${sel("l_ar","ছবির আকার",[["1/1","চৌকো"],["4/3","চওড়া (৪:৩)"],["3/4","লম্বা (৩:৪)"]])}${sel("l_rad","কোণার গোলাকার",[["0","চৌকো"],["10","হালকা"],["16","সাধারণ"],["28","বেশি গোল"]])}${sel("l_sh","ছায়া",[["none","নেই"],["0 1px 2px rgba(15,23,42,.05),0 10px 26px -14px rgba(15,23,42,.22)","হালকা ছায়া"]])}${sel("l_fs","লেখার সাইজ",[["0.9","ছোট"],["1","স্বাভাবিক"],["1.1","বড়"],["1.2","আরও বড়"]])}${sel("l_cs","কার্ডের স্টাইল",[["std","স্ট্যান্ডার্ড"],["compact","কম্প্যাক্ট (ছবি ছোট)"],["image","ছবি-প্রধান (স্পেক কম)"]])}${inp("l_bg","পেজের ব্যাকগ্রাউন্ড","","color")}</div>${btn("savelook","সংরক্ষণ করুন")}`);
+    T.forEach(t=>$("k_"+t[0]).checked=!SITE.hf.includes(t[0]));$("l_ar").value=SITE.ar;$("l_rad").value=SITE.rad;$("l_sh").value=SITE.sh;$("l_fs").value=SITE.fs;$("l_bg").value=SITE.bg;$("l_cs").value=SITE.cs||"std"}
+    else if(v==="backup"){openSheet(`${back}<h3 class="mb-2 text-lg font-bold">ব্যাকআপ / রিস্টোর</h3><p class="mb-2 text-xs text-gray-500">নিচের লেখা কপি করে সেভ রাখুন। পরে পেস্ট করে রিস্টোর করতে পারবেন।</p><textarea id="bk" rows="8" class="${CL}"></textarea><p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("restore","রিস্টোর করুন")}`);$("bk").value=JSON.stringify({extra:EXTRA,hide:HIDE,pst:PS,cfg:ls("cfg",{}),site:SITE})}
+  else if(v==="site"){openSheet(`${back}<h3 class="mb-3 text-lg font-bold">সাইট সেটিংস</h3><div class="space-y-3">${inp("s_name","দোকানের নাম")}${inp("s_tag","হেডারের ঠিকানা ট্যাগ")}${inp("s_ht","হিরো শিরোনাম")}${inp("s_hs","হিরো ছোট লেখা")}${inp("s_br","ক্যাটাগরি তালিকা (কমা দিয়ে আলাদা করুন)")}${inp("s_rg","বাজেট বাটন (নাম:সর্বনিম্ন-সর্বোচ্চ, কমা দিয়ে)")}${inp("s_lim","শুরুতে কয়টি পণ্য দেখাবে","","number")}${inp("s_ph","সার্চ বারের লেখা")}${inp("s_cl","ফিল্টার পিলের নাম (১মসহ ৫টি, কমা দিয়ে)")}${inp("s_bh","ক্যাটাগরি সেকশনের শিরোনাম")}${inp("s_uh","বাজেট সেকশনের শিরোনাম")}${inp("s_gt","পণ্য তালিকার শিরোনাম")}${sel("s_col","পণ্যের কলাম",[["1","১ কলাম"],["2","২ কলাম"]])}${inp("s_ac","প্রধান রং (বাটন, ব্যাজ)","","color")}</div>${btn("savesite","সংরক্ষণ করুন")}`);[["s_name","name"],["s_tag","tag"],["s_ht","ht"],["s_hs","hs"],["s_br","brands"],["s_lim","lim"],["s_rg","ranges"],["s_ph","ph"],["s_cl","cl"],["s_bh","bh"],["s_uh","uh"],["s_gt","gt"],["s_ac","ac"]].forEach(([i,k])=>$(i).value=SITE[k]);$("s_col").value=String(SITE.col)}
+  else if(v==="contact")openSheet(`${back}<h3 class="mb-3 text-lg font-bold">যোগাযোগ সেটিংস</h3><div class="space-y-3">${inp("c_wa","হোয়াটসঅ্যাপ বিজনেস নম্বর (দেশ কোডসহ, + ছাড়া)",CFG.wa)}${inp("c_tel","ফোন নম্বর",CFG.tel)}${inp("c_email","ইমেইল",CFG.email)}${inp("c_addr","দোকানের ঠিকানা",CFG.addr)}</div>${btn("savecfg","সংরক্ষণ করুন")}`);
+  else if(v==="pin")openSheet(`${back}<h3 class="mb-3 text-lg font-bold">পিন বদলান</h3>${inp("np","নতুন পিন (কমপক্ষে ৬ অক্ষর)","","password")}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("savepin","পিন সংরক্ষণ")}`);
+  else openSheet(`<h3 class="mb-3 text-lg font-bold">⚙️ অ্যাডমিন সেটিংস</h3><div class="space-y-2">${[["offer","🔥 অফার তৈরি ও ডিজাইন"],["hero","🖼️ হিরো ব্যানার (উপরের বড় ছবি)"],["slides","🎞️ স্লাইডার ব্যানার (একাধিক ছবি)"],["brand","🏷️ লোগো, ফন্ট ও সোশ্যাল"],["pages","📄 পেজ (নীতিমালা ইত্যাদি)"],["layout","↕️ সেকশন সাজানো"],["texts","✏️ সব লেখা ও সেকশন দেখানো/লুকানো"],["add","➕ নতুন পণ্য যোগ করুন"],["manage","📋 পণ্য ম্যানেজ / সম্পাদনা"],["site","🎨 ডিজাইন ও লেখা কাস্টমাইজ"],["demo","🧪 ডেমো মোড"],["look","🖌️ কার্ড ও লুক ডিজাইন"],["backup","💾 ব্যাকআপ / রিস্টোর"],["contact","📞 যোগাযোগ সেটিংস"],["pin","🔑 পিন বদলান"]].filter(x=>!(API_OK&&x[0]==="pin")).map(x=>`<button data-s="${x[0]}" class="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-left font-semibold active:bg-gray-50">${x[1]}</button>`).join("")}</div>${btn("logout","লগআউট","border border-gray-300 text-gray-700")}`);
+}
+function adminAct(t){
+  const g=id=>(($(id)||{}).value||"").trim(),num=id=>parseInt(g(id),10)||0,err=m=>{const x=$("err");if(x)x.textContent=m};
+  if(t.dataset.adm!==undefined){settingsSheet();return}
+  if(t.dataset.pa){const id=+t.dataset.pid,a=t.dataset.pa,s=PS[id]=PS[id]||{};
+    if(a==="edit"){editProduct(id);return}
+    if(a==="dup"){const p=byId(id);EXTRA.push({...p,id:Math.max(99,...EXTRA.map(x=>x.id))+1,m:p.m+" (কপি)"});lsSet("extra",EXTRA)}
+    else if(a==="sold")s.s=!s.s;else if(a==="hide")s.h=!s.h;
+    else if(a==="del"){EXTRA=EXTRA.filter(p=>p.id!==id);if(id<100)HIDE=[...HIDE,id];lsSet("extra",EXTRA);lsSet("hide",HIDE);hideDetail()}
+    lsSet("pst",PS);render();closeSheet();return}
+  if(t.dataset.edit){editProduct(+t.dataset.edit);return}
+  if(t.dataset.s){EDIT=null;PEND=[];settingsSheet(t.dataset.s);return}
+  if(t.dataset.del){const id=+t.dataset.del;EXTRA=EXTRA.filter(p=>p.id!==id);if(id<100)HIDE=[...HIDE,id];lsSet("extra",EXTRA);lsSet("hide",HIDE);build();render();settingsSheet("manage");return}
+  const a=t.dataset.do;
+  if(a==="login"||a==="setup"){(async()=>{
+    if(API_OK){t.disabled=true;t.textContent="যাচাই হচ্ছে…";
+      try{const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:g("pin")})});const j=await r.json().catch(()=>({}));
+        if(r.ok){CSRF=j.csrf;ADM=true;closeSheet();toast("\u2705 অ্যাডমিন লগইন সফল");render();idle();return}
+        err(r.status===429?"অনেকবার ভুল হয়েছে। "+Math.max(1,Math.ceil((j.retry||60)/60))+" মিনিট পরে চেষ্টা করুন":r.status===503?(j.error||"সার্ভার প্রস্তুত নয়"):"ভুল পাসওয়ার্ড")}
+      catch(e){err("সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না")}
+      t.disabled=false;t.textContent="লগইন";return}
+    const lk=ls("lock",{n:0,u:0});
+    if(Date.now()<lk.u){err("অনেকবার ভুল হয়েছে। "+Math.ceil((lk.u-Date.now())/60000)+" মিনিট পরে চেষ্টা করুন");return}
+    let ok=false;
+    try{if(a==="setup"){if(g("pin").length<6||g("pin")!==g("pin2")){err("কমপক্ষে ৬ অক্ষর দিন এবং দুটো মিলতে হবে");return}await setPin(g("pin"));ok=true}else ok=await checkPin(g("pin"))}
+    catch(e){err("নিরাপদ লগইনের জন্য HTTPS লাগবে");return}
+    if(ok){lsSet("lock",{n:0,u:0});ADM=true;try{sessionStorage.setItem("adm","1")}catch(e){}closeSheet();toast("✅ অ্যাডমিন লগইন সফল");render();idle()}
+    else{const n=lk.n+1;lsSet("lock",{n,u:n>=5?Date.now()+Math.min(60,2**(n-5))*5*60000:0});err(n>=5?"অনেকবার ভুল পিন। কিছুক্ষণ অপেক্ষা করুন":"ভুল পিন ("+(5-n)+" বার বাকি)")}
+  })()}
+  else if(a==="logout"){if(API_OK)apiLogout();ADM=false;try{sessionStorage.removeItem("adm")}catch(e){}render();closeSheet()}
+  else if(a==="save"){
+    let pr=num("f_p");const dp0=num("f_dp");if(pr<=0&&num("f_op")>0&&dp0>0&&dp0<100)pr=Math.round(num("f_op")*(1-dp0/100));if(!g("f_m")||pr<=0){err("পণ্যের নাম ও দাম অবশ্যই দিন");return}
+    const old=EDIT!=null?byId(EDIT):null,id=EDIT!=null?EDIT:Math.max(99,...EXTRA.map(p=>p.id))+1,im=g("f_img");EXTRA=EXTRA.filter(p=>p.id!==id);EDIT=null;const IM=PEND.length?PEND.slice():((old&&old.imgs)||[]);PEND=[];
+    const clr=esc(g("f_clr")),fc=colorsOf({clr})[0];
+    EXTRA.push({id,b:esc(g("f_b"))||"অন্যান্য",m:esc(g("f_m")),c:g("f_c")==="sale"?"sale":"new",imp:g("f_o")==="1",p:pr,o:num("f_op")>pr?num("f_op"):0,t:g("f_t"),sz:esc(g("f_sz")),clr,fab:esc(g("f_fab")),fit:esc(g("f_fit")),care:esc(g("f_care")),stk:g("f_stk")===""?-1:Math.max(0,num("f_stk")),note:esc(g("f_note")),cat:esc(g("f_cat")),r:Math.min(5,parseFloat(g("f_r"))||0),n:num("f_n"),imgs:IM,col:IM.length?IM[0]:(/^https:\/\//i.test(im)?im:(fc?fc.h:(old&&old.col[0]==="#"?old.col:"#6b7280")))});
+    if(!lsSet("extra",EXTRA))toast("⚠️ ব্রাউজারের জায়গা শেষ – ছবি কম বা ছোট দিন");build();Object.assign(S,{q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false});$("q").value="";$("bud").value="";render();settingsSheet("manage")}
+  else if(a==="hidesample"){HIDE=BASE.map(p=>p.id);lsSet("hide",HIDE);build();render();settingsSheet("manage")}
+  else if(a==="showsample"){HIDE=[];lsSet("hide",HIDE);build();render();settingsSheet("manage")}
+  else if(a==="savesite"){Object.assign(SITE,{name:esc(g("s_name"))||SITE.name,tag:esc(g("s_tag")),ht:esc(g("s_ht")),hs:esc(g("s_hs")),brands:esc(g("s_br"))||SITE.brands,lim:num("s_lim")||6,ranges:esc(g("s_rg")),ph:esc(g("s_ph")),cl:esc(g("s_cl")),bh:esc(g("s_bh")),uh:esc(g("s_uh")),gt:esc(g("s_gt")),ac:g("s_ac")||"#7f1d3f",col:g("s_col")});lsSet("site",SITE);applySite();Object.assign(S,{b:"",open:false,rg:0,min:0,max:Infinity});$("bud").value="";render();settingsSheet()}
+  else if(a==="logoclr"){BL="";$("bprev").innerHTML="";toast("লোগো সরানো হবে – সংরক্ষণ চাপুন")}
+  else if(a==="savebrand"){const bad=["b_fb","b_ig","b_yt","b_tt"].find(id=>g(id)&&!/^https:\/\/[^\s<>"'`]{4,300}$/.test(g(id)));if(bad){err("লিংক https:// দিয়ে শুরু হতে হবে");return}
+    if(BL!==null)SITE.logo=BL;BL=null;SITE.font=g("b_font");const o={fb:g("b_fb"),ig:g("b_ig"),yt:g("b_yt"),tt:g("b_tt")};Object.assign(CFG,o);lsSet("cfg",{...ls("cfg",{}),...o});lsSet("site",SITE);applySite();render();toast("\u2705 সংরক্ষিত");settingsSheet("brand")}
+  else if(a==="sldel"){slCap();SL.splice(+t.dataset.i,1);slidesView()}
+  else if(a==="slsave"){slCap();const bad=SL.find(s=>s.link&&!/^(offer|all|https:\/\/[^\s<>"'`]{4,300})$/.test(s.link));if(bad){err("লিংক হতে হবে: offer, all, বা https://… ঠিকানা");return}
+    lsSet("slides",SL.map(s=>({img:s.img,cap:s.cap||"",link:s.link||""})));render();toast("\u2705 স্লাইডার সংরক্ষিত");closeSheet()}
+  else if(a==="pgadd"){pgCap();PG.push({id:Math.random().toString(36).slice(2,8),t:"",b:""});pagesView()}
+  else if(a==="pgdel"){pgCap();PG.splice(+t.dataset.i,1);pagesView()}
+  else if(a==="pgsave"){pgCap();if(PG.some(p=>!p.t.trim())){err("প্রতিটি পেজের নাম দিন");return}lsSet("pages",PG.map(p=>({id:p.id,t:p.t.trim(),b:p.b})));render();toast("\u2705 পেজ সংরক্ষিত");closeSheet()}
+  else if(a==="ordup"||a==="orddn"){const o=ordIds(),i=o.indexOf(t.dataset.k),k=a==="ordup"?i-1:i+1;if(i>-1&&k>=0&&k<o.length){[o[i],o[k]]=[o[k],o[i]];lsSet("ord",o);applyOrder()}settingsSheet("layout")}
+  else if(a==="ordreset"){lsSet("ord",[]);applyOrder();settingsSheet("layout")}
+  else if(a==="heroclr"){HI="";$("hprev").innerHTML="";toast("ছবি সরানো হবে – সংরক্ষণ চাপুন")}
+  else if(a==="savehero"){Object.assign(HERO,{on:g("h_on"),th:g("h_th"),c1:g("h_c1"),c2:g("h_c2"),p1:g("h_p1"),p2:g("h_p2")});if(HI!==null)HERO.img=HI;HI=null;
+    SITE.ht=esc(g("h_t"))||SITE.ht;SITE.hs=esc(g("h_s"));lsSet("site",SITE);const o={...TXTS};
+    for(const[k,id]of[["hero.lbl","h_l"],["hero.b1","h_b1"],["hero.b2","h_b2"]]){const vv=esc(g(id)),dd=REG.find(r=>r[0]===k)[2];if(vv&&vv!==dd)o[k]=vv;else delete o[k]}
+    TXTS=o;lsSet("txt",o);lsSet("hero",HERO);render();toast("\u2705 হিরো ব্যানার সংরক্ষিত");settingsSheet("hero")}
+  else if(a==="savetxt"){const o={};for(const[k,,dd]of REG){const vv=esc(g("t_"+k.replace(/\./g,"_")));if(vv&&vv!==dd)o[k]=vv}
+    const vs={};SECS.forEach(([k])=>{if(!$("v_"+k).checked)vs[k]=true});TXTS=o;VIS=vs;lsSet("txt",o);lsSet("vis",vs);render();toast("\u2705 সংরক্ষিত");settingsSheet("texts")}
+  else if(a==="resettxt"){TXTS={};VIS={};lsSet("txt",{});lsSet("vis",{});render();toast("ডিফল্টে ফিরেছে");settingsSheet("texts")}
+  else if(a==="toggledemo"){DEMO=DEMO==="1"?"0":"1";lsSet("demo",DEMO);render();settingsSheet("demo")}
+  else if(a==="saveoffer"){Object.assign(OFR,{on:g("o_on"),t:esc(g("o_t"))||OFR.t,x:esc(g("o_x")),btn:esc(g("o_btn"))||"অফার দেখুন",end:g("o_end"),th:g("o_th"),c1:g("o_c1"),c2:g("o_c2"),ca:g("o_ca"),pop:g("o_pop")});lsSet("ofr",OFR);try{sessionStorage.removeItem("pop")}catch(e){}applyOffer();tick();toast("\u2705 অফার সংরক্ষিত হয়েছে");settingsSheet("offer")}
+  else if(a==="resetoffer"){if(API_OK){REM.ofr={};queueSave();setTimeout(()=>location.reload(),900)}else{try{localStorage.removeItem("ofr")}catch(e){}location.reload()}}
+  else if(a==="savelook"){const hf=["rat","sz","fab","clr","old","imp","btn","brand"].filter(k=>!$("k_"+k).checked);Object.assign(SITE,{hf,ar:g("l_ar"),rad:g("l_rad"),sh:g("l_sh"),fs:g("l_fs"),bg:g("l_bg"),cs:g("l_cs")});lsSet("site",SITE);applySite();settingsSheet("look")}
+  else if(a==="restore"){try{const d=JSON.parse($("bk").value);EXTRA=d.extra||[];HIDE=d.hide||[];PS=d.pst||{};lsSet("extra",EXTRA);lsSet("hide",HIDE);lsSet("pst",PS);if(d.cfg){Object.assign(CFG,d.cfg);lsSet("cfg",d.cfg)}if(d.site){Object.assign(SITE,d.site);lsSet("site",SITE)}applySite();render();closeSheet()}catch(e){err("ব্যাকআপের লেখাটি ঠিক নেই")}}
+  else if(a==="savecfg"){const o={};[["wa","c_wa"],["tel","c_tel"],["email","c_email"],["addr","c_addr"]].forEach(([k,i])=>{if(g(i))o[k]=esc(g(i))});Object.assign(CFG,o);lsSet("cfg",{...ls("cfg",{}),...o});settingsSheet()}
+  else if(a==="savepin"){(async()=>{if(g("np").length<6){err("কমপক্ষে ৬ অক্ষর দিন");return}await setPin(g("np"));toast("✅ পিন বদলানো হয়েছে");closeSheet()})()}
+}
+let EDIT=null;
+function editProduct(id){const p=byId(id);if(!p)return;PEND=[];settingsSheet("add");EDIT=id;
+  const m={f_m:"m",f_b:"b",f_cat:"cat",f_p:"p",f_op:"o",f_c:"c",f_t:"t",f_sz:"sz",f_clr:"clr",f_fab:"fab",f_fit:"fit",f_care:"care",f_r:"r",f_n:"n",f_note:"note"};
+  for(const k in m){const v=p[m[k]];if(v)$(k).value=v}
+  $("f_o").value=p.imp?"1":"0";if(p.stk>=0)$("f_stk").value=p.stk;if(/^https?:/.test(p.col))$("f_img").value=p.col;
+  document.querySelector("#sheetBody h3").textContent="পণ্য সম্পাদনা"}
+const SITE=Object.assign({name:"Fashion House",tag:"আপনার শহরের সেরা পোশাক",dt:"🔥 ধামাকা অফার!",dx:"সীমিত সময়ে বিশেষ ছাড় – শেষ হতে বাকি",deal:"1",brands:BR.join(", "),lim:6,order:["banner","conds","brands","budget","grid"],off:[],ph:"আপনার পছন্দের পোশাক খুঁজুন...",cl:CONDS.map(c=>c[1]).join(", "),bh:"ক্যাটাগরি বাছুন",uh:"আপনার বাজেট",gt:"আপনার জন্য সেরা কালেকশন",v:2,ht:"আপনার স্টাইল, আপনার পছন্দ",hs:"নতুন কালেকশন – শার্ট, পাঞ্জাবি, শাড়ি, থ্রি-পিস ও আরও অনেক কিছু",ac:"#7f1d3f",col:"2",ar:"1/1",rad:"16",sh:"0 1px 2px rgba(15,23,42,.05),0 10px 26px -14px rgba(15,23,42,.22)",fs:"1",bg:"#fffaf6",dbc:"#4c0519",hf:[],ranges:RANGES.slice(1).map(r=>`${r[0]}:${r[1]}-${r[2]===Infinity?"":r[2]}`).join(", ")},(()=>{const o=ls("site",{});if(o.v!==2)delete o.ranges;return o})());
+function applySite(){BR=SITE.brands.split(",").map(s=>s.trim()).filter(Boolean);LIM=Math.max(2,parseInt(SITE.lim,10)||6);RANGES=[RANGES[0]].concat(String(SITE.ranges).split(",").map(s=>{const p=s.split(":");if(p.length<2)return null;const q=p[1].split("-");return[p[0].trim(),+q[0]||0,q[1]&&+q[1]?+q[1]:Infinity]}).filter(Boolean));CFG.shop=SITE.name;document.title=SITE.name;
+  $("shopName").textContent="👗 "+SITE.name;$("shopTag").textContent=SITE.tag;applyOffer();
+  $("q").placeholder=SITE.ph;const CK=["all","new","sale","local","imp"],cl=String(SITE.cl).split(",");CONDS=CK.map((k,i)=>[k,(cl[i]||"").trim()||CONDS[i][1]]);
+  $("grid").parentElement.querySelector("h2").textContent=SITE.gt;$("brands").previousElementSibling.textContent=SITE.bh;$("bud").parentElement.previousElementSibling.textContent=SITE.uh;
+  document.documentElement.style.setProperty("--ac",SITE.ac);$("grid").style.gridTemplateColumns=`repeat(${SITE.col},minmax(0,1fr))`;design();applyBrand()}
+/* গোপন প্রবেশ: দোকানের নামে ৫ বার দ্রুত ট্যাপ, অথবা লিংকের শেষে #admin */
+let tp=0,tt;$("shopName").onclick=()=>{tp++;clearTimeout(tt);tt=setTimeout(()=>tp=0,1500);if(tp>=5){tp=0;ADM?settingsSheet():adminLogin()}};
+if(location.hash==="#admin")adminLogin();
+function productMenu(id){const p=byId(id);if(!p)return;const s=PS[id]||{};
+  openSheet(`<h3 class="mb-3 truncate text-lg font-bold">${p.m}</h3><div class="space-y-2">${[["edit","✏️ এডিট করুন"],["dup","📄 ডুপ্লিকেট করুন"],["sold",s.s?"↩️ আবার স্টকে আনুন":"✅ স্টক শেষ চিহ্নিত করুন"],["hide",s.h?"👁️ গ্রাহকদের দেখান":"🙈 গ্রাহকদের থেকে লুকান"],["del","🗑️ মুছে ফেলুন"]].map(x=>`<button data-pa="${x[0]}" data-pid="${id}" class="w-full rounded-xl border px-4 py-3.5 text-left font-semibold ${x[0]==="del"?"border-rose-200 text-rose-600":"border-gray-200"}">${x[1]}</button>`).join("")}</div>`)}
+function design(){const st=document.documentElement.style;st.setProperty("--ar",SITE.ar);st.setProperty("--rd",SITE.rad+"px");st.setProperty("--sh",SITE.sh);st.setProperty("--fs",SITE.fs);st.setProperty("--bg",SITE.bg);["rat","sz","fab","clr","old","imp","btn","brand"].forEach(k=>document.body.classList.toggle("hf-"+k,SITE.hf.includes(k)))}
+const _r=render;render=()=>{build();_r();applyOffer();homeUI();$("admBadge").classList.toggle("hidden",!ADM)};
+const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function hashPin(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);return hx(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+async function setPin(pin){const s=hx(crypto.getRandomValues(new Uint8Array(16)));lsSet("ph",{s,h:await hashPin(pin,s)});try{localStorage.removeItem("pin")}catch(e){}}
+async function checkPin(pin){const o=ls("ph",null);return !!o&&await hashPin(pin,o.s)===o.h}
+function toast(m){const t=document.createElement("div");t.textContent=m;t.className="pointer-events-none fixed left-1/2 top-4 z-[60] -translate-x-1/2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xl";document.body.appendChild(t);setTimeout(()=>t.remove(),2300)}
+let it;function idle(){clearTimeout(it);if(ADM)it=setTimeout(()=>{if(API_OK)apiLogout();ADM=false;try{sessionStorage.removeItem("adm")}catch(e){}render();closeSheet();toast("নিরাপত্তার জন্য অটো লগআউট হয়েছে")},15*60000)}
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,idle,{passive:true}));
+$("admBadge").onclick=()=>settingsSheet();
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target;if(!t||t.tagName!=="INPUT"||t.type==="file")return;
+  if(t.id==="q"||t.id==="bud"){e.preventDefault();t.blur();feedback(0);return}
+  if(t.id!=="pin"&&t.id!=="pin2"){e.preventDefault();t.blur()}});
+document.addEventListener("pointerdown",e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!e.target.closest("input,textarea,select,label"))a.blur()},{passive:true});
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+$("sheetBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="pin"||e.target.id==="pin2")){e.preventDefault();const b=$("sheetBody").querySelector('[data-do="login"],[data-do="setup"]');if(b)b.click()}});
+$("sort").onchange=e=>{S.sort=e.target.value;upd()};
+if(ADM)idle();
+async function addImg(du){let u=du;
+  if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:du})});const j=await r.json();if(!r.ok){toast("⚠️ "+(j.error||"আপলোড হয়নি"));return}u=j.url}catch(e){toast("⚠️ আপলোড হয়নি");return}}
+  PEND.push(u);$("fprev").innerHTML=PEND.map(x=>`<img src="${x}" alt="" class="h-14 w-14 rounded-lg border object-cover">`).join("")}
+function readFiles(fl){PEND=[];[...fl].slice(0,5).forEach(f=>{if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return}
+  const im=new Image(),fr=new FileReader();im.onload=()=>{const m=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);addImg(c.toDataURL("image/jpeg",.82))};im.onerror=()=>toast("ছবিটি পড়া যায়নি");fr.onload=()=>{im.src=fr.result};fr.readAsDataURL(f)})}
+$("sheetBody").addEventListener("change",e=>{if(e.target.id==="f_files")readFiles(e.target.files)});
+function homeUI(){
+  $("demoBar").classList.toggle("hidden",DEMO!=="1");$("heroT").textContent=SITE.ht;$("heroS").textContent=SITE.hs;
+  applyHero();applyTxt();applyVis();applySlides();applyFooter();applyCats();
+  const act=S.q||S.b||S.cat||S.c!=="all"||S.deal||S.min>0||S.max<Infinity;$("rows").classList.toggle("hidden",!!act||!P.length||!!VIS.rows);
+  const cd=l=>l.map(p=>`<div class="w-44 shrink-0">${card(p)}</div>`).join("");
+  $("best").innerHTML=cd([...P].sort((x,y)=>y.r*y.n-x.r*x.n).slice(0,6));$("newest").innerHTML=cd([...P].sort((x,y)=>y.id-x.id).slice(0,6));
+  $("locT").textContent=SITE.name;$("locA").textContent="📍 "+CFG.addr;$("locC").href="tel:"+CFG.tel;$("locW").href="https://wa.me/"+CFG.wa;$("locE").href="mailto:"+CFG.email;$("locM").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.addr);$("ftN").textContent=SITE.name;$("yr").textContent=new Date().getFullYear()}
+const gh=$("grid").onclick;$("best").onclick=gh;$("newest").onclick=gh;
+$("heroGo").onclick=()=>$("grid").scrollIntoView();$("heroOf").onclick=()=>{S.deal=true;upd();$("grid").scrollIntoView()};
+const REG=[["hero.lbl","হিরো ছোট লেবেল","FASHION COLLECTION"],["hero.b1","হিরো বাটন ১","কালেকশন দেখুন"],["hero.b2","হিরো বাটন ২","🔥 অফার"],
+["trust.1","বিশ্বাসের সারি ১","✔ মানসম্মত কাপড়"],["trust.2","বিশ্বাসের সারি ২","🔄 সাইজ এক্সচেঞ্জ (শর্ত দোকানে)"],["trust.3","বিশ্বাসের সারি ৩","📍 শোরুমে দেখে কিনুন"],["trust.4","বিশ্বাসের সারি ৪","💬 দ্রুত রেসপন্স"],
+["rows.best","প্রথম সারির শিরোনাম","⭐ সেরা বিক্রি"],["rows.new","দ্বিতীয় সারির শিরোনাম","🆕 নতুন এসেছে"],
+["why.t","সুবিধা সেকশনের শিরোনাম","কেন আমাদের শোরুম"],["why.1t","সুবিধা ১ – শিরোনাম","📍 শোরুমে সরাসরি দেখুন"],["why.1d","সুবিধা ১ – বর্ণনা","কাপড় ছুঁয়ে, রং মিলিয়ে, ট্রায়াল দিয়ে তবেই কিনুন।"],
+["why.2t","সুবিধা ২ – শিরোনাম","🔄 সাইজ ও এক্সচেঞ্জ"],["why.2d","সুবিধা ২ – বর্ণনা","সাইজ না মিললে এক্সচেঞ্জের নিয়ম ও সময় দোকানে জানুন।"],
+["why.3t","সুবিধা ৩ – শিরোনাম","💬 দ্রুত যোগাযোগ"],["why.3d","সুবিধা ৩ – বর্ণনা","হোয়াটসঅ্যাপ বা ফোনে জানুন দাম, সাইজ ও স্টক।"],["why.note","সুবিধার নিচের ছোট নোট","ডেমো কনটেন্ট – আপনার প্রকৃত তথ্য দিয়ে বদলান।"],
+["foot.1","ফুটারের নীতি-লাইন","গোপনীয়তা নীতি · রিটার্ন ও এক্সচেঞ্জ নীতি (দোকানের নীতি যোগ করুন)"],["foot.2","ফুটারের অধিকার-লাইন","সব অধিকার সংরক্ষিত"],
+["demo.bar","ডেমো বারের লেখা","🧪 ডেমো মোড · নমুনা পণ্য, দাম ও রিভিউ – আসল তথ্য দিয়ে বদলান"],
+["exch.note","পণ্যের পেজ – এক্সচেঞ্জ নোট",D_EXCH],["size.guide","সাইজ গাইডের লেখা",D_SG],
+["nav.home","নিচের মেনু – হোম","হোম"],["nav.filter","নিচের মেনু – ফিল্টার","ফিল্টার"],["nav.cart","নিচের মেনু – কার্ট","কার্ট / বুকিং"],["nav.contact","নিচের মেনু – যোগাযোগ","যোগাযোগ"]];
+const SECS=[["hero","হিরো ব্যানার (উপরের বড় ছবি)"],["slider","স্লাইডার ব্যানার"],["trust","বিশ্বাসের সারি"],["rows","সেরা বিক্রি ও নতুন এসেছে সারি"],["why","কেন আমাদের শোরুম"],["loc","লোকেশন ও যোগাযোগ কার্ড"],["foot","ফুটার"]];
+const HT={light:["#e0e7ff","#ffffff"],dark:["#0f172a","#1e293b"],warm:["#ffedd5","#fff7ed"],green:["#d1fae5","#ecfdf5"],purple:["#ede9fe","#faf5ff"]};
+let TXTS=ls("txt",{}),VIS=ls("vis",{}),HI=null;
+const HERO=Object.assign({on:"1",th:"warm",c1:"#ffe4d1",c2:"#fff8f1",img:"",p1:"auto",p2:"auto"},ls("hero",{}));
+const tx=(k,d)=>TXTS[k]||d;
+function applyTxt(){document.querySelectorAll("[data-t]").forEach(el=>{if(el.dataset.d===undefined)el.dataset.d=el.textContent;el.textContent=TXTS[el.dataset.t]||el.dataset.d})}
+function applyVis(){for(const[k]of SECS)if(k!=="rows"&&k!=="slider"&&$(k))$(k).classList.toggle("hidden",!!VIS[k])}
+function applyHero(){const b=$("heroBox"),dk=lum(HERO.c1)<.55;
+  b.style.background=`radial-gradient(120% 120% at 100% 0%,${HERO.c1} 0,${HERO.c2} 100%)`;
+  $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
+  const fg=dk?"#fff":"#0f172a",g=$("heroGo"),o=$("heroOf");
+  $("heroT").style.color=fg;$("heroS").style.color=dk?"#cbd5e1":"#475569";$("heroL").style.color=dk?"#94a3b8":"#64748b";
+  g.style.setProperty("background-color",dk?"#fff":"var(--ac,#7f1d3f)","important");g.style.setProperty("color",dk?"#0f172a":"#fff","important");o.style.background=dk?"transparent":"#fff";o.style.color=fg;o.style.borderColor=dk?"rgba(255,255,255,.4)":"#d1d5db";
+  const ph=$("heroPh");
+  if(HERO.img){ph.innerHTML=`<img src="${HERO.img}" alt="" class="h-full w-full object-contain" style="filter:drop-shadow(0 16px 14px rgba(15,23,42,.25))">`;return}
+  const pk=v=>/^\d+$/.test(String(v))?byId(+v):null,a=pk(HERO.p1)||P.find(x=>x.t==="panjabi")||P[0],c=pk(HERO.p2)||P.find(x=>x.t==="saree")||P[1]||a;
+  if(a)ph.innerHTML=`<div class="-mr-5 h-[86%] w-[56%]" style="transform:rotate(-7deg);filter:drop-shadow(0 16px 14px rgba(15,23,42,.25))">${garment(a.col,a.t,"b")}</div><div class="h-full w-[56%]" style="transform:rotate(6deg);filter:drop-shadow(0 18px 16px rgba(15,23,42,.28))">${garment(c.col,c.t)}</div>`}
+function readHero(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return}
+  const im=new Image(),fr=new FileReader();im.onload=async()=>{const m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/jpeg",.82);
+    if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return}}
+    HI=u;$("hprev").innerHTML=`<img src="${u}" alt="" class="h-20 rounded-lg border object-contain">`};
+  im.onerror=()=>toast("ছবিটি পড়া যায়নি");fr.onload=()=>{im.src=fr.result};fr.readAsDataURL(f)}
+$("sheetBody").addEventListener("change",async e=>{const i=e.target.id;
+  if(i==="h_file")readHero(e.target.files[0]);
+  else if(i==="b_file"){const u=await pickImg(e.target.files[0],600);if(u){BL=u;$("bprev").innerHTML=`<img src="${u}" alt="" class="h-12 rounded-lg border bg-white object-contain p-1">`}}
+  else if(i==="sl_file"){slCap();const u=await pickImg(e.target.files[0],1200);if(u){SL.push({img:u,cap:"",link:""});slidesView()}}});
+$("sheetBody").addEventListener("input",e=>{const i=e.target.id;if(i==="h_th"&&HT[e.target.value]){$("h_c1").value=HT[e.target.value][0];$("h_c2").value=HT[e.target.value][1]}else if(i==="h_c1"||i==="h_c2")$("h_th").value="custom"});
+/* ===== লোগো, ফন্ট, সোশ্যাল, পেজ, স্লাইডার, ক্যাটাগরি, সেকশন সাজানো ===== */
+const FONTS={"":["ডিফল্ট (Hind Siliguri)",""],anek:["Anek Bangla","Anek+Bangla"],baloo:["Baloo Da 2","Baloo+Da+2"],noto:["Noto Sans Bengali","Noto+Sans+Bengali"],tiro:["Tiro Bangla (সেরিফ)","Tiro+Bangla"]};
+const SECORD=[["hero","হিরো ব্যানার"],["slider","স্লাইডার ব্যানার"],["offerSec","অফার ব্যানার"],["trust","বিশ্বাসের সারি"],["rows","সেরা বিক্রি ও নতুন সারি"],["filters","ফিল্টার ও সার্চ অংশ"],["gridSec","পণ্যের তালিকা"],["why","কেন আমাদের শোরুম"],["loc","লোকেশন কার্ড"],["foot","ফুটার"]];
+const ordIds=()=>{const d=SECORD.map(x=>x[0]),o=(ls("ord",[])||[]).filter(x=>d.includes(x));return[...new Set([...o,...d.filter(x=>!o.includes(x))])]};
+function applyOrder(){ordIds().forEach((k,i)=>{const e=$(k);if(e)e.style.order=i+1})}
+function applyFont(){const f=FONTS[SITE.font],st=document.documentElement.style;let l=$("ffl");
+  if(f&&f[1]){if(!l){l=document.createElement("link");l.id="ffl";l.rel="stylesheet";document.head.appendChild(l)}l.href=`https://fonts.googleapis.com/css2?family=${f[1]}:wght@400;500;600;700&display=swap`;st.setProperty("--ff",`"${f[0].replace(/ \(.*/,"")}",Inter,system-ui,sans-serif`)}
+  else{if(l)l.remove();st.removeProperty("--ff")}}
+function applyBrand(){const n=$("shopName");if(SITE.logo)n.innerHTML=`<img src="${SITE.logo}" alt="${SITE.name}" class="h-9 max-w-[180px] object-contain">`;else n.textContent="👗 "+SITE.name;
+  ["std","compact","image"].forEach(x=>document.body.classList.remove("cs-"+x));document.body.classList.add("cs-"+(SITE.cs||"std"));applyFont();applyOrder()}
+function pickImg(f,max){return new Promise(res=>{if(!f)return res(null);if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return res(null)}
+  const im=new Image(),fr=new FileReader();im.onload=async()=>{const m=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    let q=.82,u=c.toDataURL("image/jpeg",q);while(u.length>1100000&&q>.4){q-=.12;u=c.toDataURL("image/jpeg",q)}
+    if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return res(null)}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return res(null)}}
+    res(u)};im.onerror=()=>{toast("ছবিটি পড়া যায়নি");res(null)};fr.onload=()=>{im.src=fr.result};fr.readAsDataURL(f)})}
+// --- স্লাইডার ---
+let slT=0;
+const slList=()=>(ls("slides",[])||[]).filter(s=>s&&s.img);
+function paintDots(){const b=$("slides");if(!b.children.length)return;const i=Math.round(b.scrollLeft/b.clientWidth);[...$("dots").children].forEach((d,k)=>{d.style.background=k===i?"var(--ac,#7f1d3f)":"#d1d5db";d.style.width=k===i?"18px":"6px"})}
+function applySlides(){const L=slList(),sec=$("slider"),off=!L.length||!!VIS.slider;sec.classList.toggle("hidden",off);if(off)return;
+  $("slides").innerHTML=L.map((s,i)=>`<div data-sl="${i}" class="relative w-full shrink-0 snap-center ${s.link?"cursor-pointer":""}" style="aspect-ratio:16/7"><img src="${s.img}" alt="${s.cap||"ব্যানার"}" class="h-full w-full object-cover"${i?' loading="lazy"':""}>${s.cap?`<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 text-sm font-semibold text-white">${s.cap}</div>`:""}</div>`).join("");
+  $("dots").innerHTML=L.length>1?L.map(()=>`<span class="h-1.5 w-1.5 rounded-full bg-gray-300 transition-all"></span>`).join(""):"";paintDots()}
+$("slides").addEventListener("scroll",paintDots,{passive:true});$("slides").addEventListener("touchstart",()=>{slT=Date.now()},{passive:true});
+$("slides").onclick=e=>{const d=e.target.closest("[data-sl]");if(!d)return;const s=slList()[+d.dataset.sl];if(!s||!s.link)return;
+  if(s.link==="offer"){S.deal=true;upd();$("gridSec").scrollIntoView()}else if(s.link==="all")$("gridSec").scrollIntoView();else if(/^https:\/\//.test(s.link))window.open(s.link,"_blank","noopener,noreferrer")};
+setInterval(()=>{const b=$("slides"),n=b.children.length;if(n<2||document.hidden||Date.now()-slT<8000)return;b.scrollTo({left:((Math.round(b.scrollLeft/b.clientWidth)+1)%n)*b.clientWidth,behavior:"smooth"})},4500);
+let SL=[];
+const slCap=()=>SL.forEach((s,i)=>{if($("sc_"+i)){s.cap=esc($("sc_"+i).value);s.link=$("sl_"+i).value.trim()}});
+function slidesView(){openSheet(`${back}<h3 class="mb-1 text-lg font-bold">🎞️ স্লাইডার ব্যানার</h3><p class="mb-3 text-xs text-gray-500">সর্বোচ্চ ৮টি ছবি (১৬:৭ মাপ ভালো)। লিংক ঘরে লিখুন: <b>offer</b> (অফারের পণ্য), <b>all</b> (সব পণ্য), অথবা https:// দিয়ে শুরু ঠিকানা; ফাঁকা রাখলে ক্লিক কাজ করবে না।</p>
+  ${SL.map((s,i)=>`<div class="mb-3 rounded-2xl border border-gray-200 p-3"><img src="${s.img}" alt="" class="mb-2 h-20 w-full rounded-lg object-cover"><div class="space-y-2">${inp("sc_"+i,"ছোট লেখা (ঐচ্ছিক)","")}${inp("sl_"+i,"লিংক","")}</div><button data-do="sldel" data-i="${i}" class="mt-2 text-xs font-medium text-rose-600">এই স্লাইড মুছুন</button></div>`).join("")}
+  ${SL.length<8?`<label class="block text-xs font-medium text-gray-600">নতুন ছবি যোগ করুন<input id="sl_file" type="file" accept="image/jpeg,image/png,image/webp" class="${CL}"></label>`:""}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("slsave","স্লাইডার সংরক্ষণ করুন")}`);
+  SL.forEach((s,i)=>{$("sc_"+i).value=s.cap||"";$("sl_"+i).value=s.link||""})}
+// --- পেজ (নীতিমালা ইত্যাদি) ---
+let PG=[];
+const pgCap=()=>PG.forEach((p,i)=>{if($("pt_"+i)){p.t=esc($("pt_"+i).value);p.b=$("pb_"+i).value.replace(/[<>`]/g,"")}});
+function pagesView(){openSheet(`${back}<h3 class="mb-1 text-lg font-bold">📄 পেজ (নীতিমালা ইত্যাদি)</h3><p class="mb-3 text-xs text-gray-500">ফুটারে লিংক হিসেবে দেখাবে, যেমন গোপনীয়তা নীতি, রিটার্ন ও ওয়ারেন্টি, আমাদের সম্পর্কে। সর্বোচ্চ ১০টি।</p>
+  ${PG.map((p,i)=>`<div class="mb-3 rounded-2xl border border-gray-200 p-3">${inp("pt_"+i,"পেজের নাম","")}<label class="mt-2 block text-xs font-medium text-gray-600">লেখা<textarea id="pb_${i}" rows="6" class="${CL}"></textarea></label><button data-do="pgdel" data-i="${i}" class="mt-2 text-xs font-medium text-rose-600">এই পেজ মুছুন</button></div>`).join("")}
+  ${PG.length<10?btn("pgadd","➕ নতুন পেজ","border border-gray-300"):""}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("pgsave","পেজ সংরক্ষণ করুন")}`);
+  PG.forEach((p,i)=>{$("pt_"+i).value=p.t;$("pb_"+i).value=p.b})}
+function applyFooter(){const s=[["fb","Facebook"],["ig","Instagram"],["yt","YouTube"],["tt","TikTok"]].filter(([k])=>/^https:\/\//.test(CFG[k]||""));
+  $("soc").innerHTML=s.map(([k,n])=>`<a href="${CFG[k]}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700">${n}</a>`).join("");
+  $("pgl").innerHTML=(ls("pages",[])||[]).map(p=>`<button data-pg="${p.id}" class="underline underline-offset-2">${p.t}</button>`).join("")}
+$("pgl").onclick=e=>{const b=e.target.closest("[data-pg]");if(!b)return;const p=(ls("pages",[])||[]).find(x=>x.id===b.dataset.pg);if(!p)return;
+  openSheet(`<h3 class="mb-3 text-lg font-bold">${p.t}</h3><div id="pgb" class="whitespace-pre-wrap text-sm leading-7 text-gray-700"></div>`);$("pgb").textContent=p.b}
+// --- ক্যাটাগরি চিপ ---
+function applyCats(){const c=[...new Set(P.map(p=>p.cat).filter(Boolean))];$("cats").innerHTML=c.map(x=>`<button class="pill ${S.cat===x?"on":""}" data-k="${x}">🏷️ ${x}</button>`).join("")}
+$("cats").onclick=e=>{const b=e.target.closest("[data-k]");if(b){S.cat=S.cat===b.dataset.k?"":b.dataset.k;upd()}};
+// --- ব্র্যান্ডিং ও সাজানো ভিউ-এর অবস্থা ---
+let BL=null;
+const OT={navy:["#0f172a","#1e293b","#fbbf24"],red:["#7f1d1d","#be123c","#fde68a"],green:["#064e3b","#047857","#fde68a"],purple:["#3b0764","#6d28d9","#fcd34d"],gold:["#fff7ed","#ffedd5","#b45309"]};
+const OFR=Object.assign({on:"1",t:"🔥 ধামাকা অফার!",x:"সীমিত সময়ে বিশেষ ছাড় – শেষ হওয়ার আগেই কিনুন",btn:"অফার দেখুন",end:"",th:"red",c1:"#4c0519",c2:"#9f1239",ca:"#fcd34d",pop:"1"},ls("ofr",{}));
+const offerEnd=()=>{if(OFR.end){const t=new Date(OFR.end).getTime();if(!isNaN(t))return t}const d=new Date();d.setDate(d.getDate()+3);d.setHours(23,59,59,0);return d.getTime()};
+const offerOn=()=>String(OFR.on)!=="0"&&offerEnd()>Date.now();
+const lum=h=>{const n=parseInt(String(h).slice(1),16)||0;return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+function applyOffer(){const L=P.filter(p=>p.o>p.p),mx=Math.max(0,...L.map(p=>Math.round((1-p.p/p.o)*100))),st=document.documentElement.style,lt=lum(OFR.c1)<.55;
+  $("dealT").textContent=OFR.t;$("dealX").textContent=OFR.x+(mx?" · সর্বোচ্চ "+mx+"% ছাড়":"");
+  st.setProperty("--db",`linear-gradient(135deg,${OFR.c1},${OFR.c2})`);st.setProperty("--oa",OFR.ca);st.setProperty("--ot",lt?"#fff":"#1f2937");st.setProperty("--os",lt?"#cbd5e1":"#4b5563");st.setProperty("--ob",lum(OFR.ca)>.55?"#1f2937":"#fff");
+  $("deal").classList.toggle("hidden",!offerOn());$("dealBtn").textContent=S.deal?"সব পণ্য দেখুন":OFR.btn}
+function tick(){const s=Math.max(0,Math.floor((offerEnd()-Date.now())/1000)),p=x=>x.toLocaleString("en-IN",{minimumIntegerDigits:2,useGrouping:false}),d=Math.floor(s/86400);
+  $("cd").textContent=(d?d+" দিন  ":"")+`${p(Math.floor(s%86400/3600))} : ${p(Math.floor(s%3600/60))} : ${p(s%60)}`;$("deal").classList.toggle("hidden",!offerOn())}
+function opv(){const v=id=>($(id)||{}).value||"";if(!$("opv"))return;const lt=lum(v("o_c1"))<.55;$("opv").style.background=`linear-gradient(135deg,${v("o_c1")},${v("o_c2")})`;$("opvT").textContent=v("o_t");$("opvT").style.color=v("o_ca");$("opvX").textContent=v("o_x");$("opvX").style.color=lt?"#e2e8f0":"#4b5563"}
+$("sheetBody").addEventListener("input",e=>{const i=e.target.id;if(i==="o_th"&&OT[e.target.value]){const[a,b,c]=OT[e.target.value];$("o_c1").value=a;$("o_c2").value=b;$("o_ca").value=c}else if(i==="o_c1"||i==="o_c2"||i==="o_ca")$("o_th").value="custom";opv()});
+function offerPop(){if(ADM||!offerOn()||String(OFR.pop)==="0")return;try{if(sessionStorage.getItem("pop"))return;sessionStorage.setItem("pop","1")}catch(e){}
+  const L=P.filter(p=>p.o>p.p);if(!L.length)return;const mx=Math.max(...L.map(p=>Math.round((1-p.p/p.o)*100)));
+  $("popT").textContent=OFR.t;$("popT").style.color="var(--oa)";$("popX").textContent=L.length+"টি পণ্যে বিশেষ ছাড় · সর্বোচ্চ "+mx+"% পর্যন্ত";$("popX").style.color="var(--os)";$("cd2").style.color="var(--ot)";
+  $("pop").firstElementChild.style.background="var(--db)";const g=$("popGo");g.style.background="var(--oa)";g.style.color="var(--ob)";
+  $("pop").classList.remove("hidden");$("pop").classList.add("flex")}
+const popClose=()=>{$("pop").classList.add("hidden");$("pop").classList.remove("flex")};
+$("pop").onclick=e=>{if(e.target.id==="pop"||e.target.closest("[data-x]"))popClose()};
+$("popGo").onclick=()=>{popClose();S.deal=true;S.open=false;render();$("grid").scrollIntoView()};
+setInterval(()=>{const c=$("cd2");if(c)c.textContent=$("cd").textContent},1000);
+setTimeout(offerPop,700);
+applySite();tick();setInterval(tick,1000);render();
+
+})();

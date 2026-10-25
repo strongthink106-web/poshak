@@ -1,0 +1,290 @@
+// Fashion House – সার্ভার-সাইড API (Netlify Functions v2 + Netlify Blobs)
+// রুট: GET /api/state · PUT /api/state · POST /api/login · POST /api/logout · GET /api/me
+//      POST /api/upload · GET /api/img/:id · GET /api/health
+import { getStore } from "@netlify/blobs";
+import { createHmac, createHash, timingSafeEqual, randomBytes, randomUUID } from "node:crypto";
+
+export const config = { path: "/api/*" };
+
+const env = (k) => (typeof Netlify !== "undefined" ? Netlify.env.get(k) : process.env[k]);
+const J = (o, status = 200, headers = {}) =>
+  new Response(JSON.stringify(o), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...headers },
+  });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sha = (s) => createHash("sha256").update(s).digest();
+const safeEq = (a, b) => timingSafeEqual(sha(String(a)), sha(String(b)));
+const SESSION_MS = 2 * 3600e3;
+
+// ---------- সেশন: সার্ভারে সংরক্ষিত (লগআউটে সত্যিই বাতিল হয়) + HMAC-সই করা HttpOnly কুকি ----------
+const secret = () => {
+  const s = env("SESSION_SECRET");
+  if (!s || s.length < 32) throw new Error("SESSION_SECRET not configured");
+  return s;
+};
+const mac = (id) => createHmac("sha256", secret()).update("sid:" + id).digest("base64url");
+const sessions = () => getStore({ name: "sessions", consistency: "strong" });
+async function createSession() {
+  const id = randomBytes(24).toString("base64url"), csrf = randomBytes(24).toString("base64url");
+  await sessions().setJSON(id, { csrf, exp: Date.now() + SESSION_MS });
+  return { tok: id + "." + mac(id), csrf };
+}
+const getCookie = (req, name) => {
+  for (const part of (req.headers.get("cookie") || "").split(/;\s*/)) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i) === name) return part.slice(i + 1);
+  }
+  return "";
+};
+async function sessionOf(req) {
+  try {
+    const tok = getCookie(req, "sid");
+    if (!tok || !tok.includes(".")) return null;
+    const [id, sig] = tok.split(".");
+    if (!/^[A-Za-z0-9_-]{20,64}$/.test(id)) return null;
+    const a = Buffer.from(sig || ""), b = Buffer.from(mac(id));
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+    const s = await sessions().get(id, { type: "json" });
+    if (!s) return null;
+    if (s.exp < Date.now()) { await sessions().delete(id); return null; }
+    return { id, ...s };
+  } catch { return null; }
+}
+const setCookie = (v, maxAge) => `sid=${v}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`;
+
+const sameOrigin = (req) => {
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  try { return new URL(origin).host === new URL(req.url).host; } catch { return false; }
+};
+// অ্যাডমিন যাচাই: বৈধ সেশন + (লেখার অনুরোধে) একই-অরিজিন + JSON কনটেন্ট-টাইপ + CSRF টোকেন
+async function adminOf(req) {
+  const s = await sessionOf(req);
+  if (!s) return null;
+  if (req.method !== "GET") {
+    if (!sameOrigin(req)) return null;
+    if (!(req.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) return null;
+    const t = Buffer.from(req.headers.get("x-csrf-token") || ""), c = Buffer.from(String(s.csrf));
+    if (t.length !== c.length || !timingSafeEqual(t, c)) return null;
+  }
+  return s;
+}
+async function readJSON(req, max) {
+  const text = await req.text();
+  if (text.length > max) throw Object.assign(new Error("too large"), { status: 413 });
+  try { return JSON.parse(text); } catch { throw Object.assign(new Error("bad json"), { status: 400 }); }
+}
+
+// ---------- ইনপুট স্যানিটাইজ (সার্ভারে, ক্লায়েন্টকে বিশ্বাস না করে) ----------
+const T = (v, n = 200) => (typeof v === "string" ? v.replace(/[<>"'`\u0000-\u001f]/g, "").slice(0, n) : "");
+const TBODY = (v, n) => (typeof v === "string" ? v.replace(/[<>`\u0000-\u0008\u000b-\u001f]/g, "").slice(0, n) : "");
+const Nn = (v, lo = 0, hi = 1e9) => { const x = Number(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : 0; };
+const HEX = (v, d) => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d);
+const IMG = (u) => typeof u === "string" && (/^\/api\/img\/[0-9a-f-]{36}$/.test(u) || /^https:\/\/[^\s<>"'`]{1,500}$/.test(u));
+const HTTPS = (u) => (typeof u === "string" && /^https:\/\/[^\s<>"'`]{4,300}$/.test(u) ? u : "");
+const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const FONTS = ["", "anek", "baloo", "noto", "tiro"];
+const CARDS = ["std", "compact", "image"];
+const SECTIONS = ["hero", "slider", "offerSec", "trust", "rows", "filters", "gridSec", "why", "loc", "foot"];
+
+const ART = ["tee", "shirt", "panjabi", "jeans", "saree", "dress", "kids", "jacket"];
+const SZ = (s) => T(s, 120).split(",").map((x) => x.trim()).filter((x) => x && x.length <= 14).slice(0, 12).join(",");
+const CLR = (s) => T(s, 400).split(",").map((x) => x.trim()).filter((x) => /^[^:]{1,30}:#[0-9a-fA-F]{6}$/.test(x)).slice(0, 12).join(",");
+function cleanProduct(p) {
+  if (!p || typeof p !== "object" || !Number.isInteger(p.id) || p.id < 0 || p.id > 1e6) return null;
+  const m = T(p.m, 80), price = Nn(p.p, 0, 1e8);
+  if (!m || price <= 0) return null;
+  const col = typeof p.col === "string" && (HEX(p.col, "") || IMG(p.col)) ? p.col : "#6b7280";
+  const o = Nn(p.o, 0, 1e8);
+  return {
+    id: p.id, b: T(p.b, 40) || "অন্যান্য", m, c: p.c === "sale" ? "sale" : "new", imp: !!p.imp, p: price, o: o > price ? o : 0,
+    t: ART.includes(p.t) ? p.t : "tee", sz: SZ(p.sz), clr: CLR(p.clr), fab: T(p.fab, 80), fit: T(p.fit, 80), care: T(p.care, 200),
+    stk: Math.floor(Nn(p.stk, -1, 1e6)), note: T(p.note, 600), cat: T(p.cat, 30), r: Nn(p.r, 0, 5), n: Nn(p.n, 0, 1e6), col,
+    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [],
+  };
+}
+function cleanSite(s) {
+  s = obj(s);
+  const o = {};
+  for (const k of ["name", "tag", "ht", "hs", "brands", "ranges", "cl", "bh", "uh", "gt"]) if (k in s) o[k] = T(s[k], 400);
+  for (const k of ["ar", "rad", "fs", "sh", "col", "lim", "deal"]) if (k in s) o[k] = String(T(String(s[k]), 120)).replace(/[^0-9a-zA-Z .,()%/#-]/g, "");
+  for (const k of ["bg", "ac", "dbc"]) if (k in s) o[k] = HEX(s[k], "#ffffff");
+  if (Array.isArray(s.hf)) o.hf = s.hf.map((x) => T(x, 12)).slice(0, 12);
+  if (Array.isArray(s.order)) o.order = s.order.map((x) => T(x, 12)).slice(0, 12);
+  if (Array.isArray(s.off)) o.off = s.off.map((x) => T(x, 12)).slice(0, 12);
+  if ("font" in s) o.font = FONTS.includes(s.font) ? s.font : "";
+  if ("cs" in s) o.cs = CARDS.includes(s.cs) ? s.cs : "std";
+  if ("logo" in s) o.logo = IMG(s.logo) ? s.logo : "";
+  o.v = 2;
+  return o;
+}
+function cleanOfr(s) {
+  s = obj(s);
+  const o = {};
+  for (const k of ["t", "x", "btn"]) if (k in s) o[k] = T(s[k], 200);
+  for (const k of ["on", "pop", "th"]) if (k in s) o[k] = T(String(s[k]), 12);
+  if ("end" in s) o.end = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s.end) ? s.end : "";
+  for (const k of ["c1", "c2", "ca"]) if (k in s) o[k] = HEX(s[k], "#0f172a");
+  return o;
+}
+function cleanCfg(s) {
+  s = obj(s);
+  const o = {};
+  if ("wa" in s) o.wa = String(s.wa).replace(/\D/g, "").slice(0, 20);
+  if ("tel" in s) o.tel = String(s.tel).replace(/[^\d+ -]/g, "").slice(0, 24);
+  if ("email" in s && /^[^\s@<>"']{1,64}@[^\s@<>"']{1,200}$/.test(s.email)) o.email = s.email;
+  if ("addr" in s) o.addr = T(s.addr, 200);
+  for (const k of ["fb", "ig", "yt", "tt"]) if (k in s) o[k] = HTTPS(s[k]);
+  return o;
+}
+function cleanHero(s) {
+  s = obj(s);
+  const o = { on: s.on === "0" ? "0" : "1", th: T(String(s.th || ""), 10), c1: HEX(s.c1, "#e0e7ff"), c2: HEX(s.c2, "#ffffff"), img: IMG(s.img) ? s.img : "" };
+  for (const k of ["p1", "p2"]) o[k] = /^\d{1,7}$/.test(String(s[k])) ? String(s[k]) : "auto";
+  return o;
+}
+function cleanTxt(s) {
+  const o = {};
+  for (const [k, v] of Object.entries(obj(s)).slice(0, 80)) if (/^[a-z0-9.]{1,24}$/.test(k)) o[k] = T(v, 300);
+  return o;
+}
+function cleanVis(s) {
+  const o = {};
+  for (const [k, v] of Object.entries(obj(s)).slice(0, 20)) if (/^[a-zA-Z]{1,12}$/.test(k)) o[k] = !!v;
+  return o;
+}
+function cleanSlides(a) {
+  return (Array.isArray(a) ? a : []).slice(0, 8).map((s) => {
+    s = obj(s);
+    if (!IMG(s.img)) return null;
+    const link = s.link === "offer" || s.link === "all" ? s.link : HTTPS(s.link);
+    return { img: s.img, cap: T(s.cap, 120), link };
+  }).filter(Boolean);
+}
+function cleanPages(a) {
+  const seen = new Set();
+  return (Array.isArray(a) ? a : []).slice(0, 10).map((p) => {
+    p = obj(p);
+    const id = /^[a-z0-9]{1,12}$/.test(p.id) ? p.id : "";
+    const t = T(p.t, 60);
+    if (!id || !t || seen.has(id)) return null;
+    seen.add(id);
+    return { id, t, b: TBODY(p.b, 5000) };
+  }).filter(Boolean);
+}
+function cleanState(b) {
+  b = obj(b);
+  const extra = (Array.isArray(b.extra) ? b.extra : []).slice(0, 500).map(cleanProduct).filter(Boolean);
+  const pst = {};
+  for (const [k, v] of Object.entries(obj(b.pst)).slice(0, 2000)) {
+    if (/^\d{1,7}$/.test(k)) pst[k] = { s: !!obj(v).s, h: !!obj(v).h };
+  }
+  const ord = [...new Set((Array.isArray(b.ord) ? b.ord : []).filter((x) => SECTIONS.includes(x)))];
+  return {
+    extra,
+    hide: (Array.isArray(b.hide) ? b.hide : []).filter((x) => Number.isInteger(x) && x >= 0 && x < 1e6).slice(0, 2000),
+    pst, cfg: cleanCfg(b.cfg), site: cleanSite(b.site), ofr: cleanOfr(b.ofr), hero: cleanHero(b.hero), txt: cleanTxt(b.txt),
+    vis: cleanVis(b.vis), slides: cleanSlides(b.slides), pages: cleanPages(b.pages), ord, demo: b.demo === "0" ? "0" : "1",
+  };
+}
+
+// ---------- রেট লিমিট (পাসওয়ার্ড ব্রুট-ফোর্স ঠেকাতে) ----------
+const failState = async (store, key) => (await store.get(key, { type: "json" })) || { n: 0, t: 0, u: 0 };
+const ipKey = (ip) => "rl/ip-" + sha(String(ip || "unknown")).toString("hex").slice(0, 24);
+
+export default async (req, context) => {
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, "");
+  const method = req.method;
+  try {
+    if (path === "/api/health") {
+      // শুধু true/false – কোনো গোপন মান দেখায় না। সেটআপ ঠিক হয়েছে কিনা মেলাতে।
+      return J({ ok: true, configured: { ADMIN_PASSWORD: (env("ADMIN_PASSWORD") || "").trim().length >= 10, SESSION_SECRET: (env("SESSION_SECRET") || "").length >= 32 } });
+    }
+
+    // --- জনসাধারণ: দোকানের তথ্য ---
+    if (path === "/api/state" && method === "GET") {
+      const store = getStore({ name: "shop", consistency: "strong" });
+      const data = (await store.get("state", { type: "json" })) || {};
+      const isAdmin = !!(await sessionOf(req));
+      if (!isAdmin && Array.isArray(data.extra)) {
+        const hidden = new Set(Object.entries(data.pst || {}).filter(([, v]) => v && v.h).map(([k]) => Number(k)));
+        data.extra = data.extra.filter((p) => !hidden.has(p.id));
+      }
+      return J(data);
+    }
+    if (path === "/api/me" && method === "GET") {
+      const s = await sessionOf(req);
+      return J({ admin: !!s, csrf: s ? s.csrf : "" });
+    }
+    if (path.startsWith("/api/img/") && method === "GET") {
+      const id = path.slice(9);
+      if (!/^[0-9a-f-]{36}$/.test(id)) return J({ error: "not found" }, 404);
+      const r = await getStore("shop-images").getWithMetadata(id, { type: "arrayBuffer" });
+      if (!r) return J({ error: "not found" }, 404);
+      const type = ["image/jpeg", "image/png", "image/webp"].includes(r.metadata?.type) ? r.metadata.type : "application/octet-stream";
+      return new Response(r.data, { headers: { "content-type": type, "x-content-type-options": "nosniff", "cache-control": "public, max-age=31536000, immutable", "content-security-policy": "default-src 'none'; sandbox" } });
+    }
+
+    // --- লগইন / লগআউট ---
+    if (path === "/api/login" && method === "POST") {
+      if (!sameOrigin(req)) return J({ error: "forbidden" }, 403);
+      const want = (env("ADMIN_PASSWORD") || "").trim(); // Netlify-তে বসানোর সময় ভুলে বাড়তি ফাঁকা/নতুন লাইন চলে এলেও সমস্যা হবে না
+      if (want.length < 10) return J({ error: "অ্যাডমিন পাসওয়ার্ড সার্ভারে সেট করা নেই (কমপক্ষে ১০ অক্ষর)" }, 503);
+      if ((env("SESSION_SECRET") || "").length < 32) return J({ error: "SESSION_SECRET সার্ভারে সেট করা নেই (কমপক্ষে ৩২ অক্ষর)" }, 503);
+      const store = getStore({ name: "shop", consistency: "strong" });
+      const now = Date.now(), kIp = ipKey(context?.ip), kAll = "rl/global";
+      const [ip, all] = [await failState(store, kIp), await failState(store, kAll)];
+      if (ip.u > now) return J({ error: "locked", retry: Math.ceil((ip.u - now) / 1000) }, 429);
+      if (all.u > now) return J({ error: "locked", retry: Math.ceil((all.u - now) / 1000) }, 429);
+      const body = await readJSON(req, 2000);
+      if (safeEq(String(body?.password || "").trim(), want)) {
+        await store.delete(kIp);
+        const { tok, csrf } = await createSession();
+        return J({ ok: true, csrf }, 200, { "set-cookie": setCookie(tok, SESSION_MS / 1000) });
+      }
+      await sleep(700); // ধীর করে দেওয়া
+      const n = (now - ip.t > 15 * 60e3 ? 0 : ip.n) + 1;
+      const u = n >= 5 ? now + Math.min(3600e3, 2 ** (n - 5) * 5 * 60e3) : 0;
+      await store.setJSON(kIp, { n, t: now, u });
+      const gn = (now - all.t > 3600e3 ? 0 : all.n) + 1;
+      await store.setJSON(kAll, { n: gn, t: now, u: gn >= 40 ? now + 10 * 60e3 : 0 });
+      return J({ error: "bad", retry: u ? Math.ceil((u - now) / 1000) : 0 }, u ? 429 : 401);
+    }
+    if (path === "/api/logout" && method === "POST") {
+      const s = await sessionOf(req);
+      if (s) await sessions().delete(s.id); // সার্ভারে সেশন সত্যিই মুছে যায়
+      return J({ ok: true }, 200, { "set-cookie": setCookie("", 0) });
+    }
+
+    // --- শুধু অ্যাডমিন ---
+    if (path === "/api/state" && method === "PUT") {
+      if (!(await adminOf(req))) return J({ error: "অনুমতি নেই বা সেশন শেষ" }, 401);
+      const clean = cleanState(await readJSON(req, 900000));
+      await getStore({ name: "shop", consistency: "strong" }).setJSON("state", clean);
+      return J({ ok: true });
+    }
+    if (path === "/api/upload" && method === "POST") {
+      if (!(await adminOf(req))) return J({ error: "অনুমতি নেই বা সেশন শেষ" }, 401);
+      const b = await readJSON(req, 1400000);
+      const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(b?.data || ""));
+      if (!m) return J({ error: "শুধু jpg/png/webp ছবি" }, 400);
+      const buf = Buffer.from(m[2], "base64");
+      if (buf.length < 100 || buf.length > 900 * 1024) return J({ error: "ছবি ৯০০KB এর মধ্যে হতে হবে" }, 413);
+      const okMagic =
+        (m[1] === "jpeg" && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) ||
+        (m[1] === "png" && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) ||
+        (m[1] === "webp" && buf.subarray(0, 4).toString() === "RIFF" && buf.subarray(8, 12).toString() === "WEBP");
+      if (!okMagic) return J({ error: "ফাইলের ধরন মেলেনি" }, 400);
+      const id = randomUUID();
+      await getStore("shop-images").set(id, buf, { metadata: { type: "image/" + m[1] } });
+      return J({ url: "/api/img/" + id });
+    }
+    return J({ error: "not found" }, 404);
+  } catch (e) {
+    if (e && e.status) return J({ error: e.message }, e.status);
+    console.error("api error:", e && e.message);
+    return J({ error: "সার্ভারে সমস্যা" }, 500);
+  }
+};
