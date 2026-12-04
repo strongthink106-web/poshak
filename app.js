@@ -186,8 +186,8 @@ $("sheetBody").onclick=e=>{
   const t=e.target.closest("[data-adm],[data-s],[data-do],[data-del],[data-edit],[data-pa],[data-sm]");if(t)adminAct(t)};
 $("nav").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;
   const n=b.dataset.n;
-  if(n==="home"){hideDetail();S.fav=false;window.scrollTo({top:0,behavior:"smooth"});render()}
-  if(n==="search"){hideDetail();$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}
+  if(n==="home"){hideDetail();S.fav=false;$("filters").classList.remove("search-mode");window.scrollTo({top:0,behavior:"smooth"});render()}
+  if(n==="search"){hideDetail();$("filters").classList.add("search-mode");$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}
   if(n==="fav"){hideDetail();S.fav=!S.fav;S.open=false;render();$("gridSec").scrollIntoView({behavior:"smooth"});toast(S.fav?"আমার পছন্দ দেখানো হচ্ছে":"সব পণ্য দেখানো হচ্ছে")}
   if(n==="cart")cartSheet();
   if(n==="wa"){if(/^\d{7,15}$/.test(String(CFG.wa||"")))window.open("https://wa.me/"+CFG.wa,"_blank","noopener,noreferrer");else contactSheet()}
@@ -389,8 +389,8 @@ let it;function idle(){clearTimeout(it);if(ADM)it=setTimeout(()=>{if(API_OK)apiL
 $("admBadge").onclick=()=>settingsSheet();
 const closeSiteMenu=()=>{$("siteMenu").classList.add("hidden");$("siteMenu").setAttribute("aria-hidden","true");document.body.style.overflow=""};
 $("menuToggle").onclick=()=>{$("siteMenu").classList.remove("hidden");$("siteMenu").setAttribute("aria-hidden","false");document.body.style.overflow="hidden"};
-$("siteMenu").onclick=e=>{if(e.target.closest("[data-menu-close]")){closeSiteMenu();return}const b=e.target.closest("[data-menu]");if(!b)return;const n=b.dataset.menu;closeSiteMenu();if(n==="home"){hideDetail();window.scrollTo({top:0,behavior:"smooth"})}else if(n==="search"){$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}else if(n==="filter")$("filters").scrollIntoView({behavior:"smooth"});else if(n==="location")$("loc").scrollIntoView({behavior:"smooth"});else if(n==="contact")contactSheet();else if(n==="admin")settingsSheet()};
-$("searchToggle").onclick=()=>{$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)};
+$("siteMenu").onclick=e=>{if(e.target.closest("[data-menu-close]")){closeSiteMenu();return}const b=e.target.closest("[data-menu]");if(!b)return;const n=b.dataset.menu;closeSiteMenu();if(n==="home"){hideDetail();window.scrollTo({top:0,behavior:"smooth"})}else if(n==="search"){$("filters").classList.add("search-mode");$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}else if(n==="filter")$("filters").scrollIntoView({behavior:"smooth"});else if(n==="location")$("loc").scrollIntoView({behavior:"smooth"});else if(n==="contact")contactSheet();else if(n==="admin")settingsSheet()};
+$("searchToggle").onclick=()=>{$("filters").classList.add("search-mode");$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)};
 $("helpFab").onclick=()=>contactSheet();
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target;if(!t||t.tagName!=="INPUT"||t.type==="file")return;
   if(t.id==="q"||t.id==="bud"){e.preventDefault();t.blur();feedback(0);return}
