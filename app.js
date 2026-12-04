@@ -228,7 +228,7 @@ function showDetail(id,keep){
   (out?'<div class="detail-stock-out">এই পণ্যটি এখন স্টকে নেই।</div>':"")+
   '<section class="detail-info-card"><h2>পণ্যের বিস্তারিত</h2>'+infoHtml+(p.note?'<p class="detail-product-note">'+esc(p.note)+'</p>':"")+'</section>'+
   colorHtml+
-  '<button type="button" data-add '+(out?'disabled':"")+' class="cart-add-button">'+(out?"স্টক শেষ":"🛍️ কার্টে যোগ করুন")+'</button>'+
+
   '<div class="detail-exchange">'+tx("exch.note",D_EXCH)+'</div>'+
   '<section class="product-order-card"><h2>অর্ডার ফর্ম</h2><form id="productOrderForm" class="product-order-form">'+
   '<label class="order-field">আপনার নাম *<input name="customerName" required maxlength="100" autocomplete="name" placeholder="আপনার পুরো নাম লিখুন"></label>'+
@@ -239,7 +239,7 @@ function showDetail(id,keep){
   '<label class="order-field">বিস্তারিত ঠিকানা ও কাছাকাছি স্থান *<textarea name="address" required placeholder="বাড়ির নম্বর, রাস্তা, পরিচিত স্থান লিখুন"></textarea></label>'+
   sizeHtml+'<input type="hidden" name="color" value="'+esc(SEL.cl)+'">'+
   '<label class="order-field">পরিমাণ *<div class="quantity-stepper"><button type="button" data-qty="-1" aria-label="পরিমাণ কমান">−</button><input id="orderQuantity" class="order-qty" name="quantity" type="number" min="1" max="9" value="1" required><button type="button" data-qty="1" aria-label="পরিমাণ বাড়ান">＋</button></div></label>'+
-  '<div class="order-summary"><div><span>পণ্যের মূল্য</span><strong>'+fmt(p.p)+'</strong></div><div><span>পরিমাণসহ মোট</span><strong id="orderSubtotal">'+fmt(p.p)+'</strong></div><div><span>ডেলিভারি চার্জ</span><strong>ঠিকানা অনুযায়ী জানানো হবে</strong></div><p>ডেলিভারি চার্জ নিশ্চিত হলে চূড়ান্ত মোট জানানো হবে।</p></div>'+
+
   '<label class="order-field">অতিরিক্ত কিছু বলার থাকলে (ঐচ্ছিক)<textarea name="note" placeholder="কোনো বিশেষ কথা থাকলে এখানে লিখুন"></textarea></label>'+
   '<button type="button" data-add-more '+(out?'disabled':"")+' class="order-add-more">＋ আরও পণ্য একসাথে অর্ডার করুন</button></form>'+
   '<div class="order-summary"><div><span>পণ্যের মূল্য</span><strong>'+fmt(p.p)+'</strong></div><div><span>পরিমাণসহ মোট</span><strong id="orderSubtotal">'+fmt(p.p)+'</strong></div><div><span>ডেলিভারি চার্জ</span><strong>ঠিকানা অনুযায়ী জানানো হবে</strong></div><div class="order-summary-final"><span>চূড়ান্ত মোট</span><strong id="orderFinalTotal">'+fmt(p.p)+'</strong></div><p>জেলা ও ঠিকানা অনুযায়ী ডেলিভারি চার্জ নিশ্চিত করে চূড়ান্ত মোট জানানো হবে।</p></div>'+
