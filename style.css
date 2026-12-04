@@ -1106,3 +1106,24 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
   .poshak-default-banner-copy span{font-size:9px!important}
   .poshak-default-banner-art img,.poshak-default-banner-art svg{max-height:130px!important}
 }
+
+/* Reference order form controls */
+.order-delivery-area{margin:1px 0 0!important;padding:0!important;border:0!important}
+.order-delivery-area legend{margin-bottom:7px!important;font-size:14px!important;font-weight:800!important;color:#30251d!important}
+.order-choice-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+.order-choice-grid label{position:relative!important;display:block!important;min-width:0!important;cursor:pointer!important}
+.order-choice-grid input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.order-choice-grid span{display:flex!important;min-height:72px!important;align-items:center!important;justify-content:center!important;padding:10px!important;border:1px solid #e5d9cc!important;border-radius:12px!important;background:#fffefd!important;color:#453528!important;text-align:center!important;font-size:clamp(13px,1.8vw,17px)!important;font-weight:800!important;line-height:1.55!important}
+.order-choice-grid input:checked+span{border-color:#a5743b!important;background:#fff2dc!important;color:#7b4e24!important;box-shadow:inset 0 0 0 1px #a5743b!important}
+.order-delivery-area small{display:block!important;margin-top:5px!important;color:#8b7a69!important;font-size:10px!important;line-height:1.6!important;font-weight:500!important}
+.quantity-stepper{display:grid!important;grid-template-columns:54px minmax(80px,1fr) 54px!important;gap:9px!important;max-width:280px!important}
+.quantity-stepper button{min-height:55px!important;border:1px solid #e4d8cb!important;border-radius:11px!important;background:#fffefd!important;color:#986532!important;font-size:24px!important;font-weight:800!important}
+.quantity-stepper input{width:100%!important;min-height:55px!important;border:1px solid #e4d8cb!important;border-radius:11px!important;background:#fffefd!important;text-align:center!important;font-size:18px!important;font-weight:800!important;color:#35271b!important}
+.order-size-guide{margin-top:8px!important;padding:10px 12px!important;border:1px solid #e8ddd1!important;border-radius:10px!important;background:#fffefd!important;color:#6c5945!important;font-size:12px!important}
+.order-size-guide summary{font-weight:700!important}
+.order-submit{background:linear-gradient(110deg,#168447,#0c7038)!important;color:#fff!important;box-shadow:0 4px 12px rgba(17,120,63,.16)!important}
+@media(max-width:520px){
+ .order-choice-grid span{min-height:67px!important;font-size:13px!important}
+ .quantity-stepper{grid-template-columns:48px minmax(70px,1fr) 48px!important;gap:7px!important}
+ .quantity-stepper button,.quantity-stepper input{min-height:52px!important}
+}
