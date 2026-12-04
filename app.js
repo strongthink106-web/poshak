@@ -130,7 +130,7 @@ function render(){
   $("moreT").textContent=S.open?"কম দেখুন":"আরও "+bn(all.length-LIM)+"টি পণ্য দেখুন";
   $("arr").style.transform=S.open?"rotate(180deg)":"";
   $("conds").innerHTML=(P.some(p=>p.o>p.p)?`<button class="pill ${S.deal?"on":""}" data-o="1" style="${S.deal?"":"border-color:#f59e0b;color:#b45309;background:#fffbeb"}">🔥 অফার</button>`:"")+CONDS.map(c=>`<button class="pill ${S.c===c[0]?"on":""}" data-c="${c[0]}">${c[1]}</button>`).join("");
-  $("brands").innerHTML=[...new Set([...BR,...P.map(p=>p.b)])].map(b=>`<button data-b="${b}" class="rounded-xl border px-1 py-2.5 text-xs font-semibold transition ${S.b===b?"border-gray-900 bg-gray-900 text-white":"border-gray-200 bg-gray-50 text-gray-800"}"><span class="mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-full text-lg ${S.b===b?"bg-white":"bg-white border border-gray-200"}">${ICON[b]||"🧵"}</span>${b}</button>`).join("");
+  $("brands").innerHTML=[...new Set([...BR,...P.map(p=>p.b)])].map(b=>{const p=P.find(x=>x.b===b),photo=p&&((p.imgs&&p.imgs[0])||(isImg(p.col)?p.col:""));return `<button data-b="${esc(b)}" aria-pressed="${S.b===b}" class="category-tile ${S.b===b?"is-active":""}"><span class="category-thumb">${photo?`<img src="${String(photo).replace(/"/g,"%22")}" alt="" loading="lazy">`:`<span class="category-icon">${ICON[b]||"🧵"}</span>`}</span><span class="category-name">${esc(b)}</span><span class="category-arrow">›</span></button>`}).join("");
   $("ranges").innerHTML=RANGES.map((r,i)=>`<button class="pill ${S.rg===i?"on":""}" data-r="${i}">${r[0]}</button>`).join("");
   $("dealBtn").textContent=S.deal?"সব পণ্য দেখুন":OFR.btn;
   const n=cart.reduce((s,x)=>s+x.q,0);
@@ -405,7 +405,7 @@ const gh=e=>{const pm=e.target.closest("[data-pm]");if(pm){productMenu(+pm.datas
 $("heroGo").onclick=()=>$("grid").scrollIntoView();$("heroOf").onclick=()=>{S.deal=true;upd();$("grid").scrollIntoView()};
 const REG=[["hero.lbl","হিরো ছোট লেবেল","FASHION COLLECTION"],["hero.b1","হিরো বাটন ১","কালেকশন দেখুন"],["hero.b2","হিরো বাটন ২","🔥 অফার"],
 ["trust.1","বিশ্বাসের সারি ১","✔ মানসম্মত কাপড়"],["trust.2","বিশ্বাসের সারি ২","🔄 সাইজ এক্সচেঞ্জ (শর্ত দোকানে)"],["trust.3","বিশ্বাসের সারি ৩","📍 শোরুমে দেখে কিনুন"],["trust.4","বিশ্বাসের সারি ৪","💬 দ্রুত রেসপন্স"],
-["rows.best","প্রথম সারির শিরোনাম","⭐ সেরা বিক্রি"],["rows.new","দ্বিতীয় সারির শিরোনাম","🆕 নতুন এসেছে"],
+["category.title","ক্যাটাগরি সেকশনের শিরোনাম","জনপ্রিয় ক্যাটাগরি"],["rows.best","প্রথম সারির শিরোনাম","আপনার পছন্দের পোশাক, এক জায়গায়"],["rows.new","দ্বিতীয় সারির শিরোনাম","নতুন পণ্য এসেছে, এখনই দেখুন"],
 ["why.t","সুবিধা সেকশনের শিরোনাম","কেন আমাদের শোরুম"],["why.1t","সুবিধা ১ – শিরোনাম","📍 শোরুমে সরাসরি দেখুন"],["why.1d","সুবিধা ১ – বর্ণনা","কাপড় ছুঁয়ে, রং মিলিয়ে, ট্রায়াল দিয়ে তবেই কিনুন।"],
 ["why.2t","সুবিধা ২ – শিরোনাম","🔄 সাইজ ও এক্সচেঞ্জ"],["why.2d","সুবিধা ২ – বর্ণনা","সাইজ না মিললে এক্সচেঞ্জের নিয়ম ও সময় দোকানে জানুন।"],
 ["why.3t","সুবিধা ৩ – শিরোনাম","💬 দ্রুত যোগাযোগ"],["why.3d","সুবিধা ৩ – বর্ণনা","হোয়াটসঅ্যাপ বা ফোনে জানুন দাম, সাইজ ও স্টক।"],["why.note","সুবিধার নিচের ছোট নোট","ডেমো কনটেন্ট – আপনার প্রকৃত তথ্য দিয়ে বদলান।"],
@@ -413,7 +413,7 @@ const REG=[["hero.lbl","হিরো ছোট লেবেল","FASHION COLLECT
 ["demo.bar","ডেমো বারের লেখা","🧪 ডেমো মোড · নমুনা পণ্য, দাম ও রিভিউ – আসল তথ্য দিয়ে বদলান"],
 ["exch.note","পণ্যের পেজ – এক্সচেঞ্জ নোট",D_EXCH],["size.guide","সাইজ গাইডের লেখা",D_SG],
 ["nav.home","নিচের মেনু – হোম","হোম"],["nav.search","নিচের মেনু – পণ্য খোঁজা","পণ্য খুঁজুন"],["nav.fav","নিচের মেনু – আমার পছন্দ","আমার পছন্দ"],["nav.cart","নিচের মেনু – অর্ডার","অর্ডার"],["nav.wa","নিচের মেনু – WhatsApp","WhatsApp"],["nav.call","নিচের মেনু – কল","কল"],["nav.filter","নিচের মেনু – ফিল্টার","ফিল্টার"],["nav.contact","নিচের মেনু – যোগাযোগ","যোগাযোগ"]];
-const SECS=[["hero","হিরো ব্যানার (উপরের বড় ছবি)"],["slider","স্লাইডার ব্যানার"],["brandStory","দোকানের পরিচিতি"],["trust","সার্ভিস সুবিধা"],["rows","সেরা বিক্রি ও নতুন এসেছে সারি"],["why","কেন আমাদের শোরুম"],["loc","লোকেশন ও যোগাযোগ কার্ড"],["foot","ফুটার"]];
+const SECS=[["hero","হিরো ব্যানার (উপরের বড় ছবি)"],["slider","স্লাইডার ব্যানার"],["brandStory","দোকানের পরিচিতি"],["trust","সার্ভিস সুবিধা"],["categorySection","জনপ্রিয় ক্যাটাগরি"],["rows","সেরা বিক্রি ও নতুন এসেছে সারি"],["why","কেন আমাদের শোরুম"],["loc","লোকেশন ও যোগাযোগ কার্ড"],["foot","ফুটার"]];
 const HT={light:["#e0e7ff","#ffffff"],dark:["#0f172a","#1e293b"],warm:["#ffedd5","#fff7ed"],green:["#d1fae5","#ecfdf5"],purple:["#ede9fe","#faf5ff"]};
 let TXTS=ls("txt",{}),VIS=ls("vis",{}),HI=null;
 const HERO=Object.assign({on:"1",th:"warm",c1:"#ffe4d1",c2:"#fff8f1",img:"",p1:"auto",p2:"auto"},ls("hero",{}));
@@ -442,8 +442,8 @@ $("sheetBody").addEventListener("change",async e=>{const i=e.target.id;
 $("sheetBody").addEventListener("input",e=>{const i=e.target.id;if(i==="h_th"&&HT[e.target.value]){$("h_c1").value=HT[e.target.value][0];$("h_c2").value=HT[e.target.value][1]}else if(i==="h_c1"||i==="h_c2")$("h_th").value="custom"});
 /* ===== লোগো, ফন্ট, সোশ্যাল, পেজ, স্লাইডার, ক্যাটাগরি, সেকশন সাজানো ===== */
 const FONTS={"":["ডিফল্ট (Hind Siliguri)",""],anek:["Anek Bangla","Anek+Bangla"],baloo:["Baloo Da 2","Baloo+Da+2"],noto:["Noto Sans Bengali","Noto+Sans+Bengali"],tiro:["Tiro Bangla (সেরিফ)","Tiro+Bangla"]};
-const SECORD=[["slider","প্রচারমূলক ছবি / ব্যানার"],["hero","হিরো শিরোনাম ও বাটন"],["brandStory","দোকানের পরিচিতি কার্ড"],["trust","সার্ভিস সুবিধার টাইল"],["offerSec","অফার ব্যানার"],["rows","সেরা বিক্রি ও নতুন সারি"],["filters","পণ্য খোঁজা ও ক্যাটাগরি"],["gridSec","পণ্যের তালিকা"],["why","কেন আমাদের শোরুম"],["loc","লোকেশন কার্ড"],["foot","ফুটার"]];
-const ordIds=()=>{const d=SECORD.map(x=>x[0]),o=(ls("ord",[])||[]).filter(x=>d.includes(x));return[...new Set([...o,...d.filter(x=>!o.includes(x))])]};
+const SECORD=[["slider","প্রচারমূলক ছবি / ব্যানার"],["hero","হিরো শিরোনাম ও বাটন"],["brandStory","দোকানের পরিচিতি কার্ড"],["trust","সার্ভিস সুবিধার টাইল"],["offerSec","অফার ব্যানার"],["categorySection","জনপ্রিয় ক্যাটাগরি"],["rows","পছন্দের ও নতুন পণ্য"],["filters","সব পণ্য – খোঁজা ও ফিল্টার"],["gridSec","পণ্যের তালিকা"],["why","কেন আমাদের শোরুম"],["loc","লোকেশন কার্ড"],["foot","ফুটার"]];
+const ordIds=()=>{const d=SECORD.map(x=>x[0]),o=(ls("ord",[])||[]).filter(x=>d.includes(x));if(!o.includes("categorySection")){const i=o.indexOf("trust");o.splice(i>=0?i+1:o.length,0,"categorySection")}return[...new Set([...o,...d.filter(x=>!o.includes(x))])]};
 function applyOrder(){ordIds().forEach((k,i)=>{const e=$(k);if(e)e.style.order=i+1})}
 function applyFont(){const f=FONTS[SITE.font],st=document.documentElement.style;let l=$("ffl");
   if(f&&f[1]){if(!l){l=document.createElement("link");l.id="ffl";l.rel="stylesheet";document.head.appendChild(l)}l.href=`https://fonts.googleapis.com/css2?family=${f[1]}:wght@400;500;600;700&display=swap`;st.setProperty("--ff",`"${f[0].replace(/ \(.*/,"")}",Inter,system-ui,sans-serif`)}
