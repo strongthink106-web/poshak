@@ -42,7 +42,7 @@ const ICON={"শার্ট":"👔","টি-শার্ট":"👕","পাঞ�
 let CONDS=[["all","সব"],["new","নতুন আগমন"],["sale","সেল / ক্লিয়ারেন্স"],["local","দেশি"],["imp","ইম্পোর্টেড"]];
 let RANGES=[["সব বাজেট",0,Infinity],["৳500 এর নিচে",0,500],["৳500 – 1k",500,1000],["৳1k – 2k",1000,2000],["৳2k – 5k",2000,5000],["৳5k+",5000,Infinity]];
 let LIM=6;
-const S={q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false,fav:false};
+const S={q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false,fav:false,sort:"new"};
 let cart=[];
 try{cart=(JSON.parse(localStorage.getItem("cart2")||"[]")||[]).filter(x=>x&&Number.isInteger(x.id)&&x.q>0)}catch(e){}
 let FAVS=new Set();try{FAVS=new Set((JSON.parse(localStorage.getItem("fav2")||"[]")||[]).map(Number).filter(Number.isFinite))}catch(e){}
@@ -93,7 +93,7 @@ function filtered(){
     const hay=[p.b,p.m,p.cat,p.fab,p.fit,p.clr,p.sz,p.t&&TYPES[p.t]].join(" ").toLowerCase();
     return c&&(!S.b||p.b===S.b)&&p.p>=S.min&&p.p<=S.max&&(!S.deal||p.o>p.p)&&(!S.cat||p.cat===S.cat)&&(!S.fav||FAVS.has(p.id))&&w.every(x=>hay.includes(x));
   });
-  if(S.sort==="pa")r.sort((a,b)=>a.p-b.p);else if(S.sort==="pd")r.sort((a,b)=>b.p-a.p);else if(S.sort==="rt")r.sort((a,b)=>b.r-a.r);else if(S.min>0||S.max<Infinity)r.sort((a,b)=>b.p-a.p);
+  if(S.sort==="new")r.sort((a,b)=>b.id-a.id);else if(S.sort==="pa")r.sort((a,b)=>a.p-b.p);else if(S.sort==="pd")r.sort((a,b)=>b.p-a.p);else if(S.sort==="rt")r.sort((a,b)=>b.r-a.r);else if(S.min>0||S.max<Infinity)r.sort((a,b)=>b.p-a.p);
   return r;
 }
 
@@ -103,7 +103,7 @@ function card(p){
     <div class="relative aspect-square bg-gray-50 p-4">
       <span class="product-badge">${p.o>p.p?Math.round((1-p.p/p.o)*100)+"% ছাড়":p.c==="new"?"নতুন":"কালেকশন"}</span><button type="button" data-fav="${p.id}" aria-label="ফেভারিটে যোগ করুন" aria-pressed="${FAVS.has(p.id)}" class="product-heart">${FAVS.has(p.id)?"♥":"♡"}</button>
       ${p.imp?`<span class="absolute right-2 top-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 cf-imp">ইম্পোর্টেড</span>`:""}${p.d?`<span class="absolute bottom-2 left-2 rounded-md bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white">DEMO</span>`:""}${out?`<div class="absolute inset-0 flex items-center justify-center bg-white/60"><span class="-rotate-12 rounded-lg bg-rose-600 px-3 py-1 text-sm font-bold text-white">স্টক শেষ</span></div>`:""}${ADM?`<button data-pm="${p.id}" aria-label="অপশন" class="absolute bottom-2 right-2 z-[1] flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg font-bold shadow ring-1 ring-gray-200">⋮</button>`:""}
-      ${garment(p.col,p.t)}
+      ${garment(p.imgs&&p.imgs.length?p.imgs[0]:p.col,p.t)}
     </div>
     <div class="flex flex-1 flex-col p-3">
       <div class="text-[11px] font-medium text-gray-500 cf-brand">${p.b}${p.cat?" · "+p.cat:""}</div>
@@ -154,7 +154,7 @@ $("ranges").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;
   $("bud").value=(r[2]===Infinity||r[2]===0)?"":r[2];upd()};
 $("dealBtn").onclick=()=>{S.deal=!S.deal;upd();if(S.deal)$("grid").scrollIntoView()};
 $("more").onclick=()=>{S.open=!S.open;render();if(!S.open)$("grid").scrollIntoView()};
-$("reset").onclick=()=>{Object.assign(S,{q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false,fav:false});$("q").value="";$("bud").value="";render()};
+$("reset").onclick=()=>{Object.assign(S,{q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false,fav:false,sort:"new"});$("q").value="";$("bud").value="";$("sort").value="new";render()};
 $("grid").onclick=e=>{const pm=e.target.closest("[data-pm]");if(pm){productMenu(+pm.dataset.pm);return}const f=e.target.closest("[data-fav]");if(f){const id=+f.dataset.fav;FAVS.has(id)?FAVS.delete(id):FAVS.add(id);saveFavs();render();return}const o=e.target.closest("[data-open]");if(o)showDetail(+o.dataset.open)};
 
 function openSheet(html){$("sheetBody").innerHTML=html;$("sheet").classList.remove("hidden");$("sheet").classList.add("flex")}
@@ -414,7 +414,7 @@ function homeUI(){
   $("collections").innerHTML=groups.map(g=>"<section class=\"collection-shelf\"><div class=\"collection-head\"><div><h3>"+esc(g.b)+" ("+bn(g.items.length)+"টি)</h3><p>আরও পণ্য দেখতে পাশে স্ক্রল করুন →</p></div><button type=\"button\" data-collection=\""+esc(g.b)+"\">সব দেখুন ›</button></div><div class=\"collection-track\">"+g.items.slice(0,8).map(p=>"<div class=\"collection-item\">"+card(p)+"</div>").join("")+"</div></section>").join("");
   const cd=l=>l.map(p=>`<div class="w-44 shrink-0">${card(p)}</div>`).join("");
   $("best").innerHTML=cd([...P].sort((x,y)=>y.r*y.n-x.r*x.n).slice(0,6));$("newest").innerHTML=cd([...P].sort((x,y)=>y.id-x.id).slice(0,6));
-  $("locT").textContent=SITE.name;$("locA").textContent="📍 "+CFG.addr;$("locC").href="tel:"+CFG.tel;$("locW").href="https://wa.me/"+CFG.wa;$("locE").href="mailto:"+CFG.email;$("locM").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.addr);$("ftN").textContent=SITE.name;$("yr").textContent=new Date().getFullYear();$("storyName").textContent=SITE.name;$("storyTag").textContent=SITE.tag||"আপনার নিজস্ব স্টাইল, আপনার পছন্দ";$("storyText").textContent=SITE.hs||"নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।";$("menuBrandName").textContent=SITE.name;const sv=$("brandStoryVisual"),sp=P.find(p=>isImg(p.col));if(HERO.img||SITE.logo||(sp&&sp.col)){const u=HERO.img||SITE.logo||sp.col;sv.innerHTML="<img src=\""+String(u).replace(/\"/g,"%22")+"\" alt=\"\" loading=\"lazy\">"}else{const p=P[0];sv.innerHTML=p?garment(p.col,p.t):"<div class=\"story-monogram\">POSHAK</div>"}}
+  $("locT").textContent=SITE.name;$("locA").textContent="📍 "+CFG.addr;$("locC").href="tel:"+CFG.tel;$("locW").href="https://wa.me/"+CFG.wa;$("locE").href="mailto:"+CFG.email;$("locM").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.addr);$("ftN").textContent=SITE.name;$("yr").textContent=new Date().getFullYear();$("storyName").textContent=SITE.name;$("storyTag").textContent=SITE.tag||"আপনার নিজস্ব স্টাইল, আপনার পছন্দ";$("storyText").textContent=SITE.hs||"নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।";$("menuBrandName").textContent=SITE.name;const sv=$("brandStoryVisual"),sp=P.find(p=>(p.imgs&&p.imgs.length)||isImg(p.col));if(HERO.img||SITE.logo||(sp&&(sp.imgs&&sp.imgs.length||sp.col))){const u=HERO.img||SITE.logo||(sp.imgs&&sp.imgs[0])||sp.col;sv.innerHTML="<img src=\""+String(u).replace(/\"/g,"%22")+"\" alt=\"\" loading=\"lazy\">"}else{const p=P[0];sv.innerHTML=p?garment(p.col,p.t):"<div class=\"story-monogram\">POSHAK</div>"}}
 const gh=e=>{const pm=e.target.closest("[data-pm]");if(pm){productMenu(+pm.dataset.pm);return}const f=e.target.closest("[data-fav]");if(f){const id=+f.dataset.fav;FAVS.has(id)?FAVS.delete(id):FAVS.add(id);saveFavs();render();return}const o=e.target.closest("[data-open]");if(o)showDetail(+o.dataset.open)};$("best").onclick=gh;$("newest").onclick=gh;$("collections").onclick=e=>{const go=e.target.closest("[data-collection]");if(go){S.b=go.dataset.collection;S.fav=false;render();$("filters").scrollIntoView({behavior:"smooth",block:"start"});return}gh(e)};
 $("heroGo").onclick=()=>$("grid").scrollIntoView();$("heroOf").onclick=()=>{S.deal=true;upd();$("grid").scrollIntoView()};
 const REG=[["hero.lbl","হিরো ছোট লেবেল","FASHION COLLECTION"],["hero.b1","হিরো বাটন ১","কালেকশন দেখুন"],["hero.b2","হিরো বাটন ২","🔥 অফার"],
