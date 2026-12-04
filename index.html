@@ -37,6 +37,8 @@
   <button type="button" data-menu="admin">⚙ <span>অ্যাডমিন প্যানেল</span></button>
  </aside>
 </div>
+<section id="slider" class="hidden px-4 pt-3"><div id="slides" class="hs flex snap-x snap-mandatory overflow-x-auto rounded-3xl" role="region" aria-label="প্রচার ব্যানার"></div><div id="dots" class="mt-2 flex items-center justify-center gap-1.5"></div></section>
+
 <section id="hero" class="px-4 pt-3"><div id="heroBox" class="relative overflow-hidden rounded-3xl p-5" style="min-height:250px;background:linear-gradient(115deg,#fbf2e5 0%,#f8ead5 56%,#e7cfaa 100%)">
  <div class="relative z-[1] max-w-[58%]"><div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest text-slate-500">FASHION COLLECTION</div><h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1><p id="heroS" class="mt-1 text-sm text-slate-600"></p>
  <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white">কালেকশন দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold">🔥 অফার</button></div></div>
@@ -45,7 +47,6 @@
  <div id="brandStoryVisual" class="brand-story-visual" aria-hidden="true"></div>
  <div class="brand-story-copy"><span class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">Fashion House</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p></div>
 </section>
-<section id="slider" class="hidden px-4 pt-3"><div id="slides" class="hs flex snap-x snap-mandatory overflow-x-auto rounded-3xl" role="region" aria-label="প্রচার ব্যানার"></div><div id="dots" class="mt-2 flex items-center justify-center gap-1.5"></div></section>
 <section id="offerSec" class="px-4 pt-3"> <div id="deal" class="flex items-center justify-between rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-rose-50 p-3.5">
     <div>
       <div id="dealT" class="text-lg font-bold text-rose-600">🔥 ধামাকা অফার!</div>
@@ -58,7 +59,13 @@
 
 <section id="trust" class="px-4 pt-3"><div class="tr hs"><span data-t="trust.1">✔ মানসম্মত কাপড়</span><span data-t="trust.2">🔄 সাইজ এক্সচেঞ্জ (শর্ত দোকানে)</span><span data-t="trust.3">📍 শোরুমে দেখে কিনুন</span><span data-t="trust.4">💬 দ্রুত রেসপন্স</span></div></section>
 
-<section id="rows" class="px-4 pt-4"><h2 data-t="rows.best" class="mb-2 text-base font-bold">⭐ সেরা বিক্রি</h2><div id="best" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div><h2 data-t="rows.new" class="mb-2 mt-4 text-base font-bold">🆕 নতুন এসেছে</h2><div id="newest" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div></section>
+<section id="categorySection" class="px-4 pt-5">
+  <p class="section-kicker">SHOP BY CATEGORY</p>
+  <h2 data-t="category.title" class="section-title">জনপ্রিয় ক্যাটাগরি</h2>
+  <div id="brands" class="category-grid"></div>
+</section>
+
+<section id="rows" class="px-4 pt-4"><h2 data-t="rows.best" class="mb-2 text-base font-bold">আপনার পছন্দের পোশাক, এক জায়গায়</h2><div id="best" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div><h2 data-t="rows.new" class="mb-2 mt-6 text-base font-bold">নতুন পণ্য এসেছে, এখনই দেখুন</h2><div id="newest" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div></section>
 
 <section id="filters" class="px-4 pt-4">
   <h2 class="mb-3 text-xl font-bold">সব পণ্য</h2>
@@ -68,9 +75,6 @@
 </div>
 <div id="conds" class="flex flex-wrap gap-2"></div>
   <div id="cats" class="mt-2 flex flex-wrap gap-2"></div>
-
-  <h2 class="mb-2 mt-4 text-sm font-semibold text-gray-700">ক্যাটাগরি বাছুন</h2>
-  <div id="brands" class="grid grid-cols-4 gap-2"></div>
 
   <h2 class="mb-2 mt-4 text-sm font-semibold text-gray-700">আপনার বাজেট</h2>
   <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 focus-within:border-blue-500 focus-within:bg-white">
@@ -82,7 +86,7 @@
 
 <section id="gridSec" class="px-4 pt-5">
   <div class="mb-3 flex items-center justify-between">
-    <h2 class="text-base font-bold">পণ্যসমূহ</h2>
+    <h2 class="text-base font-bold">সব পণ্য</h2>
     <button id="reset" class="text-xs font-medium text-blue-600">ফিল্টার মুছুন</button>
   </div>
   <div class="mb-2 flex items-center justify-between gap-2"><div id="count" class="text-xs text-gray-500"></div><select id="sort" class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs"><option value="">সাজান: ডিফল্ট</option><option value="pa">দাম: কম থেকে বেশি</option><option value="pd">দাম: বেশি থেকে কম</option><option value="rt">রেটিং অনুযায়ী</option></select></div>
