@@ -86,7 +86,7 @@ const HTTPS = (u) => (typeof u === "string" && /^https:\/\/[^\s<>"'`]{4,300}$/.t
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const FONTS = ["", "anek", "baloo", "noto", "tiro"];
 const CARDS = ["std", "compact", "image"];
-const SECTIONS = ["hero", "slider", "offerSec", "trust", "rows", "filters", "gridSec", "why", "loc", "foot"];
+const SECTIONS = ["hero", "slider", "brandStory", "offerSec", "trust", "categorySection", "rows", "filters", "gridSec", "why", "loc", "foot"];
 
 const ART = ["tee", "shirt", "panjabi", "jeans", "saree", "dress", "kids", "jacket"];
 const SZ = (s) => T(s, 120).split(",").map((x) => x.trim()).filter((x) => x && x.length <= 14).slice(0, 12).join(",");
