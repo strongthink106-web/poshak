@@ -37,16 +37,66 @@
   <button type="button" data-menu="admin">⚙ <span>অ্যাডমিন প্যানেল</span></button>
  </aside>
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <section id="slider" class="hidden px-4 pt-3"><div id="slides" class="hs flex snap-x snap-mandatory overflow-x-auto rounded-3xl" role="region" aria-label="প্রচার ব্যানার"></div><div id="dots" class="mt-2 flex items-center justify-center gap-1.5"></div></section>
 
 <section id="hero" class="px-4 pt-3"><div id="heroBox" class="relative overflow-hidden rounded-3xl p-5" style="min-height:250px;background:linear-gradient(115deg,#fbf2e5 0%,#f8ead5 56%,#e7cfaa 100%)">
  <div class="relative z-[1] max-w-[58%]"><div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest text-slate-500">FASHION COLLECTION</div><h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1><p id="heroS" class="mt-1 text-sm text-slate-600"></p>
  <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white">কালেকশন দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold">🔥 অফার</button></div></div>
  <div id="heroPh" class="pointer-events-none absolute -right-1 bottom-2 flex h-[82%] w-[46%] items-end justify-end"></div></div></section>
+
 <section id="brandStory" class="brand-story">
  <div id="brandStoryVisual" class="brand-story-visual" aria-hidden="true"></div>
- <div class="brand-story-copy"><span class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">Fashion House</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p></div>
+ <div class="brand-story-copy"><span class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">Fashion House</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p><div class="story-dots" aria-hidden="true"><i></i><i></i><i></i><b></b></div></div>
 </section>
+
+<section id="trust" class="px-4 pt-3"><div class="tr hs"><span data-t="trust.1">ক্যাশ অন ডেলিভারি</span><span data-t="trust.2">সহজ রিটার্ন নীতি</span><span data-t="trust.3">সাইজ না হলে এক্সচেঞ্জ</span><span data-t="trust.4">দ্রুত অর্ডার প্রসেসিং</span></div></section>
+
+<section id="filters" class="px-4 pt-4">
+  <div class="listing-section-heading"><span class="section-kicker">OUR COLLECTION</span><h2>সব পণ্য</h2></div>
+  <div class="listing-tool-row">
+    <div id="poshakSearch" class="poshak-search"><span aria-hidden="true">⌕</span><input id="q" aria-label="পোশাক খুঁজুন" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" type="search" placeholder="পণ্য খুঁজুন (যেমন: হুডি, জ্যাকেট, শার্ট)"></div>
+    <select id="sort" aria-label="পণ্য সাজান" class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs"><option value="">নতুন আগে</option><option value="pa">দাম: কম থেকে বেশি</option><option value="pd">দাম: বেশি থেকে কম</option><option value="rt">রেটিং অনুযায়ী</option></select>
+  </div>
+  <h2 class="filter-caption">ক্যাটাগরি বাছুন</h2><div id="brands" class="filter-chip-row"></div>
+  <div id="cats" class="mt-2 flex flex-wrap gap-2"></div>
+  <div id="conds" class="flex flex-wrap gap-2"></div>
+  <h2 class="mb-2 mt-4 text-sm font-semibold text-gray-700">আপনার বাজেট</h2>
+  <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 focus-within:border-blue-500 focus-within:bg-white"><span class="font-semibold text-gray-500">৳</span><input id="bud" aria-label="আপনার বাজেট (টাকা)" enterkeyhint="done" autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="সর্বোচ্চ বাজেট লিখুন" class="w-full bg-transparent py-3 text-[15px] outline-none"></div>
+  <div id="ranges" class="mt-2 flex flex-wrap gap-2"></div>
+</section>
+
+<section id="gridSec" class="px-4 pt-5">
+  <div class="products-grid-meta"><div id="count" class="text-xs text-gray-500"></div><button id="reset" class="text-xs font-medium text-blue-600">ফিল্টার মুছুন</button></div>
+  <div id="grid" class="grid grid-cols-2 gap-3"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <div id="empty" class="hidden rounded-2xl bg-gray-50 p-8 text-center text-gray-600">কোনো পণ্য পাওয়া যায়নি।<br>বাজেট বা ফিল্টার বদলে দেখুন।</div>
+  <button id="more" class="mx-auto mt-4 flex items-center gap-1.5 rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold active:scale-95"><span id="moreT"></span><svg id="arr" class="h-4 w-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+</section>
+
+<section id="rows" class="px-4 pt-4">
+  <h2 class="collection-section-title">ক্যাটাগরি অনুযায়ী কালেকশন</h2>
+  <div id="collections" class="collection-list"></div>
+  <h2 data-t="rows.best" class="mb-2 mt-5 text-base font-bold">⭐ জনপ্রিয় পণ্য</h2><div id="best" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div>
+  <h2 data-t="rows.new" class="mb-2 mt-5 text-base font-bold">🆕 নতুন এসেছে</h2><div id="newest" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div>
+</section>
+
 <section id="offerSec" class="px-4 pt-3"> <div id="deal" class="flex items-center justify-between rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-rose-50 p-3.5">
     <div>
       <div id="dealT" class="text-lg font-bold text-rose-600">🔥 ধামাকা অফার!</div>
@@ -57,53 +107,15 @@
   </div>
 </section>
 
-<section id="trust" class="px-4 pt-3"><div class="tr hs"><span data-t="trust.1">✔ মানসম্মত কাপড়</span><span data-t="trust.2">🔄 সাইজ এক্সচেঞ্জ (শর্ত দোকানে)</span><span data-t="trust.3">📍 শোরুমে দেখে কিনুন</span><span data-t="trust.4">💬 দ্রুত রেসপন্স</span></div></section>
-
-<section id="categorySection" class="px-4 pt-5">
-  <p class="section-kicker">SHOP BY CATEGORY</p>
-  <h2 data-t="category.title" class="section-title">জনপ্রিয় ক্যাটাগরি</h2>
-  <div id="brands" class="category-grid"></div>
-</section>
-
-<section id="rows" class="px-4 pt-4"><h2 data-t="rows.best" class="mb-2 text-base font-bold">আপনার পছন্দের পোশাক, এক জায়গায়</h2><div id="best" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div><h2 data-t="rows.new" class="mb-2 mt-6 text-base font-bold">নতুন পণ্য এসেছে, এখনই দেখুন</h2><div id="newest" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div></section>
-
-<section id="filters" class="px-4 pt-4">
-  <h2 class="mb-3 text-xl font-bold">সব পণ্য</h2>
-  <div id="poshakSearch" class="poshak-search">
- <span aria-hidden="true">⌕</span>
- <input id="q" aria-label="পোশাক খুঁজুন" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" type="search" placeholder="আপনার পছন্দের পোশাক খুঁজুন...">
-</div>
-<div id="conds" class="flex flex-wrap gap-2"></div>
-  <div id="cats" class="mt-2 flex flex-wrap gap-2"></div>
-
-  <h2 class="mb-2 mt-4 text-sm font-semibold text-gray-700">আপনার বাজেট</h2>
-  <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 focus-within:border-blue-500 focus-within:bg-white">
-    <span class="font-semibold text-gray-500">৳</span>
-    <input id="bud" aria-label="আপনার বাজেট (টাকা)" enterkeyhint="done" autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="আপনার বাজেট কত লিখুন..." class="w-full bg-transparent py-3 text-[15px] outline-none">
-  </div>
-  <div id="ranges" class="mt-2 flex flex-wrap gap-2"></div>
-</section>
-
-<section id="gridSec" class="px-4 pt-5">
-  <div class="mb-3 flex items-center justify-between">
-    <h2 class="text-base font-bold">সব পণ্য</h2>
-    <button id="reset" class="text-xs font-medium text-blue-600">ফিল্টার মুছুন</button>
-  </div>
-  <div class="mb-2 flex items-center justify-between gap-2"><div id="count" class="text-xs text-gray-500"></div><select id="sort" class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs"><option value="">সাজান: ডিফল্ট</option><option value="pa">দাম: কম থেকে বেশি</option><option value="pd">দাম: বেশি থেকে কম</option><option value="rt">রেটিং অনুযায়ী</option></select></div>
-  <div id="grid" class="grid grid-cols-2 gap-3"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-  <div id="empty" class="hidden rounded-2xl bg-gray-50 p-8 text-center text-gray-600">কোনো পণ্য পাওয়া যায়নি।<br>বাজেট বা ফিল্টার বদলে দেখুন।</div>
-  <button id="more" class="mx-auto mt-4 flex items-center gap-1.5 rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold active:scale-95">
-    <span id="moreT"></span>
-    <svg id="arr" class="h-4 w-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-  </button>
-</section>
 <section id="why" class="px-4 pt-8"><h2 data-t="why.t" class="mb-3 text-base font-bold">কেন আমাদের শোরুম</h2><div class="space-y-3">
 <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"><div data-t="why.1t" class="font-semibold">📍 শোরুমে সরাসরি দেখুন</div><div data-t="why.1d" class="mt-1 text-sm text-gray-600">কাপড় ছুঁয়ে, রং মিলিয়ে, ট্রায়াল দিয়ে তবেই কিনুন।</div></div>
 <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"><div data-t="why.2t" class="font-semibold">🔄 সাইজ ও এক্সচেঞ্জ</div><div data-t="why.2d" class="mt-1 text-sm text-gray-600">সাইজ না মিললে এক্সচেঞ্জের নিয়ম ও সময় দোকানে জানুন।</div></div>
 <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"><div data-t="why.3t" class="font-semibold">💬 দ্রুত যোগাযোগ</div><div data-t="why.3d" class="mt-1 text-sm text-gray-600">হোয়াটসঅ্যাপ বা ফোনে জানুন দাম, সাইজ ও স্টক।</div></div></div>
 <p data-t="why.note" class="mt-2 text-[11px] text-gray-500">ডেমো কনটেন্ট – আপনার প্রকৃত তথ্য দিয়ে বদলান।</p></section>
+
 <section id="loc" class="px-4 pt-6"><div class="rounded-3xl bg-slate-900 p-5 text-white"><div id="locT" class="text-lg font-bold"></div><div id="locA" class="mt-1 text-sm text-slate-300"></div>
 <div class="mt-4 grid grid-cols-2 gap-2 text-center text-sm font-semibold"><a id="locC" class="rounded-xl bg-white/10 py-3">📞 কল</a><a id="locW" target="_blank" rel="noopener" class="rounded-xl bg-emerald-500 py-3">💬 WhatsApp</a><a id="locE" class="rounded-xl bg-white/10 py-3">✉️ ইমেইল</a><a id="locM" target="_blank" rel="noopener" class="rounded-xl bg-white/10 py-3">🗺️ ম্যাপ</a></div></div></section>
+
 <footer id="foot" class="px-4 pb-6 pt-6 text-center text-xs text-gray-500"><div id="ftN" class="font-semibold text-gray-700"></div><div id="soc" class="mt-3 flex flex-wrap justify-center gap-2"></div><div id="pgl" class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-gray-600"></div><div class="mt-1">© <span id="yr"></span> · <span data-t="foot.2">সব অধিকার সংরক্ষিত</span></div><div data-t="foot.1" class="mt-1">গোপনীয়তা নীতি · রিটার্ন ও এক্সচেঞ্জ নীতি (দোকানের নীতি যোগ করুন)</div></footer>
 </main>
 
