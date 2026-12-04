@@ -473,7 +473,8 @@ function pickImg(f,max){return new Promise(res=>{if(!f)return res(null);if(!/^im
 let slT=0;
 const slList=()=>(ls("slides",[])||[]).filter(s=>s&&s.img);
 function paintDots(){const b=$("slides");if(!b.children.length)return;const i=Math.round(b.scrollLeft/b.clientWidth);[...$("dots").children].forEach((d,k)=>{d.style.background=k===i?"var(--ac,#7f1d3f)":"#d1d5db";d.style.width=k===i?"18px":"6px"})}
-function applySlides(){const L=slList(),sec=$("slider"),off=!L.length||!!VIS.slider;sec.classList.toggle("hidden",off);if(off)return;
+function applySlides(){const L=slList(),sec=$("slider");if(VIS.slider){sec.classList.add("hidden");return}sec.classList.remove("hidden");
+  if(!L.length){const fp=P.find(p=>(p.imgs&&p.imgs.length)||isImg(p.col))||P[0];if(!fp){sec.classList.add("hidden");return}const src=(fp.imgs&&fp.imgs[0])||fp.col;const art=garment(src,fp.t);$("slides").innerHTML=`<div class="poshak-default-banner"><div class="poshak-default-banner-copy"><small>POSHAK COLLECTION</small><strong>শীতের নতুন কালেকশন<br>সাশ্রয়ী অফার মূল্যে</strong><span>আপনার পছন্দের পোশাক, এক জায়গায়</span></div><div class="poshak-default-banner-art">${art}</div></div>`;$("dots").innerHTML="";return}
   $("slides").innerHTML=L.map((s,i)=>`<div data-sl="${i}" class="relative w-full shrink-0 snap-center ${s.link?"cursor-pointer":""}" style="aspect-ratio:16/7"><img src="${s.img}" alt="${s.cap||"ব্যানার"}" class="h-full w-full object-cover"${i?' loading="lazy"':""}>${s.cap?`<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 text-sm font-semibold text-white">${s.cap}</div>`:""}</div>`).join("");
   $("dots").innerHTML=L.length>1?L.map(()=>`<span class="h-1.5 w-1.5 rounded-full bg-gray-300 transition-all"></span>`).join(""):"";paintDots()}
 $("slides").addEventListener("scroll",paintDots,{passive:true});$("slides").addEventListener("touchstart",()=>{slT=Date.now()},{passive:true});
