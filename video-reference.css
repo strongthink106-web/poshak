@@ -1,0 +1,73 @@
+/* Video-reference storefront theme — additive overrides; existing app behavior stays intact */
+:root{
+  --pd-paper:#fffaf4;--pd-coffee:#6d4528;--pd-line:#eadbc9;
+  --pd-gold:#f5b52f;--pd-ink:#30251d;
+}
+html{background:#f8f2ea;scroll-behavior:smooth}
+body{background:#f8f2ea!important;color:var(--pd-ink)!important;font-family:"Hind Siliguri","Inter",sans-serif!important}
+.poshak-shell{max-width:1180px!important;padding-inline:clamp(10px,2vw,22px)!important;background:#f8f2ea!important}
+.poshak-topbar{background:rgba(255,250,244,.97)!important;border-bottom:1px solid #eadbc9!important;box-shadow:0 2px 12px rgba(73,48,29,.05)!important;padding:7px 12px 8px!important}
+.poshak-topbar-inner{max-width:1180px!important;grid-template-columns:40px minmax(0,1fr) 40px!important}
+#shopName{font-family:"Playfair Display","Hind Siliguri",serif!important;color:#704726!important;font-size:clamp(21px,2.6vw,30px)!important;letter-spacing:.015em!important}
+#shopTag{font-size:10px!important;color:#987657!important}
+.topbar-icon{color:#6d4528!important}
+#hero{padding:10px 12px 0!important}
+#heroBox{min-height:230px!important;border:1px solid #eadbc9!important;border-radius:17px!important;background:linear-gradient(115deg,#fffaf3,#f4e5d2 68%,#e7cda9)!important;box-shadow:0 4px 16px rgba(83,56,34,.06)}
+#heroT{color:#4b3321!important;font-size:clamp(20px,4vw,31px)!important;line-height:1.24!important}
+#heroS{color:#80674f!important}
+#heroGo{background:#f5b52f!important;color:#573818!important;border-radius:9px!important;box-shadow:0 3px 7px #9a6b3029!important}
+#heroOf{border-color:#e6cba8!important;color:#795332!important;border-radius:9px!important}
+#brandStory{margin:12px 12px 0!important;border:1px solid #eadbc9!important;border-radius:15px!important;background:#fffdf9!important;overflow:hidden!important;box-shadow:0 3px 12px rgba(73,48,29,.04)!important}
+.brand-story-visual{min-height:120px!important;background:#ead9c4!important}
+.brand-story-visual img{min-height:120px!important;max-height:190px!important}
+.brand-story-copy{padding:12px!important}
+#trust{padding:11px 12px 0!important}
+.tr{gap:7px!important}
+.tr>span{min-height:62px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:7px 5px!important;border:1px solid #eadbc9!important;border-radius:11px!important;background:#fffdf9!important;color:#795536!important;font-size:clamp(10px,1.5vw,13px)!important;line-height:1.35!important;box-shadow:0 2px 8px rgba(73,48,29,.035)!important}
+#filters,#gridSec,#rows{padding-inline:12px!important}
+#filters{padding-top:17px!important}
+.listing-section-heading{border-left:4px solid #a86d32!important;margin-bottom:10px!important}
+.listing-section-heading h2,.collection-section-title{color:#4b3321!important;font-size:20px!important}
+.listing-tool-row{gap:7px!important}
+.poshak-search{min-height:43px!important;border-radius:11px!important;background:#fffdf9!important}
+#sort{min-height:43px!important}
+.category-pills{gap:7px!important;margin-top:9px!important}
+.category-pills .pill{min-height:34px!important;padding:6px 13px!important;border-color:#eadbc9!important;background:#fffdf9!important;color:#65482f!important;font-size:12px!important}
+.category-pills .pill.on{background:#fff0d9!important;border-color:#b27a3f!important;color:#71451f!important}
+#grid{gap:10px!important}
+.card{border:1px solid #eadbc9!important;border-radius:13px!important;background:#fffdf9!important;box-shadow:0 2px 8px rgba(70,47,29,.045)!important;overflow:hidden!important}
+.card .aspect-square{background:#f6efe6!important;padding:8px!important}
+.card .cf-btn{min-height:36px!important;margin-top:7px!important;border-radius:9px!important;background:#f5b52f!important;color:#573818!important;font-weight:800!important}
+.product-badge{border-radius:5px!important;background:#c83c2f!important;color:white!important}
+.product-heart{background:#fffdf9!important;color:#8d6240!important}
+.stock-status{color:#21834d!important}
+#more{border-color:#d9c3aa!important;color:#704726!important;background:#fffdf9!important}
+.collection-section-title{margin-bottom:10px!important}
+.collection-group,.collection-card{border-color:#eadbc9!important;border-radius:13px!important}
+#customerReviews{margin:16px 12px!important;padding:15px!important;border:1px solid #eadbc9!important;border-radius:14px!important;background:#fffdf9!important}
+#foot{color:#8b7764!important}
+#ftN{color:#65452b!important}
+nav.fixed{border-top:1px solid #eadbc9!important;border-radius:14px 14px 0 0!important;background:rgba(255,253,249,.97)!important;box-shadow:0 -4px 18px rgba(70,47,29,.09)!important}
+.poshak-nav-inner{max-width:680px!important}
+#nav button{color:#80674f!important;padding-top:7px!important;padding-bottom:7px!important}
+#nav button[data-n="home"]{color:#a66b32!important}
+#helpFab{background:#a86b32!important;color:white!important;box-shadow:0 4px 14px rgba(103,65,32,.24)!important}
+#sheet>div{background:#fffdf9!important;border-color:#eadbc9!important}
+#detail{background:#fffaf4!important}
+#detail>div.sticky{background:rgba(255,250,244,.97)!important}
+.product-order-card,.detail-info-card,.detail-delivery,.detail-reviews{border-color:#eadbc9!important;border-radius:13px!important;background:#fffdf9!important}
+.order-submit{background:#f5b52f!important;color:#573818!important;border-radius:10px!important}
+@media(min-width:760px){
+  #hero{padding-inline:18px!important}
+  #heroBox{min-height:310px!important;padding:34px!important}
+  #brandStory{margin-inline:18px!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important}
+  #trust{padding-inline:18px!important}
+  #filters,#gridSec,#rows{padding-inline:18px!important}
+  #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+}
+@media(min-width:1080px){
+  #grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
