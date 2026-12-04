@@ -1177,7 +1177,7 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
 #filters.search-mode .listing-tool-row{display:grid!important}
 /* Reference uses the dedicated customer-feedback empty-state block and a contact-rich footer. */
 #legacyRows{display:none!important}
-#customerReviews{display:block!important;width:calc(100% - 28px)!important;max-width:1060px!important;margin:24px auto 0!important;padding:17px 16px 19px!important;border:1px solid var(--pd-line)!important;border-radius:15px!important;background:#fffefd!important}
+#customerReviews{width:calc(100% - 28px)!important;max-width:1060px!important;margin:24px auto 0!important;padding:17px 16px 19px!important;border:1px solid var(--pd-line)!important;border-radius:15px!important;background:#fffefd!important}
 .customer-reviews-heading{margin:0 0 13px!important;padding-left:10px!important;border-left:4px solid #a5743b!important}
 .customer-reviews-heading .section-kicker{display:block!important;margin-bottom:3px!important;color:#a4774a!important;font-size:9px!important;font-weight:800!important;letter-spacing:.15em!important}
 .customer-reviews-heading h2{margin:0!important;color:#2e241b!important;font-size:clamp(18px,2.5vw,22px)!important;font-weight:800!important;line-height:1.4!important}
@@ -1216,3 +1216,8 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
  .order-submit{min-height:55px!important;font-size:17px!important}
  .review-stars button{font-size:29px!important}
 }
+
+/* Keep the first screen quiet like the recording: hero has one clear CTA, search opens from bottom navigation. */
+#heroOf{display:none!important}
+.listing-tool-row{display:none!important}
+#filters.search-mode .listing-tool-row{display:grid!important}
