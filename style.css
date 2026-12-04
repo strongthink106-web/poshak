@@ -1127,3 +1127,20 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
  .quantity-stepper{grid-template-columns:48px minmax(70px,1fr) 48px!important;gap:7px!important}
  .quantity-stepper button,.quantity-stepper input{min-height:52px!important}
 }
+
+/* Match the vertical proportions visible in the supplied mobile recording */
+#slides{aspect-ratio:2.65/1!important}
+#brandStory{min-height:190px!important}
+.brand-story-visual,.brand-story-visual img{min-height:190px!important;max-height:220px!important}
+#heroBox{min-height:190px!important}
+.tr span{min-height:108px!important}
+#helpFab{min-width:104px!important;min-height:53px!important;padding:10px 20px!important;font-size:15px!important}
+@media(max-width:520px){
+  #slides{aspect-ratio:2.62/1!important}
+  #brandStory{min-height:184px!important}
+  .brand-story-visual,.brand-story-visual img{min-height:184px!important;max-height:198px!important}
+  #heroBox{min-height:190px!important}
+  .tr span{min-height:111px!important;padding:9px 4px!important;font-size:10px!important}
+  #helpFab{min-width:102px!important;min-height:55px!important;right:9px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 77px)!important;font-size:14px!important}
+  .poshak-default-banner{min-height:100%!important}
+}
