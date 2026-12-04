@@ -904,7 +904,7 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
 .detail-info-card{order:8!important;margin:10px 0 15px!important;padding:14px 15px!important;border:1px solid #cba879!important;border-radius:17px!important;background:#fffefd!important}
 .detail-info-card h2{margin:0 0 8px!important;padding-bottom:8px!important;border-bottom:1px dashed #e7ddd1!important;color:#8a6034!important;font-size:16px!important;font-weight:800!important}
 .detail-info-card .detail-row{display:flex!important;justify-content:flex-start!important;gap:8px!important;padding:5px 0!important;border:0!important;color:#28221d!important;font-size:13px!important}
-.detail-info-card .detail-row:before{content:"•"!important;color:#16110d!important;font-weight:900!important}
+.detail-info-card .detail-row:before{content:none!important}
 .detail-colors{order:9!important;margin:10px 0 13px!important}
 .detail-colors h2,.detail-sizes h2{margin:0 0 8px!important;color:#31261d!important;font-size:15px!important;font-weight:800!important}
 .detail-colors .color-chip-row{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
@@ -1089,3 +1089,20 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
 /* Search tools are revealed through the dedicated search navigation, matching the reference flow */
 .listing-tool-row{display:none!important}
 #filters.search-mode .listing-tool-row{display:grid!important}
+
+/* Store banner fallback: uses this shop's own product imagery/illustration */
+.poshak-default-banner{display:grid!important;width:100%!important;height:100%!important;min-height:100%!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;align-items:center!important;gap:10px!important;overflow:hidden!important;padding:16px 24px!important;background:linear-gradient(110deg,#fff8ed 0%,#f7e9d6 58%,#e8d0b0 100%)!important}
+.poshak-default-banner-copy{display:flex!important;min-width:0!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;color:#3b281a!important}
+.poshak-default-banner-copy small{color:#9b7246!important;font-size:9px!important;font-weight:800!important;letter-spacing:.17em!important}
+.poshak-default-banner-copy strong{color:#3b281a!important;font-size:clamp(17px,3.3vw,29px)!important;font-weight:800!important;line-height:1.4!important}
+.poshak-default-banner-copy span{color:#81684f!important;font-size:clamp(10px,1.5vw,13px)!important;line-height:1.6!important}
+.poshak-default-banner-art{display:flex!important;width:100%!important;height:100%!important;min-width:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.poshak-default-banner-art img,.poshak-default-banner-art svg{display:block!important;width:100%!important;height:100%!important;max-height:210px!important;object-fit:contain!important}
+@media(max-width:520px){
+  .poshak-default-banner{grid-template-columns:minmax(0,1fr) minmax(0,.72fr)!important;gap:5px!important;padding:10px 12px!important}
+  .poshak-default-banner-copy{gap:4px!important}
+  .poshak-default-banner-copy small{font-size:7px!important}
+  .poshak-default-banner-copy strong{font-size:clamp(15px,4vw,20px)!important;line-height:1.42!important}
+  .poshak-default-banner-copy span{font-size:9px!important}
+  .poshak-default-banner-art img,.poshak-default-banner-art svg{max-height:130px!important}
+}
