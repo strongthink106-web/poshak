@@ -67,7 +67,7 @@
  <div class="brand-story-copy"><span class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">Fashion House</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p><div class="story-dots" aria-hidden="true"><i></i><i></i><i></i><b></b></div></div>
 </section>
 
-<section id="trust" class="px-4 pt-3"><div class="tr hs"><span data-t="trust.1">ক্যাশ অন ডেলিভারি</span><span data-t="trust.2">সহজ রিটার্ন নীতি</span><span data-t="trust.3">সাইজ না হলে এক্সচেঞ্জ</span><span data-t="trust.4">দ্রুত অর্ডার প্রসেসিং</span></div></section>
+<section id="trust" class="px-4 pt-3"><div class="tr hs"><span data-t="trust.1">মানসম্মত কাপড়</span><span data-t="trust.2">সাইজ এক্সচেঞ্জ (শর্ত দোকানে)</span><span data-t="trust.3">শোরুমে দেখে কিনুন</span><span data-t="trust.4">দ্রুত রেসপন্স</span></div></section>
 
 <section id="filters" class="px-4 pt-4">
   <div class="listing-section-heading"><span class="section-kicker">OUR COLLECTION</span><h2>সব পণ্য</h2></div>
@@ -75,12 +75,14 @@
     <div id="poshakSearch" class="poshak-search"><span aria-hidden="true">⌕</span><input id="q" aria-label="পোশাক খুঁজুন" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" type="search" placeholder="পণ্য খুঁজুন (যেমন: হুডি, জ্যাকেট, শার্ট)"></div>
     <select id="sort" aria-label="পণ্য সাজান" class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs"><option value="new">নতুন আগে</option><option value="pa">দাম: কম থেকে বেশি</option><option value="pd">দাম: বেশি থেকে কম</option><option value="rt">রেটিং অনুযায়ী</option></select>
   </div>
-  <h2 class="filter-caption">ক্যাটাগরি বাছুন</h2><div id="brands" class="filter-chip-row"></div>
-  <div id="cats" class="mt-2 flex flex-wrap gap-2"></div>
-  <div id="conds" class="flex flex-wrap gap-2"></div>
-  <h2 class="mb-2 mt-4 text-sm font-semibold text-gray-700">আপনার বাজেট</h2>
-  <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 focus-within:border-blue-500 focus-within:bg-white"><span class="font-semibold text-gray-500">৳</span><input id="bud" aria-label="আপনার বাজেট (টাকা)" enterkeyhint="done" autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="সর্বোচ্চ বাজেট লিখুন" class="w-full bg-transparent py-3 text-[15px] outline-none"></div>
-  <div id="ranges" class="mt-2 flex flex-wrap gap-2"></div>
+  <div id="cats" class="category-pills"></div>
+  <details class="advanced-filter-details"><summary>আরও ফিল্টার</summary>
+    <h2 class="filter-caption">পণ্যের ধরন</h2><div id="brands" class="filter-chip-row"></div>
+    <div id="conds" class="flex flex-wrap gap-2"></div>
+    <h2 class="mb-2 mt-4 text-sm font-semibold text-gray-700">আপনার বাজেট</h2>
+    <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 focus-within:border-blue-500 focus-within:bg-white"><span class="font-semibold text-gray-500">৳</span><input id="bud" aria-label="আপনার বাজেট (টাকা)" enterkeyhint="done" autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="সর্বোচ্চ বাজেট লিখুন" class="w-full bg-transparent py-3 text-[15px] outline-none"></div>
+    <div id="ranges" class="mt-2 flex flex-wrap gap-2"></div>
+  </details>
 </section>
 
 <section id="gridSec" class="px-4 pt-5">
