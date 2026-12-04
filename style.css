@@ -1066,3 +1066,22 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
   .detail-product-note{font-size:11px!important}
   .detail-toolbar span{font-size:11px!important}
 }
+
+/* Main video layout: customer-facing category chips first; secondary filters collapsed */
+.category-pills{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto!important;margin-top:13px!important;padding:1px 1px 6px!important;scrollbar-width:none!important}
+.category-pills::-webkit-scrollbar{display:none!important}
+.category-pills .pill{min-height:39px!important;padding:7px 16px!important;border-radius:999px!important;background:#fffefd!important;color:#28221d!important;font-size:clamp(12px,1.6vw,15px)!important;white-space:nowrap!important}
+.category-pills .pill.on{border-color:#a87a47!important;background:#fff4e6!important;color:#754a26!important;box-shadow:inset 0 0 0 1px #a87a47!important}
+.advanced-filter-details{margin-top:6px!important;padding:0!important;border:0!important;background:transparent!important;color:#6d5138!important}
+.advanced-filter-details>summary{width:max-content!important;max-width:100%!important;padding:5px 0!important;color:#9a7045!important;font-size:11px!important;font-weight:700!important;cursor:pointer!important;list-style:none!important}
+.advanced-filter-details>summary::-webkit-details-marker{display:none!important}
+.advanced-filter-details>summary:after{content:"＋";margin-left:6px!important}
+.advanced-filter-details[open]>summary:after{content:"−"}
+.advanced-filter-details .filter-caption{margin:4px 0 0!important}
+.advanced-filter-details #brands{margin-top:5px!important}
+.advanced-filter-details #conds{margin-top:5px!important}
+.advanced-filter-details>h2:not(.filter-caption){margin-top:9px!important}
+@media(max-width:520px){
+ .category-pills{gap:6px!important;margin-top:10px!important}
+ .category-pills .pill{min-height:37px!important;padding:7px 12px!important;font-size:12px!important}
+}
