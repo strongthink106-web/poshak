@@ -499,7 +499,7 @@ function applyFooter(){const s=[["fb","Facebook"],["ig","Instagram"],["yt","YouT
 $("pgl").onclick=e=>{const b=e.target.closest("[data-pg]");if(!b)return;const p=(ls("pages",[])||[]).find(x=>x.id===b.dataset.pg);if(!p)return;
   openSheet(`<h3 class="mb-3 text-lg font-bold">${p.t}</h3><div id="pgb" class="whitespace-pre-wrap text-sm leading-7 text-gray-700"></div>`);$("pgb").textContent=p.b}
 // --- ক্যাটাগরি চিপ ---
-function applyCats(){const c=[...new Set(P.map(p=>p.cat).filter(Boolean))];$("cats").innerHTML=c.map(x=>`<button class="pill ${S.cat===x?"on":""}" data-k="${x}">🏷️ ${x}</button>`).join("")}
+function applyCats(){const c=[...new Set(P.map(p=>p.cat).filter(Boolean))],labels={"পুরুষ":"ছেলেদের পোশাক","মহিলা":"মেয়েদের পোশাক","শিশু":"শিশুদের পোশাক"};$("cats").innerHTML=`<button class="pill ${S.cat===""?"on":""}" data-k="">সব পণ্য</button>`+c.map(x=>`<button class="pill ${S.cat===x?"on":""}" data-k="${x}">${labels[x]||x}</button>`).join("")}
 $("cats").onclick=e=>{const b=e.target.closest("[data-k]");if(b){S.cat=S.cat===b.dataset.k?"":b.dataset.k;upd()}};
 // --- ব্র্যান্ডিং ও সাজানো ভিউ-এর অবস্থা ---
 let BL=null;
