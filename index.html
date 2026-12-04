@@ -18,21 +18,33 @@
 <main class="poshak-shell mx-auto flex w-full flex-col pb-28">
 
 <div id="demoBar" data-t="demo.bar" class="hidden bg-slate-900 px-4 py-1.5 text-center text-xs font-medium text-slate-200">🧪 ডেমো মোড · নমুনা পণ্য, দাম ও রিভিউ – আসল তথ্য দিয়ে বদলান</div>
-<header class="sticky z-20 border-b border-gray-100 bg-white px-4 pb-3 pt-3" style="top:env(safe-area-inset-top,0px)">
-  <div class="mb-2 flex items-center justify-between">
-    <div id="shopName" class="select-none text-lg font-bold">👗 Fashion House</div>
-    <span class="flex items-center gap-2"><button id="admBadge" class="hidden rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">🔒 অ্যাডমিন</button><span id="shopTag" class="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">যমুনা ফিউচার পার্ক</span></span>
-  </div>
-  <div class="relative">
-    <svg class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input id="q" aria-label="পোশাক খুঁজুন" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" type="search" placeholder="আপনার পছন্দের পোশাক খুঁজুন..." class="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-3 text-[15px] outline-none focus:border-blue-500 focus:bg-white">
-  </div>
+<header class="poshak-topbar sticky z-20" style="top:env(safe-area-inset-top,0px)">
+ <div class="poshak-topbar-inner">
+  <button id="menuToggle" class="topbar-icon" type="button" aria-label="মেনু খুলুন">☰</button>
+  <div class="brand-lockup"><div id="shopName" class="select-none">👗 Fashion House</div><span id="shopTag">যমুনা ফিউচার পার্ক</span></div>
+  <div class="topbar-actions"><button id="searchToggle" class="topbar-icon" type="button" aria-label="পণ্য খুঁজুন">⌕</button><button id="admBadge" class="hidden admin-mini" type="button" aria-label="অ্যাডমিন সেটিংস">⚙</button></div>
+ </div>
 </header>
-
+<div id="siteMenu" class="site-menu hidden" aria-hidden="true">
+ <button class="site-menu-backdrop" type="button" data-menu-close aria-label="মেনু বন্ধ করুন"></button>
+ <aside class="site-menu-panel" aria-label="প্রধান মেনু">
+  <div class="site-menu-head"><span id="menuBrandName">Fashion House</span><button type="button" data-menu-close aria-label="বন্ধ করুন">×</button></div>
+  <button type="button" data-menu="home">⌂ <span>হোম</span></button>
+  <button type="button" data-menu="search">⌕ <span>পণ্য খুঁজুন</span></button>
+  <button type="button" data-menu="filter">☷ <span>ক্যাটাগরি ও ফিল্টার</span></button>
+  <button type="button" data-menu="location">⌖ <span>শোরুম ও লোকেশন</span></button>
+  <button type="button" data-menu="contact">✆ <span>যোগাযোগ</span></button>
+  <button type="button" data-menu="admin">⚙ <span>অ্যাডমিন প্যানেল</span></button>
+ </aside>
+</div>
 <section id="hero" class="px-4 pt-3"><div id="heroBox" class="relative overflow-hidden rounded-3xl p-5" style="min-height:250px;background:linear-gradient(115deg,#fbf2e5 0%,#f8ead5 56%,#e7cfaa 100%)">
  <div class="relative z-[1] max-w-[58%]"><div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest text-slate-500">FASHION COLLECTION</div><h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1><p id="heroS" class="mt-1 text-sm text-slate-600"></p>
  <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white">কালেকশন দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold">🔥 অফার</button></div></div>
  <div id="heroPh" class="pointer-events-none absolute -right-1 bottom-2 flex h-[82%] w-[46%] items-end justify-end"></div></div></section>
+<section id="brandStory" class="brand-story">
+ <div id="brandStoryVisual" class="brand-story-visual" aria-hidden="true"></div>
+ <div class="brand-story-copy"><span class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">Fashion House</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p></div>
+</section>
 <section id="slider" class="hidden px-4 pt-3"><div id="slides" class="hs flex snap-x snap-mandatory overflow-x-auto rounded-3xl" role="region" aria-label="প্রচার ব্যানার"></div><div id="dots" class="mt-2 flex items-center justify-center gap-1.5"></div></section>
 <section id="offerSec" class="px-4 pt-3"> <div id="deal" class="flex items-center justify-between rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-rose-50 p-3.5">
     <div>
@@ -49,7 +61,11 @@
 <section id="rows" class="px-4 pt-4"><h2 data-t="rows.best" class="mb-2 text-base font-bold">⭐ সেরা বিক্রি</h2><div id="best" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div><h2 data-t="rows.new" class="mb-2 mt-4 text-base font-bold">🆕 নতুন এসেছে</h2><div id="newest" class="hs -mx-4 flex gap-3 overflow-x-auto px-4 pb-2"></div></section>
 
 <section id="filters" class="px-4 pt-4">
-  <div id="conds" class="flex flex-wrap gap-2"></div>
+  <div id="poshakSearch" class="poshak-search">
+ <span aria-hidden="true">⌕</span>
+ <input id="q" aria-label="পোশাক খুঁজুন" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" type="search" placeholder="আপনার পছন্দের পোশাক খুঁজুন...">
+</div>
+<div id="conds" class="flex flex-wrap gap-2"></div>
   <div id="cats" class="mt-2 flex flex-wrap gap-2"></div>
 
   <h2 class="mb-2 mt-4 text-sm font-semibold text-gray-700">ক্যাটাগরি বাছুন</h2>
@@ -86,10 +102,11 @@
 <footer id="foot" class="px-4 pb-6 pt-6 text-center text-xs text-gray-500"><div id="ftN" class="font-semibold text-gray-700"></div><div id="soc" class="mt-3 flex flex-wrap justify-center gap-2"></div><div id="pgl" class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-gray-600"></div><div class="mt-1">© <span id="yr"></span> · <span data-t="foot.2">সব অধিকার সংরক্ষিত</span></div><div data-t="foot.1" class="mt-1">গোপনীয়তা নীতি · রিটার্ন ও এক্সচেঞ্জ নীতি (দোকানের নীতি যোগ করুন)</div></footer>
 </main>
 
-<nav class="fixed inset-x-0 bottom-0 z-[36] border-t border-gray-200 bg-white/95 backdrop-blur" style="padding-bottom:env(safe-area-inset-bottom,0px)">
+<nav aria-label="প্রধান নেভিগেশন" class="fixed inset-x-0 bottom-0 z-[36] border-t border-gray-200 bg-white/95 backdrop-blur" style="padding-bottom:env(safe-area-inset-bottom,0px)">
   <div id="nav" class="poshak-nav-inner mx-auto flex"></div>
 </nav>
 
+<button id="helpFab" type="button" aria-label="সাহায্য ও যোগাযোগ">সাহায্য</button>
 <div id="pop" class="fixed inset-0 z-[50] hidden items-center justify-center bg-black/55 p-6">
  <div class="relative w-full max-w-sm overflow-hidden rounded-3xl p-6 text-center shadow-2xl" style="background:linear-gradient(145deg,#0f172a,#1e293b)">
   <button data-x class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white" aria-label="বন্ধ করুন">✕</button>
