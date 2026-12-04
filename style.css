@@ -1085,3 +1085,7 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
  .category-pills{gap:6px!important;margin-top:10px!important}
  .category-pills .pill{min-height:37px!important;padding:7px 12px!important;font-size:12px!important}
 }
+
+/* Search tools are revealed through the dedicated search navigation, matching the reference flow */
+.listing-tool-row{display:none!important}
+#filters.search-mode .listing-tool-row{display:grid!important}
