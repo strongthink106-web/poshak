@@ -397,7 +397,7 @@ export default async (req, context) => {
     const statusMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/status$/);
     if(statusMatch&&method==="POST"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
-      const body=await bodyOf(req),allowed=["pending_confirmation","confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
+      const body=await readJSON(req,2000),allowed=["pending_confirmation","confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
       if(!allowed.includes(status))return J({error:"অবৈধ ডেলিভারি স্ট্যাটাস"},400);
       const db=await mongoDb(),result=await db.collection("orders").updateOne({orderId:statusMatch[1]},{$set:{deliveryStatus:status,updatedAt:new Date().toISOString()}});
       if(!result.matchedCount)return J({error:"অর্ডার পাওয়া যায়নি"},404);
