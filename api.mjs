@@ -368,7 +368,7 @@ export default async (req, context) => {
       if(!Array.isArray(body.items)||!body.items.length||body.items.length>20)return J({error:"অর্ডারে পণ্য যোগ করুন"},400);
       const state=(await getStore({name:"shop",consistency:"strong"}).get("state",{type:"json"}))||{};
       const catalog=Array.isArray(state.catalog)?state.catalog:[];
-      if(!catalog.length)return J({error:"অ্যাডমিন প্যানেল থেকে পণ্যের ক্যাটালগ সার্ভারে সিঙ্ক করুন"},503);
+      if(!catalog.length)return J({error:"এই মুহূর্তে অর্ডার গ্রহণ করা যাচ্ছে না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।"},503);
       const items=[];
       for(const raw of body.items){
         const id=Number(raw?.id),p=catalog.find(x=>x.id===id),quantity=Number(raw?.quantity),size=T(raw?.size,20),color=T(raw?.color,30);
@@ -421,6 +421,10 @@ export default async (req, context) => {
     }
     return J({ error: "not found" }, 404);
   } catch (e) {
+    if(path==="/api/orders"&&method==="POST"){
+      console.error("order submission failed:",e&&e.message);
+      return J({error:"অর্ডারটি এখনই গ্রহণ করা যাচ্ছে না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন অথবা ফোনে যোগাযোগ করুন।"},503);
+    }
     if (e && e.status) return J({ error: e.message }, e.status);
     if (e && e.message === "MONGODB_URI not configured") return J({ error: "MongoDB Atlas সংযোগ সেট করা নেই" }, 503);
     console.error("api error:", e && e.message);
