@@ -115,3 +115,28 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
  .hero-copy{max-width:66%!important}
  #heroT{font-size:21px!important}
 }
+
+
+/* Humayra's Diary reference behaviour — layered fashion hero and scene controls. */
+#heroBox{position:relative!important;isolation:isolate!important;background-size:cover!important;background-position:center 38%!important}
+#heroBox:before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;background:linear-gradient(90deg,rgba(32,24,16,.82) 0%,rgba(32,24,16,.56) 43%,rgba(32,24,16,.10) 100%),linear-gradient(0deg,rgba(25,18,12,.22),transparent 62%)!important}
+#heroBox>.hero-copy{position:absolute!important;z-index:3!important;left:clamp(16px,4vw,54px)!important;top:50%!important;transform:translateY(-50%)!important;width:min(53%,620px)!important;max-width:53%!important;padding:0!important;text-align:left!important}
+#heroSceneDots{position:absolute!important;right:clamp(12px,2.4vw,26px)!important;bottom:14px!important;z-index:6!important;display:flex!important;align-items:center!important;gap:7px!important}
+#heroSceneDots[hidden]{display:none!important}
+#heroSceneDots button{width:7px!important;height:7px!important;min-width:7px!important;padding:0!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:99px!important;background:rgba(255,255,255,.48)!important;box-shadow:0 1px 5px rgba(0,0,0,.28)!important;transition:width .22s ease,background .22s ease!important}
+#heroSceneDots button[aria-pressed="true"]{width:23px!important;background:#e4b866!important;border-color:#f9e2b2!important}
+#dots .slide-dot{display:block!important;width:7px;height:7px;padding:0;border:0;border-radius:99px;background:#d8cbb8;transition:width .22s ease,background .22s ease;flex:0 0 auto}
+#dots .slide-dot[aria-current="true"]{width:20px!important;background:#b77a2d!important}
+#dots{min-height:8px!important}
+.color-choice{min-width:42px!important;min-height:42px!important}
+.color-choice .color-choice-dot{width:28px!important;height:28px!important}
+@media(max-width:640px){
+ #heroBox{min-height:250px!important;height:250px!important;border-radius:15px!important}
+ #heroBox>.hero-copy{left:14px!important;width:65%!important;max-width:65%!important}
+ #heroSceneDots{right:12px!important;bottom:11px!important;gap:6px!important}
+ #heroSceneDots button{width:6px!important;height:6px!important;min-width:6px!important}
+ #heroSceneDots button[aria-pressed="true"]{width:19px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #heroSceneDots button,#dots .slide-dot{transition:none!important}
+}
