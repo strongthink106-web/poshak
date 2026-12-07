@@ -622,23 +622,24 @@ const tx=(k,d)=>TXTS[k]||d;
 function applyTxt(){document.querySelectorAll("[data-t]").forEach(el=>{if(el.dataset.d===undefined)el.dataset.d=el.textContent;el.textContent=TXTS[el.dataset.t]||el.dataset.d})}
 function applyVis(){for(const[k]of SECS)if($(k)&&VIS[k]!==undefined)$(k).classList.toggle("hidden",!!VIS[k]);const whyGrid=$("why")&&$("why").querySelector(".space-y-3");if(whyGrid){whyGrid.style.setProperty("display","grid","important");whyGrid.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important")}const trustGrid=$("trust")&&$("trust").querySelector(".tr");if(trustGrid){trustGrid.style.setProperty("display","grid","important");trustGrid.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important")}if(String(HERO.on)==="0")$("hero").classList.add("hidden");if(typeof applySlides==="function")applySlides()}
 const HERO_SCENES=[
- {title:"নতুন কালেকশন",sub:"নারী, পুরুষ ও শিশুদের বাছাই করা পোশাক",left:MODEL_PHOTOS.women[0],right:MODEL_PHOTOS.men[0],tone:"warm"},
- {title:"নিজস্ব স্টাইল",sub:"প্রতিদিনের পছন্দে নতুন রঙ ও নতুন ডিজাইন",left:MODEL_PHOTOS.men[1],right:MODEL_PHOTOS.women[1],tone:"sand"},
- {title:"পরিবারের সবার জন্য",sub:"শিশু থেকে বড়দের জন্য আরামদায়ক কালেকশন",left:MODEL_PHOTOS.kids[0],right:MODEL_PHOTOS.couple,tone:"cream"},
- {title:"উৎসবের আয়োজন",sub:"বিশেষ দিনের জন্য বাছাই করা ফ্যাশন",left:MODEL_PHOTOS.women[2],right:MODEL_PHOTOS.women[0],tone:"gold"}
+ {title:"নতুন কালেকশন",photos:[MODEL_PHOTOS.women[0],MODEL_PHOTOS.men[0],MODEL_PHOTOS.women[1],MODEL_PHOTOS.kids[0]]},
+ {title:"নিজস্ব স্টাইল",photos:[MODEL_PHOTOS.men[1],MODEL_PHOTOS.women[2],MODEL_PHOTOS.men[0],MODEL_PHOTOS.women[0]]},
+ {title:"পরিবারের সবার জন্য",photos:[MODEL_PHOTOS.kids[0],MODEL_PHOTOS.couple,MODEL_PHOTOS.women[1],MODEL_PHOTOS.men[1]]},
+ {title:"উৎসবের আয়োজন",photos:[MODEL_PHOTOS.women[2],MODEL_PHOTOS.women[0],MODEL_PHOTOS.men[0],MODEL_PHOTOS.women[1]]}
 ];
-let heroSceneManual=null;
-function heroSceneForToday(){return Math.floor(Date.now()/86400000/3)%HERO_SCENES.length}
+let heroSceneIndex=0,heroSceneTimer=null;
 function paintHeroScene(index){
  const art=$("heroArtwork"),dots=$("heroSceneDots");if(!art||!dots)return;
- const scene=HERO_SCENES[index],brand=esc(SITE.name||"বস্ত্র ভবন"),english="BOSTRO BHOBON";
- const left=(index===0&&HERO.img)?HERO.img:scene.left;
+ const scene=HERO_SCENES[index],brand=esc(SITE.name||"বস্ত্র ভবন");
+ const photos=[...scene.photos];if(index===0&&HERO.img)photos[1]=HERO.img;
  art.dataset.scene=String(index);
- art.innerHTML=`<div class="hero-art-photo hero-art-left"><img src="${left}" alt="${scene.title}" loading="eager"></div>
- <div class="hero-art-center"><span class="hero-art-spark">✦</span><strong class="hero-art-brand">${brand}</strong><small class="hero-art-en">${english}</small><span class="hero-art-scene">${scene.title}</span><div class="hero-art-thumbs"><span><img src="${MODEL_PHOTOS.men[0]}" alt=""><b>পুরুষ</b></span><span><img src="${MODEL_PHOTOS.women[1]}" alt=""><b>নারী</b></span><span><img src="${MODEL_PHOTOS.kids[0]}" alt=""><b>শিশু</b></span></div><small class="hero-art-promise">PREMIUM QUALITY · YOUR STYLE · OUR CARE</small></div>
- <div class="hero-art-photo hero-art-right"><img src="${scene.right}" alt="${scene.title}" loading="lazy"></div>
- <div class="hero-art-caption">${scene.sub}</div>`;
- dots.innerHTML=HERO_SCENES.map((s,i)=>`<button type="button" data-hero-scene="${i}" aria-label="হিরো থিম ${i+1}: ${s.title}" aria-current="${i===index?"true":"false"}"></button>`).join("");
+ art.innerHTML=photos.map((src,i)=>`<div class="hero-banner-photo hero-banner-photo-${i+1}"><img src="${src}" alt="${scene.title}" loading="${i<2?"eager":"lazy"}"></div>`).join("")+
+ `<div class="hero-banner-overlay"><span class="hero-banner-mark">✦</span><strong>${brand}</strong><small>BOSTRO BHOBON · FASHION & STYLE</small><em>${scene.title}</em></div>`;
+ dots.innerHTML=HERO_SCENES.map((s,i)=>`<button type="button" data-hero-scene="${i}" aria-label="হিরো ব্যানার ${i+1}: ${s.title}" aria-current="${i===index?"true":"false"}"></button>`).join("");
+}
+function startHeroRotation(){
+ if(heroSceneTimer)clearInterval(heroSceneTimer);
+ heroSceneTimer=setInterval(()=>{if(document.hidden||$("hero")?.classList.contains("hidden"))return;heroSceneIndex=(heroSceneIndex+1)%HERO_SCENES.length;paintHeroScene(heroSceneIndex)},4500);
 }
 function applyHero(){
  const b=$("heroBox"),dk=lum(HERO.c1)<.55;
@@ -648,10 +649,9 @@ function applyHero(){
  $("heroT").style.color=fg;$("heroS").style.color=dk?"#cbd5e1":"#475569";$("heroL").style.color=dk?"#94a3b8":"#64748b";
  g.style.setProperty("background-color",dk?"#fff":"var(--ac,#7f1d3f)","important");g.style.setProperty("color",dk?"#0f172a":"#fff","important");o.style.background=dk?"transparent":"#fff";o.style.color=fg;o.style.borderColor=dk?"rgba(255,255,255,.4)":"#d1d5db";
  const ph=$("heroPh");if(ph)ph.innerHTML="";
- const index=heroSceneManual===null?heroSceneForToday():heroSceneManual;
- paintHeroScene(index);
+ paintHeroScene(heroSceneIndex);startHeroRotation();
 }
-$("heroSceneDots")?.addEventListener("click",e=>{const b=e.target.closest("[data-hero-scene]");if(!b)return;heroSceneManual=Number(b.dataset.heroScene);paintHeroScene(heroSceneManual)});
+$("heroSceneDots")?.addEventListener("click",e=>{const b=e.target.closest("[data-hero-scene]");if(!b)return;heroSceneIndex=Number(b.dataset.heroScene)||0;paintHeroScene(heroSceneIndex)});
 function readHero(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return}
   const im=new Image(),fr=new FileReader();im.onload=async()=>{const m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/jpeg",.82);
     if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return}}
