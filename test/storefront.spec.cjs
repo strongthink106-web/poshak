@@ -298,6 +298,7 @@ test("each stock display mode produces its own layout and swipeable colour rail"
     ] })
   }));
   await page.reload({ waitUntil: "domcontentloaded" });
+  if (await page.locator("#more").isVisible()) await page.locator("#more").click();
   for (const [id, mode] of [[9101,"double-stock"],[9102,"double-banner"],[9103,"one-stock"],[9104,"color-slider"]]) {
     await expect(page.locator('#grid [data-open="' + id + '"]')).toHaveAttribute("data-stock-mode", mode);
   }
