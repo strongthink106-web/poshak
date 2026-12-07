@@ -39,19 +39,20 @@ test("Bengali and English search both return matching products", async ({ page }
   await expect(page.locator("#empty")).toBeVisible();
 });
 
-test("header, side-menu and bottom search navigation work without exposing admin login", async ({ page }) => {
-  console.log("NAV: open side menu");
+test("side-menu and bottom navigation work without exposing admin login", async ({ page }) => {
   await page.locator("#menuToggle").click();
   await expect(page.locator("#siteMenu")).toBeVisible();
   await expect(page.locator("#siteMenu").getByText("অ্যাডমিন প্যানেল")).toHaveCount(0);
-  console.log("NAV: select menu search");
   await page.locator('#siteMenu [data-menu="search"]').click();
   await expect(page.locator("#q")).toBeFocused();
-  console.log("NAV: home from bottom bar");
   await page.locator('nav [data-n="home"]').click();
   await expect(page.locator("#siteMenu")).toBeHidden();
-  console.log("NAV: header search");
-  await page.locator("#searchToggle").click();
+});
+
+test("header search button opens and focuses the product search", async ({ page }) => {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator("#searchToggle").scrollIntoViewIfNeeded();
+  await page.locator("#searchToggle").click({ timeout: 5000 });
   await expect(page.locator("#q")).toBeFocused();
 });
 
