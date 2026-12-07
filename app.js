@@ -39,8 +39,16 @@ BASE.forEach((p,i)=>{
 const esc=s=>String(s).replace(/[<>&"'`]/g,"");
 const ls=(k,d)=>{if(API_OK&&SYNC.includes(k)){const v=REM[k];return v===undefined?d:v}try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const lsSet=(k,v)=>{if(API_OK&&SYNC.includes(k)){REM[k]=v;queueSave();return true}try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-let sq;function queueSave(){clearTimeout(sq);sq=setTimeout(async()=>{try{const r=await fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify(REM)});
-  if(r.ok)toast("☁️ সার্ভারে সংরক্ষিত");else if(r.status===401){ADM=false;render();toast("সেশন শেষ – আবার লগইন করুন")}else{const j=await r.json().catch(()=>({}));toast("⚠️ "+(j.error||"সংরক্ষণ হয়নি"))}}catch(e){toast("⚠️ ইন্টারনেট সমস্যা – সংরক্ষণ হয়নি")}},500)}
+let sq,saveBusy=false,saveVersion=0;
+function queueSave(){clearTimeout(sq);saveVersion++;sq=setTimeout(flushSave,500)}
+async function flushSave(){
+  if(saveBusy)return;
+  const version=saveVersion,payload=JSON.stringify(REM);saveBusy=true;
+  try{const r=await fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:payload});
+    if(r.ok)toast("☁️ সার্ভারে সংরক্ষিত");else if(r.status===401){ADM=false;render();toast("সেশন শেষ – আবার লগইন করুন")}else{const j=await r.json().catch(()=>({}));toast("⚠️ "+(j.error||"সংরক্ষণ হয়নি"))}}
+  catch(e){toast("⚠️ ইন্টারনেট সমস্যা – সংরক্ষণ হয়নি")}
+  finally{saveBusy=false;if(saveVersion!==version){clearTimeout(sq);sq=setTimeout(flushSave,150)}}
+}
 function apiLogout(){fetch("/api/logout",{method:"POST",headers:{"x-csrf-token":CSRF},credentials:"same-origin"}).catch(()=>{})}
 let ADM=false;try{ADM=sessionStorage.getItem("adm")==="1"}catch(e){}if(API_OK)ADM=!!ME.admin;
 let EXTRA=ls("extra",[]),HIDE=ls("hide",[]),P=[];
