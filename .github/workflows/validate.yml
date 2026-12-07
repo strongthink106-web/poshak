@@ -23,10 +23,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install runtime dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
       - name: Check JavaScript syntax
         run: |
           node --check app.js
           node --check api.mjs
+      - name: Run product data validation tests
+        run: node --test test/api.test.mjs
       - name: Build Netlify publish and function folders
         run: sh build.sh
       - name: Check built output
