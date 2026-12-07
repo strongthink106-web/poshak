@@ -40,38 +40,45 @@ test("Bengali and English search both return matching products", async ({ page }
 });
 
 test("header, side-menu and bottom search navigation work without exposing admin login", async ({ page }) => {
-  await page.locator("#searchToggle").click();
-  await expect(page.locator("#q")).toBeFocused();
+  console.log("NAV: open side menu");
   await page.locator("#menuToggle").click();
   await expect(page.locator("#siteMenu")).toBeVisible();
   await expect(page.locator("#siteMenu").getByText("অ্যাডমিন প্যানেল")).toHaveCount(0);
+  console.log("NAV: select menu search");
   await page.locator('#siteMenu [data-menu="search"]').click();
   await expect(page.locator("#q")).toBeFocused();
+  console.log("NAV: home from bottom bar");
   await page.locator('nav [data-n="home"]').click();
   await expect(page.locator("#siteMenu")).toBeHidden();
+  console.log("NAV: header search");
+  await page.locator("#searchToggle").click();
+  await expect(page.locator("#q")).toBeFocused();
 });
 
 test("all product and content grids render in two columns", async ({ page }) => {
-  const gridColumns = await page.locator("#grid").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  const countColumns = el => new Set([...el.children].map(child => Math.round(child.getBoundingClientRect().left))).size;
+  await page.locator("#why").evaluate(el => el.classList.remove("hidden"));
+  const gridColumns = await page.locator("#grid").evaluate(countColumns);
   expect(gridColumns).toBe(2);
-  const whyColumns = await page.locator("#why>.space-y-3").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  const whyColumns = await page.locator("#why>.space-y-3").evaluate(countColumns);
   expect(whyColumns).toBe(2);
-  const trustColumns = await page.locator("#trust .tr").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  const trustColumns = await page.locator("#trust .tr").evaluate(countColumns);
   expect(trustColumns).toBe(2);
   const offerColumns = await page.locator("#why").evaluate(() => {
     const probe = document.createElement("div");
     probe.className = "grid grid-cols-3";
+    probe.style.width = "300px";
+    probe.innerHTML = "<div></div><div></div><div></div><div></div>";
     document.body.appendChild(probe);
-    const count = getComputedStyle(probe).gridTemplateColumns.split(" ").length;
+    const count = new Set([...probe.children].map(child => Math.round(child.getBoundingClientRect().left))).size;
     probe.remove();
     return count;
   });
   expect(offerColumns).toBe(2);
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobileColumns = await page.locator("#grid").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
-  expect(mobileColumns).toBe(2);
-  const mobileWhyColumns = await page.locator("#why>.space-y-3").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
-  expect(mobileWhyColumns).toBe(2);
+  expect(await page.locator("#grid").evaluate(countColumns)).toBe(2);
+  expect(await page.locator("#why>.space-y-3").evaluate(countColumns)).toBe(2);
+  expect(await page.locator("#trust .tr").evaluate(countColumns)).toBe(2);
 });
 
 test("customer sees a helpful order receipt and must press OK to dismiss it", async ({ page }) => {
