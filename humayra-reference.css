@@ -385,3 +385,29 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
  #heroBox>.hero-copy{padding:10px 12px 15px!important}
  #heroBox>.hero-copy .hero-brandline #heroBrand{font-size:14px!important}
 }
+
+/* Premium product pricing: keep every price fully visible on narrow cards. */
+.stock-card,
+.stock-card > .flex.flex-1.flex-col,
+.stock-card .mt-auto{min-width:0!important;max-width:100%!important}
+.stock-card .mt-auto{width:100%!important;overflow:visible!important}
+.stock-card .mt-auto > .flex.items-center{
+  display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;
+  justify-content:flex-start!important;gap:4px 6px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  overflow:visible!important;white-space:normal!important;
+}
+.stock-card .mt-auto > .flex.items-center > span{flex:0 0 auto!important;white-space:nowrap!important}
+.stock-card .mt-auto > .flex.items-center > div:last-child{
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  margin-left:auto!important;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important;
+  font-size:clamp(13px,3.8vw,16px)!important;line-height:1.45!important;
+  font-weight:800!important;font-variant-numeric:tabular-nums!important;
+}
+.stock-card .stock-status,.stock-card .cf-btn{width:100%!important;max-width:100%!important;min-width:0!important}
+@media(max-width:380px){
+ .stock-card > .flex.flex-1.flex-col{padding:10px!important}
+ .stock-card .mt-auto > .flex.items-center{column-gap:4px!important}
+ .stock-card .mt-auto > .flex.items-center > div:last-child{font-size:13px!important}
+}
