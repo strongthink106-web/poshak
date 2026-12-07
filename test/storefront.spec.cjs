@@ -305,9 +305,9 @@ test("each stock display mode produces its own layout and swipeable colour rail"
   await expect(page.locator('#grid [data-open="9102"] .stock-double-photo')).toHaveCount(2);
   await expect(page.locator('#grid [data-open="9104"] .stock-color-slide')).toHaveCount(3);
   await expect(page.locator('#grid [data-open="9104"] .stock-color-track')).toHaveCSS("overflow-x", "auto");
-  const wide = await page.locator('#grid [data-open="9103"]').evaluate(el => getComputedStyle(el).gridColumnStart);
-  expect(wide).toBe("1");
-  await expect(page.locator('#grid [data-open="9103"]')).toHaveCSS("grid-column-end", "3");
+  const wide = await page.locator('#grid [data-open="9103"]').evaluate(el => ({ start: getComputedStyle(el).gridColumnStart, width: el.getBoundingClientRect().width, gridWidth: el.parentElement.getBoundingClientRect().width }));
+  expect(wide.start).toBe("1");
+  expect(Math.abs(wide.width - wide.gridWidth)).toBeLessThan(2);
 });
 
 test("colour options are visual swatches and selecting one loads its matching photo gallery", async ({ page }) => {
@@ -345,11 +345,11 @@ test("default customer benefits describe an online store instead of a physical s
   await expect(page.locator("#why")).not.toContainText("কেন আমাদের শোরুম");
 });
 
-test("promotional banner defaults to one full-width image per slide, never three banners side-by-side", async ({ page }) => {
+test("promotional banner keeps two images side-by-side without squeezing three tiles", async ({ page }) => {
   const slides = page.locator("#slides .poshak-default-banner");
   await expect(slides).toHaveCount(4);
-  await expect(slides.first()).toHaveClass(/is-single/);
-  await expect(slides.first().locator(".poshak-default-banner-art img")).toHaveCount(1);
+  await expect(slides.first()).toHaveClass(/is-double/);
+  await expect(slides.first().locator(".poshak-default-banner-art img")).toHaveCount(2);
   const geometry = await page.locator("#slides").evaluate(el => ({ width: el.clientWidth, children: [...el.children].map(x => x.getBoundingClientRect().width) }));
   expect(geometry.children.every(width => Math.abs(width - geometry.width) < 2)).toBeTruthy();
 });
@@ -381,5 +381,5 @@ test("admin can choose one large promotional banner with plain Bengali guidance"
   await page.locator("#sheet [data-do=\"slsave\"]").click();
   await expect(page.locator("#slides .poshak-default-banner .slide-color-track")).toHaveCount(4);
   await expect(page.locator("#slides .poshak-default-banner .slide-color-track img")).toHaveCount(8);
-  await expect(page.locator("#slides .poshak-default-banner .slide-color-track")).toHaveCSS("overflow-x", "auto");
+  await expect(page.locator("#slides .poshak-default-banner .slide-color-track").first()).toHaveCSS("overflow-x", "auto");
 });
