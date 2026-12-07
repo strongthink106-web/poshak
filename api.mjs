@@ -57,7 +57,7 @@ async function sheetAppend(order){
   if(idRows.some(row=>String(row[0]||"")===order.orderId))return true;
   const itemText=order.items.map(x=>x.name+" / "+(x.size||"-")+" / "+(x.color||"-")+" × "+x.quantity+" = "+x.lineTotal).join(" | ");
   const row=[order.orderId,order.createdAt,order.status,order.customer.name,order.customer.phone,order.customer.deliveryArea,order.customer.district,order.customer.subdistrict,order.customer.area,order.customer.address,itemText,order.subtotal,order.customer.note||"", "SYNCED"];
-  const res=await fetch(base+encodeURIComponent(tab+"!A:N")+":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[row]})});
+  const res=await fetch(base+encodeURIComponent(tab+"!A:N")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[row]})});
   if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||"Google Sheets append failed ("+res.status+")")}
   return true;
 }
