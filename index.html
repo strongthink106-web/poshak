@@ -58,15 +58,16 @@
 
 
 <section id="hero" class="px-4 pt-3">
- <div id="heroBox" class="relative overflow-hidden rounded-3xl p-5">
-   <div class="hero-copy">
+ <div id="heroBox" class="relative overflow-hidden rounded-3xl">
+  <div id="heroArtwork" class="hero-artwork" aria-label="বস্ত্র ভবনের ফ্যাশন ব্যানার"></div>
+  <div class="hero-copy">
    <div class="hero-brandline"><span id="heroBrand">বস্ত্র ভবন</span><span class="hero-brand-divider">♥</span><span>ভালোবাসার পছন্দ</span></div>
-   <div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest">ভালোবাসা দিয়ে বেছে নিন</div>
+   <div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest">স্টাইল · আরাম · আস্থা</div>
    <h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1>
    <p id="heroS" class="mt-1 text-sm"></p>
-   <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl px-4 py-2.5 text-sm font-semibold">কালেকশন দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border px-4 py-2.5 text-sm font-semibold">♥ বিশেষ অফার</button></div>
+   <div class="hero-actions"><button id="heroGo" data-t="hero.b1" class="rounded-xl px-4 py-2.5 text-sm font-semibold">কালেকশন দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border px-4 py-2.5 text-sm font-semibold">♥ বিশেষ অফার</button></div>
   </div>
-  <div id="heroPh" class="pointer-events-none absolute bottom-2 right-1 flex h-[62%] w-[20%] items-end justify-end"></div>
+  <div id="heroPh" class="hidden"></div>
   <div id="heroSceneDots" class="hero-scene-dots" role="group" aria-label="হিরো দৃশ্য নির্বাচন"></div>
  </div>
 </section>
@@ -75,7 +76,7 @@
 
 <section id="brandStory" class="brand-story">
  <div id="brandStoryVisual" class="brand-story-visual" aria-hidden="true"></div>
- <div class="brand-story-copy"><span id="storyKicker" class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">বস্ত্র ভবন সম্পর্কে</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p><div id="storyDots" class="story-dots" aria-label="পরিচিতি স্লাইড নির্বাচন"></div></div>
+ <div class="brand-story-copy"><span id="storyKicker" class="brand-story-kicker">WELCOME TO OUR STORE</span><div id="storyMini" class="story-mini" aria-label="কালেকশন ক্যাটাগরি"></div><h2 id="storyName">বস্ত্র ভবন সম্পর্কে</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p><div id="storyDots" class="story-dots" aria-label="পরিচিতি স্লাইড নির্বাচন"></div></div>
 </section>
 
 <section id="trust" class="px-4 pt-3"><div class="tr hs"><span data-t="trust.1">মানসম্মত কাপড়</span><span data-t="trust.2">সাইজ এক্সচেঞ্জ (শর্ত দোকানে)</span><span data-t="trust.3">সহজ অনলাইন অর্ডার</span><span data-t="trust.4">দ্রুত রেসপন্স</span></div></section>
