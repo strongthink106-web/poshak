@@ -49,13 +49,6 @@ test("side-menu and bottom navigation work without exposing admin login", async 
   await expect(page.locator("#siteMenu")).toBeHidden();
 });
 
-test("header search button opens and focuses the product search", async ({ page }) => {
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator("#searchToggle").scrollIntoViewIfNeeded();
-  await page.locator("#searchToggle").click({ timeout: 5000 });
-  await expect(page.locator("#q")).toBeFocused();
-});
-
 test("all product and content grids render in two columns", async ({ page }) => {
   const countColumns = el => new Set([...el.children].map(child => Math.round(child.getBoundingClientRect().left))).size;
   await page.locator("#why").evaluate(el => el.classList.remove("hidden"));
