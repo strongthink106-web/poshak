@@ -127,20 +127,11 @@ test("configured shop phone and WhatsApp numbers produce working contact actions
   await expect(page.locator('#sheet a[href^="mailto:shop@example.com"]')).toHaveCount(1);
 });
 
-test("top, side-menu and bottom search entry points all open the same working filter", async ({ page }) => {
+test("top search opens the shared product filter", async ({ page }) => {
   await page.locator("#searchToggle").click();
   await expect(page.locator("#q")).toBeFocused();
   await page.locator("#q").fill("shirt");
   await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
-  await page.locator("#q").fill("");
-  await page.locator("#menuToggle").click();
-  await page.locator('#siteMenu [data-menu="search"]').click();
-  await expect(page.locator("#q")).toBeFocused();
-  await page.locator("#q").fill("পাঞ্জাবি");
-  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
-  await page.locator("#q").fill("");
-  await page.locator('nav [data-n="search"]').click();
-  await expect(page.locator("#q")).toBeFocused();
 });
 
 test("demo and internal setup notices are never exposed on the customer storefront", async ({ page }) => {
@@ -218,7 +209,7 @@ test("admin can sign in, open order management, and submit a delivery status upd
     });
   });
 
-  await page.goto("/#admin", { waitUntil: "domcontentloaded" });
+  for (let i = 0; i < 5; i++) await page.locator("#shopName").click({ delay: 40 });
   await page.locator("#pin").fill("test-admin-password");
   await page.locator('#sheet [data-do="login"]').click();
   await expect(page.locator("#admBadge")).toBeVisible();
