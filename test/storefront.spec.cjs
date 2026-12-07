@@ -275,13 +275,13 @@ test("Humayra reference stylesheet is included in the published site and loaded 
   expect(stylesheets.at(-1)).toBe("/humayra-reference.css");
 });
 
-test("hero banner keeps the original centered copy layout and legacy product image area", async ({ page }) => {
-  await expect(page.locator("#heroArtwork, #heroSceneDots")).toHaveCount(0);
+test("brand hero banner shows four scenes, brand overlay and supporting copy", async ({ page }) => {
+  await expect(page.locator("#heroArtwork .hero-banner-photo")).toHaveCount(4);
+  await expect(page.locator("#heroArtwork .hero-banner-overlay strong")).toContainText("বস্ত্র ভবন");
   await expect(page.locator("#heroBox > .hero-copy")).toBeVisible();
-  await expect(page.locator("#heroBox > .hero-copy")).toHaveCSS("position", "relative");
   await expect(page.locator("#heroGo")).toBeVisible();
   await expect(page.locator("#heroOf")).toBeVisible();
-  await expect(page.locator("#storyMini img")).toHaveCount(3);
+  await expect(page.locator("#heroSceneDots [data-hero-scene]")).toHaveCount(4);
 });
 
 test("the banner below the hero contains four scenes, supports dot navigation, and auto-advances", async ({ page }) => {
@@ -302,17 +302,19 @@ test("each stock display mode produces its own layout and swipeable colour rail"
       { id: 9101, b: "Mode test", m: "Double stock", p: 1200, t: "shirt", col: "#ff0000", stk: 5, stockMode: "double-stock", imgs: [photo(1)] },
       { id: 9102, b: "Mode test", m: "Double banner", p: 1300, t: "shirt", col: "#ff0000", stk: 5, stockMode: "double-banner", imgs: [photo(2), photo(3)] },
       { id: 9103, b: "Mode test", m: "One stock", p: 1400, t: "shirt", col: "#ff0000", stk: 5, stockMode: "one-stock", imgs: [photo(4)] },
-      { id: 9104, b: "Mode test", m: "Color slider", p: 1500, t: "shirt", col: "#ff0000", stk: 5, stockMode: "color-slider", clr: "লাল:#ff0000,নীল:#0000ff,সবুজ:#00ff00", cimgs: { "লাল": [photo(5)], "নীল": [photo(6)], "সবুজ": [photo(7)] }, imgs: [photo(5)] }
+      { id: 9104, b: "Mode test", m: "Color slider", p: 1500, t: "shirt", col: "#ff0000", stk: 5, stockMode: "color-slider", clr: "লাল:#ff0000,নীল:#0000ff,সবুজ:#00ff00", cimgs: { "লাল": [photo(5)], "নীল": [photo(6)], "সবুজ": [photo(7)] }, imgs: [photo(5)] },
+      { id: 9105, b: "Mode test", m: "Humayra stock", p: 1600, t: "shirt", col: "#ff0000", stk: 5, stockMode: "humayra-stock", imgs: [photo(8)] }
     ] })
   }));
   await page.reload({ waitUntil: "domcontentloaded" });
   if (await page.locator("#more").isVisible()) await page.locator("#more").click();
-  for (const [id, mode] of [[9101,"double-stock"],[9102,"double-banner"],[9103,"one-stock"],[9104,"color-slider"]]) {
+  for (const [id, mode] of [[9101,"double-stock"],[9102,"double-banner"],[9103,"one-stock"],[9104,"color-slider"],[9105,"humayra-stock"]]) {
     await expect(page.locator('#grid [data-open="' + id + '"]')).toHaveAttribute("data-stock-mode", mode);
   }
   await expect(page.locator('#grid [data-open="9102"] .stock-double-photo')).toHaveCount(2);
   await expect(page.locator('#grid [data-open="9104"] .stock-color-slide')).toHaveCount(3);
   await expect(page.locator('#grid [data-open="9104"] .stock-color-track')).toHaveCSS("overflow-x", "auto");
+  await expect(page.locator('#grid [data-open="9105"] .humayra-stock-photo')).toHaveCount(1);
   const wide = await page.locator('#grid [data-open="9103"]').evaluate(el => ({ start: getComputedStyle(el).gridColumnStart, width: el.getBoundingClientRect().width, gridWidth: el.parentElement.getBoundingClientRect().width }));
   expect(wide.start).toBe("1");
   expect(Math.abs(wide.width - wide.gridWidth)).toBeLessThan(2);
