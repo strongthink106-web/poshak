@@ -1,8 +1,8 @@
 {
-  "name": "super-mobile-shop",
+  "name": "bosorbhobon-store",
   "version": "1.0.0",
   "private": true,
-  "description": "Poshak fashion storefront — Netlify Functions, Blobs and MongoDB order backend",
+  "description": "বসরভবন storefront — Netlify Functions and MongoDB order backend",
   "engines": {
     "node": ">=18"
   },
