@@ -127,9 +127,9 @@ test("configured shop phone and WhatsApp numbers produce working contact actions
   await expect(page.locator('#sheet a[href^="mailto:shop@example.com"]')).toHaveCount(1);
 });
 
-test("top search opens the shared product filter", async ({ page }) => {
+test("top search opens the shared product filter and returns matching products", async ({ page }) => {
   await page.locator("#searchToggle").click();
-  await expect(page.locator("#q")).toBeFocused();
+  await expect(page.locator("#filters")).toHaveClass(/search-mode/);
   await page.locator("#q").fill("shirt");
   await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
 });
