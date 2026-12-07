@@ -331,3 +331,33 @@ test("default customer benefits describe an online store instead of a physical s
   await expect(page.locator("#why")).not.toContainText("শোরুমে সরাসরি দেখুন");
   await expect(page.locator("#why")).not.toContainText("কেন আমাদের শোরুম");
 });
+
+test("promotional banner defaults to two spacious images, never a squeezed three-tile row", async ({ page }) => {
+  const banner = page.locator("#slides .poshak-default-banner").first();
+  await expect(banner).toHaveClass(/is-double/);
+  await expect(banner.locator(".poshak-default-banner-art img")).toHaveCount(2);
+  const widths = await banner.locator(".poshak-default-banner-art img").evaluateAll(imgs => imgs.map(img => img.getBoundingClientRect().width));
+  expect(widths[0]).toBeGreaterThan(100);
+  expect(widths[1]).toBeGreaterThan(100);
+  expect(Math.abs(widths[0] - widths[1])).toBeLessThan(12);
+});
+
+test("admin can choose one large promotional banner with plain Bengali guidance", async ({ page }) => {
+  await page.route("**/api/login", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    headers: { "set-cookie": "sid=mock-session; HttpOnly; Secure; SameSite=Strict; Path=/" },
+    body: JSON.stringify({ ok: true, csrf: "mock-csrf-token" })
+  }));
+  for (let i = 0; i < 5; i++) await page.locator("#shopName").click({ delay: 40 });
+  await page.locator("#pin").fill("test-admin-password");
+  await page.locator('#sheet [data-do="login"]').click();
+  await expect(page.locator("#admBadge")).toBeVisible();
+  await page.locator("#admBadge").click();
+  await page.locator('#sheet [data-s="slides"]').click();
+  await expect(page.locator("#sheet")).toContainText("একটি বড় ছবি");
+  await expect(page.locator("#sheet")).toContainText("দুটি ছবি পাশাপাশি");
+  await page.locator("#sl_layout").selectOption("single");
+  await page.locator('#sheet [data-do="slsave"]').click();
+  await expect(page.locator("#slides .poshak-default-banner-art img")).toHaveCount(1);
+  await expect(page.locator("#slides .poshak-default-banner")).not.toHaveClass(/is-double/);
+});
