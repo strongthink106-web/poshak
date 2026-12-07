@@ -203,6 +203,7 @@ img,video,svg,canvas,iframe{max-width:100%}
 }
 #heroBox{
  position:relative!important;width:100%!important;min-width:0!important;
+ height:224px!important;min-height:224px!important;
  overflow:hidden!important;isolation:isolate!important;
 }
 #heroBox:before,#heroBox:after{pointer-events:none!important;max-width:34%!important}
