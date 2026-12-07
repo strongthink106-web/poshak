@@ -583,7 +583,7 @@ main.poshak-shell{max-width:1180px!important;padding:0 0 112px!important}
 .poshak-topbar{height:76px;padding:8px 16px!important;background:#fffaf6!important;border-bottom:1px solid #eadbd0!important;box-shadow:none!important}
 .poshak-topbar-inner{max-width:1120px;grid-template-columns:54px minmax(0,1fr) 40px;gap:8px}
 .topbar-icon{width:46px;height:46px;color:#3f2b1e;font-size:31px}
-#searchToggle{display:none!important}
+#searchToggle{display:grid!important}
 .brand-lockup{text-align:center}
 #shopName{font-family:"Playfair Display","Hind Siliguri",serif!important;font-size:clamp(23px,3.4vw,34px)!important;font-weight:700!important;color:#704b2e!important;letter-spacing:.015em!important}
 #shopTag{display:none!important}
@@ -751,7 +751,7 @@ main.poshak-shell{display:flex!important;flex-direction:column!important;width:1
 #shopTag{display:none!important}
 .topbar-icon{width:40px!important;height:40px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:0!important;background:transparent!important;color:#422d1d!important;font-size:25px!important;box-shadow:none!important}
 .topbar-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important}
-#searchToggle{display:none!important}
+#searchToggle{display:grid!important}
 .admin-mini{width:34px!important;height:34px!important;border:1px solid var(--pd-line)!important;border-radius:50%!important}
 .site-menu-backdrop{background:rgba(35,24,16,.46)!important;backdrop-filter:blur(2px)!important}
 .site-menu-panel{background:#fffaf4!important;color:#4e3522!important;border-right:1px solid var(--pd-line)!important;box-shadow:18px 0 45px rgba(35,24,16,.15)!important}
@@ -1277,3 +1277,140 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
   .product-badge{top:6px!important;left:6px!important;padding:4px 6px!important;border-radius:5px!important;font-size:10px!important}
   .product-heart{top:6px!important;right:6px!important;width:29px!important;height:29px!important}
 }
+
+
+/* BOSTRO BHOBON — refined bilingual brand system */
+.brand-lockup{gap:2px!important}
+#shopName{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;line-height:1!important;color:#452b24!important;font-family:"Hind Siliguri",sans-serif!important;font-size:inherit!important;letter-spacing:0!important}
+.brand-bn{display:block;font-family:"Hind Siliguri",sans-serif;font-size:clamp(22px,4.5vw,30px);font-weight:700;line-height:1.04;letter-spacing:-.045em;color:#542b2d;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.brand-en{display:block;margin-top:3px;font-family:"Inter",sans-serif;font-size:8px;font-weight:700;line-height:1.2;letter-spacing:.23em;color:#a27658}
+.brand-menu-wordmark{display:inline-flex;align-items:center}
+.brand-menu-wordmark .brand-bn{font-size:24px}
+.brand-menu-wordmark .brand-en{font-size:8px}
+#heroBrand{display:inline-flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0!important;border:0!important;background:transparent!important;font-family:"Hind Siliguri",sans-serif!important;font-size:inherit!important;line-height:1!important;white-space:normal!important}
+#heroBrand .brand-bn{font-size:clamp(25px,5vw,36px);color:#fff;font-weight:700;letter-spacing:-.04em;text-shadow:0 2px 14px rgba(0,0,0,.18)}
+#heroBrand .brand-en{font-size:8px;letter-spacing:.25em;color:#f3d8bd;margin-top:5px}
+.hero-brandline{align-items:center;gap:12px}
+#ftN,.brand-story .story-monogram,#locT{display:inline-flex;flex-direction:column;align-items:center;gap:0;line-height:1.05}
+#ftN .brand-bn,#locT .brand-bn{font-size:24px}
+#ftN .brand-en,#locT .brand-en{font-size:8px}
+.story-monogram .brand-bn{font-size:clamp(27px,5vw,42px);color:inherit}
+.story-monogram .brand-en{font-size:8px;letter-spacing:.24em;color:inherit;opacity:.72}
+.site-menu-head .brand-bn{color:#542b2d}
+.site-menu-head .brand-en{color:#a27658}
+@media(max-width:380px){#shopName .brand-bn{font-size:21px}#shopName .brand-en{font-size:7px;letter-spacing:.2em}}
+
+
+/* === BOSTRO BHOBON — full-width, two-column, scene-integrated layout === */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip!important}
+body{margin:0!important}
+main.poshak-shell{width:100%!important;max-width:none!important;min-width:0!important;padding-inline:0!important;margin:0!important;overflow-x:clip!important}
+.poshak-topbar{width:100%!important;max-width:none!important;padding-inline:12px!important}
+.poshak-topbar-inner{width:100%!important;max-width:none!important}
+#slider,#hero,#brandStory,#trust,#offerSec,#rows,#filters,#gridSec,#customerReviews,#why,#loc,#foot{width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important;padding-left:12px!important;padding-right:12px!important;box-sizing:border-box!important}
+#slider{padding-top:10px!important}
+#brandStory{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;margin-top:12px!important;border-radius:15px!important}
+.brand-story-visual,.brand-story-copy{min-width:0!important}
+#trust{padding-top:12px!important}
+.tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.tr>span{min-height:66px!important}
+#filters{margin-top:12px!important;padding-top:14px!important;padding-bottom:12px!important;border-radius:14px!important}
+#gridSec{margin:0!important;padding-top:14px!important}
+#grid{display:grid!important;width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#grid>*{min-width:0!important}
+#brands{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#best,#newest{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;overflow:visible!important;margin:0!important;padding:0!important}
+#best>div,#newest>div{width:auto!important;min-width:0!important;max-width:none!important}
+.collection-track{grid-auto-columns:minmax(0,calc((100% - 10px)/2))!important}
+.tr,.collection-track,#grid,#best,#newest{box-sizing:border-box!important}
+.grid[class*="grid-cols-3"],.grid[class*="grid-cols-4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#why>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#customerReviews{margin-top:14px!important;margin-bottom:14px!important}
+#loc{padding-top:14px!important}
+#hero{padding-top:8px!important}
+#heroBox{position:relative!important;width:100%!important;height:clamp(230px,32vw,390px)!important;min-height:230px!important;max-height:390px!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:15px!important;box-shadow:none!important;background-size:cover!important;background-position:center 38%!important;isolation:isolate!important}
+#heroBox:before,#heroBox:after{content:none!important;display:none!important}
+.hero-copy{position:absolute!important;z-index:3!important;left:clamp(16px,4vw,54px)!important;top:50%!important;transform:translateY(-50%)!important;width:min(48%,560px)!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;text-align:left!important;overflow:visible!important}
+.hero-brandline{justify-content:flex-start!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0 0 12px!important;color:#fff!important}
+.hero-brandline #heroBrand{display:inline-flex!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important}
+#heroBrand .brand-bn{font-size:clamp(25px,3.4vw,39px)!important;color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.32)!important}
+#heroBrand .brand-en{font-size:8px!important;color:#fff!important;letter-spacing:.22em!important;text-shadow:0 1px 8px rgba(0,0,0,.35)!important}
+.hero-brand-divider{color:#f4d29a!important}
+.hero-brandline>span:last-child{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.32)!important}
+#heroL{display:block!important;margin:0 0 4px!important;color:#fff!important;font-size:10px!important;letter-spacing:.13em!important;text-shadow:0 2px 9px rgba(0,0,0,.35)!important}
+#heroT{max-width:100%!important;margin:0!important;color:#fff!important;font-size:clamp(22px,3.2vw,38px)!important;line-height:1.2!important;text-shadow:0 2px 14px rgba(0,0,0,.42)!important}
+#heroS{max-width:480px!important;margin:7px 0 0!important;color:#fff!important;font-size:clamp(12px,1.5vw,15px)!important;line-height:1.55!important;text-shadow:0 2px 10px rgba(0,0,0,.4)!important}
+#heroBox .mt-4{justify-content:flex-start!important;gap:8px!important;margin-top:13px!important}
+#heroBox .mt-4 button{min-height:38px!important;padding:8px 14px!important;border-radius:8px!important;font-size:12px!important;font-weight:800!important;box-shadow:none!important}
+#heroGo{background:#d7ad70!important;color:#2d2018!important;border:1px solid #e8c895!important}
+#heroOf{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.8)!important}
+#heroPh{display:none!important}
+#heroPh.has-custom-image{display:none!important}
+.card{min-width:0!important;border-radius:13px!important}
+.card .aspect-square{aspect-ratio:4/5!important;padding:0!important;border-radius:0!important;background:#f5f1ed!important}
+.card .aspect-square>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+.card .aspect-square>svg{width:100%!important;height:100%!important;padding:8px!important;object-fit:contain!important}
+.card>div:nth-child(2){min-height:0!important;padding:9px 9px 10px!important}
+.card .cf-rat,.card .cf-sz,.card .cf-fab,.card .cf-clr{display:none!important}
+.card h3{min-height:0!important;margin:3px 0!important;font-size:13px!important;line-height:1.4!important}
+.card-quick-meta{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;margin-top:5px!important}
+.card-quick-meta span{display:inline-flex!important;align-items:center!important;min-height:21px!important;padding:2px 7px!important;border:1px solid #e8ddd2!important;border-radius:6px!important;background:#faf6f1!important;color:#76614c!important;font-size:10px!important;font-weight:700!important;line-height:1.2!important}
+.card-quick-meta .quick-offer{border-color:#f1d19c!important;background:#fff1d7!important;color:#9a5c16!important}
+.card .text-base.font-bold{margin-top:4px!important}
+.detail-colors .color-chip-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.color-choice{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:42px!important;padding:7px 10px!important;border:1px solid #e8ddd2!important;border-radius:10px!important;background:#fff!important;color:#49382b!important;font-size:13px!important;font-weight:700!important}
+.color-choice.is-selected{border-color:#9b3158!important;background:#fff3f6!important;box-shadow:inset 0 0 0 1px #9b3158!important}
+.color-choice-dot{display:inline-block!important;width:18px!important;height:18px!important;flex:0 0 18px!important;border:1px solid rgba(0,0,0,.18)!important;border-radius:50%!important}
+.color-image-admin{display:grid!important;gap:8px!important;padding:10px!important;border:1px solid #eadfd5!important;border-radius:11px!important;background:#fffdf9!important}
+.color-image-admin input[type=file]{margin-top:5px!important}
+#detail .detail-related .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(max-width:520px){
+ #heroBox{height:218px!important;min-height:218px!important;border-radius:12px!important}
+ .hero-copy{left:14px!important;width:58%!important}
+ .hero-brandline{gap:5px!important;margin-bottom:7px!important;font-size:9px!important}
+ #heroBrand .brand-bn{font-size:25px!important}
+ #heroBrand .brand-en{font-size:7px!important}
+ #heroT{font-size:20px!important;line-height:1.22!important}
+ #heroS{font-size:10px!important;line-height:1.45!important}
+ #heroBox .mt-4{gap:6px!important;margin-top:9px!important}
+ #heroBox .mt-4 button{min-height:33px!important;padding:6px 9px!important;font-size:10px!important}
+ #grid{gap:9px!important}
+ .card>div:nth-child(2){padding:8px 7px 9px!important}
+ .card h3{font-size:12px!important}
+ .card-quick-meta{gap:4px!important}
+ .card-quick-meta span{font-size:9px!important;padding:2px 5px!important}
+ .tr>span{min-height:60px!important}
+ #brandStory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .brand-story-copy{padding:10px 8px!important}
+ #storyName{font-size:16px!important}
+ #storyTag{font-size:11px!important}
+ #storyText{font-size:10px!important}
+}
+@media(max-width:360px){
+ #heroBox{height:204px!important;min-height:204px!important}
+ .hero-copy{width:61%!important;left:11px!important}
+ #heroT{font-size:18px!important}
+ #heroS{font-size:9px!important}
+}
+
+/* Override every earlier hero-copy sizing rule with the same ID-level specificity. */
+#heroBox>.hero-copy{position:absolute!important;left:clamp(16px,4vw,54px)!important;top:50%!important;transform:translateY(-50%)!important;width:min(48%,560px)!important;max-width:min(48%,560px)!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;text-align:left!important}
+@media(max-width:520px){#heroBox>.hero-copy{left:14px!important;width:58%!important;max-width:58%!important}}
+@media(max-width:360px){#heroBox>.hero-copy{left:11px!important;width:61%!important;max-width:61%!important}}
+
+
+/* Final layout rule: storefront and admin content grids use exactly two columns at every viewport. */
+#grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#best>div,#newest>div{flex:0 0 calc((100% - 10px)/2)!important;width:calc((100% - 10px)/2)!important;min-width:calc((100% - 10px)/2)!important}
+#why>.space-y-3{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#brands{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.grid-cols-3,.grid-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+#trust .tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important}
+#trust .tr span{min-width:0!important;white-space:normal!important;text-align:center!important}
+
+html body #why>.space-y-3{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+/* Two-line menu icon: preserve the original header control, remove the three-line glyph. */
+.menu-toggle-two{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu-toggle-two span{display:block;width:19px;height:2px;border-radius:2px;background:currentColor}

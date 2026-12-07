@@ -1,6 +1,6 @@
-# বসরভবন — Production setup (বাংলা)
+# বস্ত্র ভবন (BOSTRO BHOBON) — Production setup (বাংলা)
 
-এই ওয়েবসাইটের মূল ব্র্যান্ড ও MongoDB database-এর নাম **বসরভবন**। অর্ডার নিশ্চিত হলে প্রথমে MongoDB Atlas-এর `বসরভবন.orders` collection-এ সংরক্ষণ হয়। Google Sheets API পরে যোগ করা যাবে; credentials না থাকলে অর্ডার MongoDB-তেই থাকবে।
+এই ওয়েবসাইটের মূল ব্র্যান্ড **বস্ত্র ভবন (BOSTRO BHOBON)**। বিদ্যমান ডেটা অক্ষত রাখতে MongoDB database-এর অভ্যন্তরীণ নাম **বসরভবন** রাখা হয়েছে; এটি public brand name নয়। অর্ডার নিশ্চিত হলে প্রথমে MongoDB Atlas-এর `বসরভবন.orders` collection-এ সংরক্ষণ হয়। Google Sheets API পরে যোগ করা যাবে; credentials না থাকলে অর্ডার MongoDB-তেই থাকবে।
 
 ## Netlify Environment Variables
 
@@ -53,4 +53,4 @@ Google Sheets API এখন বাধ্যতামূলক নয়। পর�
 4. Admin → Orders-এ অর্ডার, গ্রাহকের তথ্য, WhatsApp/phone links ও delivery status update যাচাই করুন।
 5. Google Sheets API পরে যোগ করুন; এর অনুপস্থিতি যেন order confirmation আটকায় না।
 
-Mastermind Core আলাদা deployment। বসরভবন storefront-এর order confirmation ও delivery tracking তার approval/reject system-এর ওপর নির্ভর করে না।
+Mastermind Core আলাদা deployment। বস্ত্র ভবন storefront-এর order confirmation ও delivery tracking তার approval/reject system-এর ওপর নির্ভর করে না।

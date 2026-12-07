@@ -1,0 +1,413 @@
+/* Bostro Bhobon — Humayra's Diary reference adaptation.
+   Visual layer only: preserve storefront features and interactions. */
+:root{
+  --pd-paper:#fbf7ef;--pd-rose:#b77a2d;--pd-wine:#4a3524;
+  --pd-blush:#f4ead8;--pd-line:#e9dcc7;--pd-gold:#d9a441;
+  --pd-ink:#35291f;--pd-muted:#806d59;--pd-green:#39824f;
+}
+html,body{background:#fbf7ef!important;color:#35291f!important}
+body{font-family:"Hind Siliguri","Inter",sans-serif!important}
+.poshak-shell{max-width:1200px!important;padding-inline:clamp(8px,1.7vw,22px)!important;background:#fbf7ef!important}
+.poshak-topbar{background:rgba(255,252,246,.97)!important;border-bottom:1px solid #e9dcc7!important;box-shadow:0 3px 16px rgba(74,53,36,.07)!important;padding:5px 10px 7px!important;backdrop-filter:blur(16px)}
+.poshak-topbar-inner{max-width:1200px!important;grid-template-columns:40px minmax(0,1fr) 76px!important;min-height:48px!important}
+#shopName{font-family:"Playfair Display","Hind Siliguri",serif!important;color:#70491f!important;font-size:clamp(19px,2.7vw,29px)!important;letter-spacing:.01em!important}
+#shopTag{font-size:9px!important;color:#9b784e!important;letter-spacing:.025em}
+.topbar-icon,.admin-mini{color:#70491f!important}
+.menu-toggle-two{width:32px!important;height:32px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:5px!important}
+.menu-toggle-two span{display:block!important;width:19px!important;height:2px!important;border-radius:3px!important;background:#70491f!important}
+#hero{padding:10px 10px 0!important}
+#heroBox{isolation:isolate;min-height:275px!important;border:1px solid #d9c4a4!important;border-radius:18px!important;background-color:#80613e!important;box-shadow:0 12px 28px rgba(74,53,36,.15)!important}
+#heroBox:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(35,26,18,.84) 0%,rgba(35,26,18,.64) 46%,rgba(35,26,18,.08) 100%),linear-gradient(0deg,rgba(35,26,18,.12),transparent 55%)}
+.hero-copy{position:relative;z-index:3;max-width:62%!important;padding:16px 0 15px!important}
+.hero-brandline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:13px!important;color:#f6e4c5!important;font-size:10px!important;font-weight:700!important;letter-spacing:.035em}
+.hero-brandline #heroBrand{padding:4px 10px!important;border:1px solid rgba(255,231,191,.5)!important;border-radius:999px!important;background:rgba(255,255,255,.13)!important;color:#fff!important;font-size:11px!important}
+.hero-brand-divider{color:#e9b95e!important}
+#heroL{color:#f3d59f!important;font-size:10px!important;letter-spacing:.12em!important}
+#heroT{color:#fff!important;font-family:"Hind Siliguri",sans-serif!important;font-size:clamp(22px,4.1vw,37px)!important;line-height:1.2!important;font-weight:700!important;text-shadow:0 2px 12px rgba(0,0,0,.2)}
+#heroS{color:#fff5e7!important;font-size:clamp(12px,1.6vw,15px)!important;line-height:1.6!important;max-width:420px}
+#heroGo{background:linear-gradient(135deg,#f2bd4e,#d99624)!important;color:#3d2a16!important;border-radius:8px!important;box-shadow:0 5px 14px rgba(0,0,0,.18)!important;font-weight:800!important}
+#heroOf{border:1px solid rgba(255,244,222,.72)!important;background:rgba(255,255,255,.13)!important;color:#fff!important;border-radius:8px!important}
+#heroPh{z-index:2!important}
+#slider{padding:9px 10px 0!important}
+#slides{border-radius:14px!important;box-shadow:0 5px 17px rgba(74,53,36,.12)!important}
+.poshak-default-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:118px;overflow:hidden;padding:14px 15px;background:#e9d5b7;color:#49331e}
+.poshak-default-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(52,38,24,.82),rgba(52,38,24,.22));pointer-events:none}
+.poshak-default-banner-copy{position:relative;z-index:2;max-width:68%;display:flex;flex-direction:column;gap:4px;color:white}
+.poshak-default-banner-copy small{font-size:9px;letter-spacing:.1em;font-weight:700;color:#f6d99f}
+.poshak-default-banner-copy strong{font-size:clamp(15px,3vw,22px);line-height:1.25}
+.poshak-default-banner-copy span{font-size:10px;color:#fff4df}
+.poshak-default-banner-art{position:absolute;inset:0;z-index:0}
+.poshak-default-banner-art img{width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:.9}
+#dots{margin-top:6px!important}
+#dots span{background:#b78a4b!important}
+#brandStory{margin:13px 10px 0!important;border:1px solid #e9dcc7!important;border-radius:16px!important;background:#fffdf8!important;overflow:hidden!important;box-shadow:0 4px 16px rgba(74,53,36,.06)!important}
+.brand-story-visual{min-height:140px!important;background:#eadcc6!important}
+.brand-story-visual img{min-height:140px!important;max-height:220px!important;object-fit:cover!important}
+.brand-story-copy{padding:14px!important}
+.brand-story-kicker,.section-kicker{color:#a97832!important;letter-spacing:.13em!important;font-size:9px!important;font-weight:800!important}
+.brand-story-copy h2,.listing-section-heading h2,.collection-section-title,.customer-reviews-heading h2{color:#4a3524!important}
+.brand-story-copy p{color:#806d59!important}
+.story-dots button{background:#d8c6aa!important}
+.story-dots button.is-active{background:#b77a2d!important}
+#trust{padding:11px 10px 0!important}
+.tr{gap:7px!important}
+.tr>span{min-height:54px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:7px 5px!important;border:1px solid #e9dcc7!important;border-radius:11px!important;background:#fffdf8!important;color:#705a42!important;font-size:clamp(10px,1.45vw,12px)!important;line-height:1.35!important;box-shadow:0 2px 8px rgba(74,53,36,.035)!important}
+#filters,#gridSec,#rows{padding-inline:10px!important}
+#filters{padding-top:17px!important}
+.listing-section-heading{border-left:3px solid #b77a2d!important;margin-bottom:10px!important;padding-left:10px!important}
+.listing-section-heading h2,.collection-section-title{color:#4a3524!important;font-size:20px!important}
+.listing-tool-row{gap:7px!important}
+.poshak-search{min-height:43px!important;border:1px solid #e7dac5!important;border-radius:11px!important;background:#fffdf8!important;box-shadow:0 2px 8px rgba(74,53,36,.035)!important}
+.poshak-search:focus-within{border-color:#c28c3d!important;box-shadow:0 0 0 3px rgba(194,140,61,.13)!important}
+#sort{min-height:43px!important;border-color:#e7dac5!important;border-radius:10px!important;background:#fffdf8!important;color:#604a32!important}
+.category-pills{gap:6px!important;margin-top:9px!important}
+.category-pills .pill{min-height:33px!important;padding:6px 11px!important;border-color:#e7dac5!important;background:#fffdf8!important;color:#725c43!important;font-size:11px!important}
+.category-pills .pill.on{background:#f6e8ca!important;border-color:#c28c3d!important;color:#60411f!important}
+.advanced-filter-details{border:1px solid #e9dcc7!important;border-radius:12px!important;background:#fffdf8!important;padding:10px 12px!important;margin-top:10px!important;color:#725c43!important}
+.advanced-filter-details summary{font-weight:700!important;color:#76501f!important}
+#bud{color:#4a3524!important}
+#grid{gap:10px!important}
+.card{border:1px solid #e9dcc7!important;border-radius:13px!important;background:#fffdf8!important;box-shadow:0 3px 11px rgba(74,53,36,.06)!important;overflow:hidden!important;transition:transform .2s ease,box-shadow .2s ease!important}
+.card:active{transform:scale(.99)}
+.card .aspect-square{background:#f4ecdf!important;padding:5px!important}
+.card .cf-btn{min-height:35px!important;margin-top:7px!important;border-radius:7px!important;background:linear-gradient(135deg,#efb53e,#d99727)!important;color:#3c2b19!important;font-weight:800!important}
+.product-badge{border-radius:4px!important;background:#438653!important;color:#fff!important}
+.product-heart{background:#fffdf8!important;color:#a66c27!important;border:1px solid #e9dcc7!important}
+.stock-status{color:#348451!important}
+.stock-status.out{color:#b4234c!important}
+#more{border-color:#dfcaa9!important;color:#79521f!important;background:#fffdf8!important;border-radius:9px!important}
+.collection-section-title{margin-bottom:11px!important}
+.collection-group,.collection-card,.collection-shelf{border-color:#e9dcc7!important;border-radius:14px!important}
+.collection-head h3{color:#4a3524!important}
+.collection-head button{color:#a36d27!important}
+#customerReviews{margin:16px 10px!important;padding:15px!important;border:1px solid #e9dcc7!important;border-radius:14px!important;background:#fffdf8!important;box-shadow:0 3px 13px rgba(74,53,36,.04)!important}
+#customerReviews h2{color:#4a3524!important}
+#offerSec{padding:11px 10px 0!important}
+#deal{border:1px solid #e5c995!important;border-radius:13px!important;background:linear-gradient(110deg,#fff4db,#f4e2bd 65%,#ecd5a9)!important;box-shadow:0 4px 13px rgba(155,110,45,.08)!important}
+#dealT{color:#97601d!important}
+#dealX{color:#786047!important}
+#dealBtn{background:#b77a2d!important;color:#fff!important;border-radius:8px!important}
+#why{color:#4a3524!important}
+#why>div>div{border-color:#e9dcc7!important;border-radius:12px!important;background:#fffdf8!important;box-shadow:0 2px 9px rgba(74,53,36,.04)!important}
+#loc>div{background:linear-gradient(135deg,#4a3524,#93652c)!important;border:1px solid #b78b4c!important;border-radius:16px!important}
+#foot{color:#89765f!important}
+#ftN{color:#65451f!important}
+.footer-contact-line a{color:#9c6829!important}
+nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!important;background:rgba(255,253,248,.97)!important;box-shadow:0 -4px 17px rgba(74,53,36,.09)!important}
+.poshak-nav-inner{max-width:760px!important}
+#nav button{color:#806d59!important;padding-top:7px!important;padding-bottom:7px!important}
+#nav button[data-n="home"],#nav button[data-n="fav"]{color:#a36d27!important}
+#helpFab{background:linear-gradient(135deg,#b77a2d,#8e5b20)!important;color:white!important;box-shadow:0 4px 14px rgba(104,72,34,.24)!important;border-radius:9px!important}
+#sheet>div{background:#fffdf8!important;border-color:#e9dcc7!important}
+.detail-colors .color-chip-row{display:flex!important;flex-wrap:wrap!important;gap:12px!important}
+.color-choice{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;min-width:38px!important;min-height:42px!important;padding:3px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important}
+.color-choice .color-choice-dot{width:27px!important;height:27px!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 0 0 1px #d8c9b5!important}
+.color-choice>span:not(.color-choice-dot){display:none!important}
+.color-choice.is-selected{border-color:#bd8738!important;background:#f8efdF!important}
+.color-choice.is-selected .color-choice-dot{box-shadow:0 0 0 2px #b77a2d!important}
+@media(min-width:700px){
+ #heroBox{min-height:350px!important}
+ .hero-copy{max-width:50%!important;padding:26px 0!important}
+ .poshak-default-banner{min-height:160px!important}
+}
+@media(max-width:380px){
+ #heroBox{min-height:250px!important}
+ .hero-copy{max-width:66%!important}
+ #heroT{font-size:21px!important}
+}
+
+
+/* Humayra's Diary reference behaviour — layered fashion hero and scene controls. */
+#heroBox{position:relative!important;isolation:isolate!important;background-size:cover!important;background-position:center 38%!important}
+#heroBox:before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;background:linear-gradient(90deg,rgba(32,24,16,.82) 0%,rgba(32,24,16,.56) 43%,rgba(32,24,16,.10) 100%),linear-gradient(0deg,rgba(25,18,12,.22),transparent 62%)!important}
+#heroBox>.hero-copy{position:absolute!important;z-index:3!important;left:clamp(16px,4vw,54px)!important;top:50%!important;transform:translateY(-50%)!important;width:min(53%,620px)!important;max-width:53%!important;padding:0!important;text-align:left!important}
+#heroSceneDots{position:absolute!important;right:clamp(12px,2.4vw,26px)!important;bottom:14px!important;z-index:6!important;display:flex!important;align-items:center!important;gap:7px!important}
+#heroSceneDots[hidden]{display:none!important}
+#heroSceneDots button{width:7px!important;height:7px!important;min-width:7px!important;padding:0!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:99px!important;background:rgba(255,255,255,.48)!important;box-shadow:0 1px 5px rgba(0,0,0,.28)!important;transition:width .22s ease,background .22s ease!important}
+#heroSceneDots button[aria-pressed="true"]{width:23px!important;background:#e4b866!important;border-color:#f9e2b2!important}
+#dots .slide-dot{display:block!important;width:7px;height:7px;padding:0;border:0;border-radius:99px;background:#d8cbb8;transition:width .22s ease,background .22s ease;flex:0 0 auto}
+#dots .slide-dot[aria-current="true"]{width:20px!important;background:#b77a2d!important}
+#dots{min-height:8px!important}
+.color-choice{min-width:42px!important;min-height:42px!important}
+.color-choice .color-choice-dot{width:28px!important;height:28px!important}
+@media(max-width:640px){
+ #heroBox{min-height:250px!important;height:250px!important;border-radius:15px!important}
+ #heroBox>.hero-copy{left:14px!important;width:65%!important;max-width:65%!important}
+ #heroSceneDots{right:12px!important;bottom:11px!important;gap:6px!important}
+ #heroSceneDots button{width:6px!important;height:6px!important;min-width:6px!important}
+ #heroSceneDots button[aria-pressed="true"]{width:19px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #heroSceneDots button,#dots .slide-dot{transition:none!important}
+}
+
+
+/* Reference-matched editorial banner: image collage above a separate caption panel. */
+#hero{padding:12px 10px 0!important}
+#heroBox{display:flex!important;flex-direction:column!important;min-height:0!important;height:auto!important;padding:0!important;overflow:hidden!important;border:1px solid #e8d9c8!important;border-radius:18px!important;background:#fffdf9!important;box-shadow:0 5px 18px rgba(75,48,24,.08)!important}
+#heroBox:before{display:none!important}
+#heroArtwork{position:relative!important;display:grid!important;grid-template-columns:25% 50% 25%!important;align-items:stretch!important;min-height:clamp(145px,34vw,245px)!important;overflow:hidden!important;background:linear-gradient(110deg,#ead9b8,#fff4df 48%,#e6d3b0)!important;color:#49311c!important}
+.hero-art-side{position:relative!important;min-width:0!important;overflow:hidden!important}
+.hero-art-side:after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,transparent,rgba(255,248,233,.15))!important}
+.hero-art-left .hero-art-photo{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;mask-image:linear-gradient(90deg,#000 76%,transparent)!important}
+.hero-art-right .hero-art-photo{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;mask-image:linear-gradient(270deg,#000 76%,transparent)!important}
+.hero-art-center{position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:10px 3px 24px!important;text-align:center!important}
+.hero-art-crown{font-size:17px!important;color:#a66d27!important;line-height:1!important}
+.hero-art-brand{font-family:"Hind Siliguri",sans-serif!important;font-size:clamp(18px,4.2vw,34px)!important;font-weight:900!important;line-height:1.1!important;color:#3f2c1b!important;text-shadow:0 1px #fff!important}
+.hero-art-center>strong{font-family:"Playfair Display","Hind Siliguri",serif!important;font-size:clamp(11px,2.4vw,19px)!important;letter-spacing:.12em!important;color:#563719!important}
+.hero-art-center>small{font-size:clamp(9px,1.7vw,13px)!important;font-weight:800!important;color:#8d5b24!important}
+.hero-art-thumbs{display:flex!important;justify-content:center!important;gap:5px!important;width:100%!important;margin-top:5px!important}
+.hero-art-thumbs>span{display:flex!important;flex-direction:column!important;align-items:center!important;width:27%!important;min-width:0!important;font-size:8px!important;font-weight:800!important;color:#5c452c!important}
+.hero-art-thumbs img{width:100%!important;height:clamp(27px,7vw,52px)!important;object-fit:cover!important;border:1px solid rgba(130,91,42,.35)!important;border-radius:5px!important}
+.hero-art-promise{margin-top:4px!important;padding:3px 6px!important;border-radius:99px!important;background:#563a21!important;color:#fff2d8!important;font-size:clamp(5px,1.1vw,8px)!important;letter-spacing:.05em!important}
+.hero-art-ribbon{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:4!important;padding:5px 3px!important;background:#4a3524!important;color:#f8e7c5!important;text-align:center!important;font-size:clamp(7px,1.4vw,10px)!important;font-weight:700!important;letter-spacing:.015em!important}
+#heroBox>.hero-copy{position:relative!important;inset:auto!important;transform:none!important;z-index:2!important;width:100%!important;max-width:none!important;padding:18px 15px 20px!important;text-align:center!important;background:#fffdf9!important}
+.hero-brandline{display:none!important}
+#heroL{color:#987044!important;font-size:10px!important;font-weight:800!important;letter-spacing:.04em!important}
+#heroT{margin:5px auto 0!important;max-width:680px!important;color:#302319!important;font-size:clamp(21px,4.4vw,34px)!important;line-height:1.4!important;text-shadow:none!important}
+#heroS{max-width:620px!important;margin:7px auto 0!important;color:#725c47!important;font-size:clamp(12px,1.8vw,15px)!important;line-height:1.6!important}
+.hero-actions{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;flex-wrap:wrap!important;margin-top:14px!important}
+#heroGo{min-width:145px!important;padding:12px 22px!important;border-radius:12px!important;background:#f3b62e!important;color:#2e2115!important;font-size:16px!important;font-weight:900!important;box-shadow:0 5px 12px rgba(183,122,45,.22)!important}
+#heroOf{padding:10px 15px!important;border-radius:10px!important;background:#fff!important;color:#805326!important;border:1px solid #ead8bf!important}
+#heroSceneDots{right:9px!important;top:9px!important;bottom:auto!important;z-index:8!important;display:flex!important;gap:5px!important}
+#heroSceneDots button{width:7px!important;height:7px!important;min-width:7px!important;background:rgba(255,255,255,.8)!important;border:1px solid #956b36!important;box-shadow:0 1px 3px rgba(0,0,0,.2)!important}
+#heroSceneDots button[aria-pressed="true"]{width:19px!important;background:#b77a2d!important}
+#heroPh{display:none!important}
+#brandStory{grid-template-columns:minmax(0,42%) minmax(0,1fr)!important;min-height:150px!important}
+.brand-story-visual,.brand-story-visual img{min-height:150px!important;max-height:220px!important}
+.brand-story-copy{justify-content:center!important;gap:4px!important;padding:10px 12px!important}
+.story-mini{display:flex!important;align-items:flex-start!important;gap:6px!important;margin:0 0 4px!important}
+.story-mini>span{display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;width:31%!important;min-width:0!important;color:#8b5c2b!important;font-size:9px!important;font-weight:700!important}
+.story-mini img{width:100%!important;height:clamp(35px,8vw,62px)!important;object-fit:cover!important;border-radius:7px!important;border:1px solid #eadbc7!important}
+.story-mini i{font-style:normal!important}
+#storyName{font-size:clamp(15px,2.8vw,22px)!important}
+#storyTag{font-size:clamp(11px,1.7vw,13px)!important}
+#storyText{font-size:clamp(9px,1.45vw,11px)!important}
+.product-badge{background:#d92e28!important;color:#fff!important;border-radius:5px!important}
+.card .text-base.font-bold{display:inline-flex!important;align-self:flex-start!important;margin-top:5px!important;padding:8px 12px!important;border-radius:9px!important;background:#fff0d5!important;color:#98632c!important;font-size:clamp(17px,3vw,23px)!important}
+.card .cf-btn{background:#f3b62e!important;color:#2e2115!important;font-size:14px!important;font-weight:900!important;box-shadow:0 4px 12px rgba(194,143,43,.18)!important}
+@media(max-width:420px){
+ #heroArtwork{min-height:145px!important;grid-template-columns:23% 54% 23%!important}
+ .hero-art-center{padding:8px 2px 23px!important}
+ .hero-art-brand{font-size:18px!important}
+ .hero-art-center>strong{font-size:10px!important}
+ .hero-art-promise{font-size:5px!important}
+ #heroBox>.hero-copy{padding:16px 12px 18px!important}
+ #heroT{font-size:22px!important}
+ #heroGo{min-width:150px!important;font-size:17px!important}
+ #brandStory{min-height:148px!important}
+ .brand-story-visual,.brand-story-visual img{min-height:148px!important}
+}
+@media(prefers-reduced-motion:reduce){#heroArtwork,#heroBox{transition:none!important}}
+
+
+/* Spacious promotional banner layouts: never squeeze three images together. */
+#slides>div{min-height:154px!important;overflow:hidden!important;border-radius:14px!important}
+#slides>div.is-double .slide-image-pair,
+#slides>div.is-single .slide-image-pair{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;background:#f7efe3}
+#slides>div.is-single .slide-image-pair{display:block;padding:0}
+#slides .slide-image-pair img{width:100%;height:100%;min-width:0;object-fit:cover;object-position:center 35%;border-radius:9px}
+#slides>div.is-double .slide-image-pair img{border-radius:9px}
+#slides>div.is-single .slide-image-pair img{border-radius:0}
+#slides>div[data-sl] .absolute.inset-x-0{z-index:2}
+.poshak-default-banner{min-height:154px!important;padding:12px!important}
+.poshak-default-banner.is-double .poshak-default-banner-art{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#eadcc6}
+.poshak-default-banner.is-double .poshak-default-banner-art img{width:100%;height:100%;min-width:0;object-fit:cover;border-radius:9px;opacity:1}
+.poshak-default-banner.is-double:after{background:linear-gradient(0deg,rgba(40,28,17,.82),rgba(40,28,17,.08) 72%)}
+.poshak-default-banner.is-double .poshak-default-banner-copy{max-width:92%;align-self:flex-end;padding:8px 10px;border-radius:9px;background:rgba(55,38,22,.56);backdrop-filter:blur(5px)}
+@media(max-width:480px){
+ #slides>div{min-height:138px!important}
+ .poshak-default-banner{min-height:138px!important}
+ #slides>div.is-double .slide-image-pair{gap:4px;padding:4px}
+ .poshak-default-banner.is-double .poshak-default-banner-art{gap:4px;padding:4px}
+ .poshak-default-banner-copy strong{font-size:15px!important}
+ .poshak-default-banner-copy span{font-size:9px!important}
+}
+
+
+/* Three banner modes: single image, two-image split, or full-width swipe gallery. */
+#slides>div.is-colors{overflow:hidden!important}
+#slides .slide-color-track{position:absolute;inset:0;display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;background:#eadcc6}
+#slides .slide-color-track::-webkit-scrollbar{display:none}
+#slides .slide-color-track img{display:block;flex:0 0 100%;width:100%;height:100%;min-width:100%;object-fit:cover;object-position:center 35%;scroll-snap-align:start}
+#slides .slide-color-hint{position:absolute;z-index:4;right:9px;top:9px;padding:4px 8px;border-radius:999px;background:rgba(45,32,21,.62);color:#fff;font-size:9px;line-height:1.4;pointer-events:none;backdrop-filter:blur(4px)}
+.poshak-default-banner.is-colors .slide-color-track{position:absolute;inset:0}
+.poshak-default-banner.is-colors .slide-color-track img{opacity:.95}
+@media(max-width:480px){#slides .slide-color-hint{font-size:8px;top:7px;right:7px}}
+
+/* Product stock display modes only. */
+.stock-card.stock-mode-one-stock,.stock-card.stock-mode-double-banner,.stock-card.stock-mode-color-slider{grid-column:1/-1}
+.stock-card.stock-mode-one-stock .aspect-square{aspect-ratio:16/9;max-height:390px}
+.stock-card.stock-mode-double-banner .aspect-square{aspect-ratio:16/8;max-height:330px;padding:8px}
+.stock-double-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;height:100%}
+.stock-double-media img{width:100%;height:100%;min-width:0;object-fit:cover;border-radius:10px;background:#f3eee6}
+.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:16/9;max-height:390px;padding:0;overflow:hidden}
+.stock-color-media{position:absolute;inset:0;background:#f3eee6}
+.stock-color-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.stock-color-track::-webkit-scrollbar{display:none}
+.stock-color-slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;display:grid;place-items:center}
+.stock-color-slide img{width:100%;height:100%;object-fit:contain}
+.stock-color-media>span{position:absolute;right:9px;bottom:9px;padding:5px 9px;border-radius:999px;background:#35291fbd;color:#fff;font-size:10px;pointer-events:none}
+.stock-card.stock-mode-one-stock .cf-btn,.stock-card.stock-mode-double-banner .cf-btn,.stock-card.stock-mode-color-slider .cf-btn{font-size:14px;padding:12px}
+@media(max-width:480px){.stock-card.stock-mode-one-stock .aspect-square,.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:4/3}.stock-card.stock-mode-double-banner .aspect-square{aspect-ratio:4/3}.stock-double-media{gap:4px}}
+
+
+/* Restore the original Bostro Bhobon hero banner. This block intentionally targets only #hero. */
+#hero{order:1!important;width:calc(100% - 28px)!important;max-width:1060px!important;margin:0 auto!important;padding:12px 10px 0!important;box-sizing:border-box!important}
+#heroBox{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;min-height:184px!important;max-height:none!important;padding:25px 18px!important;overflow:hidden!important;border:1px solid var(--pd-line,#eadfd5)!important;border-radius:0 0 19px 19px!important;background:#fffefd!important;box-shadow:none!important;text-align:center!important;isolation:auto!important}
+#heroBox:before,#heroBox:after{content:none!important;display:none!important}
+#heroBox>.hero-copy{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;transform:none!important;z-index:2!important;width:100%!important;max-width:790px!important;min-width:0!important;margin:0 auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;text-align:center!important}
+#heroArtwork,#heroSceneDots{display:none!important}
+#heroBrand{display:inline!important;flex-direction:initial!important;align-items:initial!important;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:inherit!important}
+#heroBrand .brand-bn{font-size:inherit!important;color:inherit!important;text-shadow:none!important}
+#heroBrand .brand-en{display:none!important}
+.hero-brandline{justify-content:center!important;gap:8px!important;margin-bottom:8px!important;color:var(--pd-muted,#806d59)!important}
+#heroL{display:block!important;color:#a87842!important;font-size:11px!important;letter-spacing:.13em!important}
+#heroT{max-width:690px!important;margin:0 auto!important;color:#211b17!important;font-size:clamp(23px,4.2vw,34px)!important;line-height:1.45!important;font-weight:800!important;text-shadow:none!important}
+#heroS{max-width:690px!important;margin:6px auto 0!important;color:#725f4e!important;font-size:13px!important;line-height:1.7!important;text-shadow:none!important}
+#heroBox .mt-4{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:9px!important;margin-top:13px!important}
+#heroGo,#heroOf{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:10px 25px!important;border-radius:11px!important;font-size:15px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(176,125,35,.14)!important}
+#heroGo{background:#f2b82e!important;color:#352416!important;border:1px solid #e3aa1f!important}
+#heroOf{background:#fff!important;color:#76502f!important;border:1px solid #dfcbb5!important}
+#heroPh{display:none!important}
+@media(max-width:640px){#hero{width:100%!important;padding:12px 10px 0!important}#heroBox{min-height:184px!important;padding:20px 12px!important;border-radius:0 0 15px 15px!important}#heroT{font-size:21px!important;line-height:1.48!important}#heroS{font-size:12px!important;line-height:1.7!important}#heroBox .mt-4{margin-top:12px!important}#heroGo,#heroOf{min-height:42px!important;padding:9px 20px!important;font-size:14px!important}}
+
+/* Four admin-selected product stock layouts. */
+.stock-card{min-width:0!important}
+#grid>.stock-mode-one-stock,#grid>.stock-mode-double-banner,#grid>.stock-mode-color-slider{grid-column:1/-1!important}
+.stock-card.stock-mode-one-stock .aspect-square{aspect-ratio:16/9!important;max-height:390px!important}
+.stock-card.stock-mode-double-banner .aspect-square{aspect-ratio:16/8!important;max-height:340px!important;padding:8px!important}
+.stock-double-media{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;height:100%!important}
+.stock-double-photo{min-width:0!important;min-height:0!important;overflow:hidden!important;border-radius:10px!important;background:#f4ecdf!important}
+.stock-double-photo img{width:100%!important;height:100%!important;object-fit:cover!important}
+.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:16/9!important;max-height:390px!important;padding:0!important;overflow:hidden!important}
+.stock-color-media{position:absolute!important;inset:0!important;overflow:hidden!important;background:#f4ecdf!important}
+.stock-color-track{display:flex!important;width:100%!important;height:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important}
+.stock-color-track::-webkit-scrollbar{display:none!important}
+.stock-color-slide{position:relative!important;display:grid!important;flex:0 0 100%!important;width:100%!important;height:100%!important;place-items:center!important;scroll-snap-align:start!important}
+.stock-color-slide img{width:100%!important;height:100%!important;object-fit:contain!important}
+.stock-color-slide>span{position:absolute!important;left:10px!important;bottom:10px!important;padding:5px 10px!important;border-radius:99px!important;background:rgba(45,32,21,.72)!important;color:#fff!important;font-size:11px!important;font-weight:700!important}
+.stock-color-hint{position:absolute!important;right:9px!important;bottom:9px!important;padding:5px 9px!important;border-radius:99px!important;background:rgba(45,32,21,.72)!important;color:#fff!important;font-size:10px!important;pointer-events:none!important}
+.collection-track{display:flex!important;align-items:stretch!important;gap:10px!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important}
+.collection-item{flex:0 0 calc((100% - 10px)/2)!important;min-width:0!important}
+.collection-item-mode-one-stock,.collection-item-mode-double-banner,.collection-item-mode-color-slider{flex-basis:100%!important;width:100%!important}
+.collection-item .card{height:100%!important;width:100%!important}
+.stock-preview-item.stock-preview-mode-one-stock,.stock-preview-item.stock-preview-mode-double-banner,.stock-preview-item.stock-preview-mode-color-slider{flex-basis:min(88vw,360px)!important;width:min(88vw,360px)!important;min-width:min(88vw,360px)!important}
+@media(max-width:480px){.stock-card.stock-mode-one-stock .aspect-square,.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:4/3!important}.stock-card.stock-mode-double-banner .aspect-square{aspect-ratio:4/3!important}.stock-double-media{gap:4px!important}.stock-double-photo{border-radius:7px!important}}
+
+
+/* Reference-matched rotating fashion banner: four-image strip + centered brand lockup. */
+#hero{order:1!important}
+#heroBox{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;border:1px solid #eadcc6!important;border-radius:14px!important;overflow:hidden!important;background:#fffdf8!important;box-shadow:0 5px 18px rgba(80,55,30,.08)!important}
+#heroArtwork{position:relative!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;height:clamp(112px,29vw,190px)!important;min-height:112px!important;overflow:hidden!important;background:#eadcc6!important;isolation:isolate}
+.hero-banner-photo{position:relative!important;min-width:0!important;overflow:hidden!important}
+.hero-banner-photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 28%!important;filter:saturate(.9)!important}
+.hero-banner-photo:nth-child(even) img{object-position:center 18%!important}
+.hero-banner-photo:after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(0deg,rgba(30,20,12,.2),transparent 55%)!important}
+.hero-banner-overlay{position:absolute!important;z-index:2!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:min(72%,330px)!important;min-height:70%!important;padding:9px 12px!important;text-align:center!important;background:rgba(255,249,237,.91)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 4px 18px rgba(35,24,15,.18)!important;backdrop-filter:blur(3px)!important}
+.hero-banner-mark{font-size:17px!important;line-height:1!important;color:#a86d2d!important}
+.hero-banner-overlay strong{font-family:"Hind Siliguri",sans-serif!important;font-size:clamp(17px,4vw,28px)!important;line-height:1.2!important;font-weight:900!important;color:#573b27!important}
+.hero-banner-overlay small{font-size:clamp(6px,1.2vw,9px)!important;letter-spacing:.14em!important;font-weight:800!important;color:#9b6a3c!important}
+.hero-banner-overlay em{font-size:clamp(8px,1.5vw,11px)!important;font-style:normal!important;font-weight:800!important;color:#765337!important}
+#heroSceneDots{position:absolute!important;z-index:4!important;right:8px!important;bottom:7px!important;display:flex!important;gap:5px!important}
+#heroSceneDots button{width:7px!important;height:7px!important;padding:0!important;border:1px solid white!important;border-radius:99px!important;background:rgba(255,255,255,.62)!important;box-shadow:0 1px 4px #3336!important}
+#heroSceneDots button[aria-current="true"]{width:19px!important;background:#a66d35!important}
+#heroBox>.hero-copy{width:100%!important;max-width:none!important;padding:13px 15px 16px!important;text-align:center!important}
+#heroBox .hero-brandline{display:none!important}
+#heroPh{display:none!important}
+#heroBox:before,#heroBox:after{display:none!important}
+@media(max-width:480px){
+ #heroArtwork{height:clamp(112px,30vw,142px)!important;min-height:112px!important}
+ .hero-banner-overlay{width:74%!important;padding:7px 8px!important;gap:2px!important}
+ .hero-banner-mark{font-size:14px!important}
+ .hero-banner-overlay strong{font-size:clamp(15px,4.6vw,20px)!important}
+ #heroBox>.hero-copy{padding:12px 10px 14px!important}
+}
+@media(prefers-reduced-motion:reduce){.hero-banner-photo img{transition:none!important}}
+
+
+/* Humayra-inspired compact stock card: one product photo per card in the two-column grid. */
+#grid>.stock-mode-humayra-stock{grid-column:auto!important}
+.stock-card.stock-mode-humayra-stock .aspect-square{aspect-ratio:1/1!important;padding:7px!important;background:#f7f0e5!important}
+.stock-card.stock-mode-humayra-stock .humayra-stock-photo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:8px!important}
+.stock-card.stock-mode-humayra-stock{border:1px solid #eadcc6!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(75,49,25,.07)!important}
+.stock-card.stock-mode-humayra-stock .product-badge{background:#b63b35!important;color:#fff!important}
+.stock-card.stock-mode-humayra-stock .cf-btn{background:#f4b62e!important;color:#382719!important;border-radius:8px!important;font-weight:800!important}
+.stock-card.stock-mode-humayra-stock .stock-status{color:#17804a!important;font-weight:800!important}
+
+
+/* Hero: one full-frame rotating image only. Brand title and CTA remain below the image. */
+#heroBox{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;min-height:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
+#heroArtwork{position:relative!important;display:block!important;width:100%!important;height:clamp(190px,43vw,470px)!important;min-height:190px!important;overflow:hidden!important;background:#e8dfd4!important;isolation:isolate!important}
+#heroArtwork .hero-banner-photo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 30%!important;filter:none!important;transition:opacity .6s ease!important}
+#heroArtwork .hero-banner-overlay,#heroArtwork .hero-banner-mark{display:none!important}
+#heroSceneDots{position:relative!important;z-index:5!important;align-self:flex-end!important;right:auto!important;bottom:auto!important;margin:-28px 16px 5px 0!important;display:flex!important;gap:7px!important}
+#heroSceneDots button{width:8px!important;height:8px!important;padding:0!important;border:1px solid #fff!important;border-radius:50%!important;background:rgba(30,25,20,.35)!important;box-shadow:0 1px 4px #0005!important}
+#heroSceneDots button[aria-current="true"]{width:24px!important;border-radius:8px!important;background:#fff!important}
+#heroBox>.hero-copy{position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;max-width:none!important;margin:0!important;padding:16px 14px 20px!important;background:#fff!important;text-align:center!important}
+#heroBox .hero-brandline{display:flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;margin:0 0 7px!important}
+#heroBox #heroBrand{font-weight:900!important;color:var(--pd-ink,#35291f)!important}
+#heroBox #heroL,#heroBox #heroT,#heroBox #heroS{display:block!important}
+#heroPh{display:none!important}
+@media(max-width:480px){#heroArtwork{height:clamp(185px,58vw,285px)!important;min-height:185px!important}#heroBox>.hero-copy{padding:13px 10px 17px!important}}
+@media(prefers-reduced-motion:reduce){#heroArtwork .hero-banner-photo{transition:none!important}}
+
+/* Three distinct stock layouts: double grid, one full-width item, swipeable colour gallery. */
+#grid>.stock-mode-double-stock{grid-column:auto!important}
+#grid>.stock-mode-one-stock,#grid>.stock-mode-color-slider{grid-column:1/-1!important}
+.stock-card.stock-mode-one-stock .aspect-square{aspect-ratio:16/9!important;max-height:430px!important;padding:0!important;overflow:hidden!important}
+.stock-card.stock-mode-one-stock .one-stock-photo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:16/9!important;max-height:430px!important;padding:0!important;overflow:hidden!important}
+.stock-card.stock-mode-color-slider .stock-color-slide img{object-fit:contain!important;background:#f7f2e9!important}
+@media(max-width:480px){.stock-card.stock-mode-one-stock .aspect-square,.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:4/3!important}}
+
+
+/* Final hero layout: one edge-to-edge rotating photo, then the brand copy below it. */
+#heroBox{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:hidden!important;text-align:center!important}
+#heroBox:before,#heroBox:after{display:none!important;content:none!important}
+#heroArtwork{display:block!important;position:relative!important;width:100%!important;height:clamp(190px,43vw,470px)!important;min-height:190px!important;max-height:470px!important;overflow:hidden!important;background:#eadcc6!important}
+#heroArtwork .hero-banner-photo{display:block!important;position:relative!important;width:100%!important;height:100%!important;min-width:0!important;object-fit:cover!important;object-position:center 28%!important;filter:none!important}
+#heroSceneDots{position:relative!important;inset:auto!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;align-self:stretch!important;gap:6px!important;margin:-27px 12px 7px!important;min-height:20px!important;pointer-events:auto!important}
+#heroSceneDots button{width:7px!important;height:7px!important;min-width:7px!important;padding:0!important;border:1px solid #fff!important;border-radius:99px!important;background:#ffffffa8!important;box-shadow:0 1px 4px #3336!important}
+#heroSceneDots button[aria-current="true"]{width:20px!important;background:#a66d35!important}
+#heroBox>.hero-copy{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;transform:none!important;z-index:2!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:12px 16px 18px!important;border:0!important;border-radius:0!important;background:#fffdf9!important;backdrop-filter:none!important;box-shadow:none!important;text-align:center!important}
+#heroBox>.hero-copy .hero-brandline{display:flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0 0 8px!important;color:#765b42!important}
+#heroBox>.hero-copy .hero-brandline #heroBrand{display:inline!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#49311c!important;font-size:15px!important;font-weight:900!important}
+#heroBox>.hero-copy .hero-brand-divider{color:#b77a2d!important}
+#heroL{display:block!important;color:#a87842!important}
+#heroT{color:#211b17!important;text-shadow:none!important}
+#heroS{color:#725f4e!important;text-shadow:none!important}
+#heroGo{background:#7f1d3f!important;color:#fff!important;box-shadow:none!important}
+#heroOf{background:transparent!important;color:#49311c!important;border-color:#d9c4a4!important}
+#heroPh{display:none!important}
+@media(max-width:480px){
+ #heroArtwork{height:clamp(190px,58vw,280px)!important;min-height:190px!important}
+ #heroBox>.hero-copy{padding:10px 12px 15px!important}
+ #heroBox>.hero-copy .hero-brandline #heroBrand{font-size:14px!important}
+}
+
+/* Premium product pricing: keep every price fully visible on narrow cards. */
+.stock-card,
+.stock-card > .flex.flex-1.flex-col,
+.stock-card .mt-auto{min-width:0!important;max-width:100%!important}
+.stock-card .mt-auto{width:100%!important;overflow:visible!important}
+.stock-card .mt-auto > .flex.items-center{
+  display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;
+  justify-content:flex-start!important;gap:4px 6px!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  overflow:visible!important;white-space:normal!important;
+}
+.stock-card .mt-auto > .flex.items-center > span{flex:0 0 auto!important;white-space:nowrap!important}
+.stock-card .mt-auto > .flex.items-center > div:last-child{
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  margin-left:0!important;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important;
+  font-size:clamp(13px,3.8vw,16px)!important;line-height:1.45!important;
+  font-weight:800!important;font-variant-numeric:tabular-nums!important;
+}
+.stock-card .stock-status,.stock-card .cf-btn{width:100%!important;max-width:100%!important;min-width:0!important}
+@media(max-width:380px){
+ .stock-card > .flex.flex-1.flex-col{padding:10px!important}
+ .stock-card .mt-auto > .flex.items-center{column-gap:4px!important}
+ .stock-card .mt-auto > .flex.items-center > div:last-child{font-size:13px!important}
+}
