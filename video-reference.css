@@ -127,3 +127,60 @@ button,a,summary{-webkit-tap-highlight-color:transparent}
 #heroPh.has-custom-image~.hero-copy{max-width:55%}
 @media(max-width:420px){#heroPh.has-custom-image~.hero-copy{max-width:58%}}
 /* A product demo marker identifies sample catalogue content, not the photo source. */
+
+
+/* Poshak hero v2: editorial two-sided real shopping photography, compact center copy */
+#hero{padding-top:12px!important}
+#heroBox{
+ min-height:224px!important;height:224px!important;padding:18px 20px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:linear-gradient(90deg,#f7e3e9 0%,#fff9f7 27%,#fffdfc 50%,#fff9f7 73%,#f2dce4 100%)!important;
+ border:1px solid #e9cbd5!important;border-radius:22px!important;isolation:isolate;
+}
+#heroBox:before,#heroBox:after{
+ content:"";position:absolute;top:0;bottom:0;width:31%;z-index:0;
+ background-size:cover;background-position:center;opacity:.92;
+}
+#heroBox:before{
+ left:0;background-image:linear-gradient(90deg,rgba(70,25,43,.12),rgba(255,249,247,.03)),url("https://images.pexels.com/photos/7679862/pexels-photo-7679862.jpeg?cs=srgb&dl=pexels-mart-production-7679862.jpg&fm=jpg");
+ clip-path:polygon(0 0,100% 0,82% 100%,0 100%);
+}
+#heroBox:after{
+ right:0;background-image:linear-gradient(270deg,rgba(70,25,43,.10),rgba(255,249,247,.03)),url("https://images.pexels.com/photos/32699681/pexels-photo-32699681.jpeg?cs=srgb&dl=pexels-ritratto-visual-704627165-32699681.jpg&fm=jpg");
+ clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);
+}
+.hero-copy{
+ z-index:3!important;position:relative!important;max-width:54%!important;
+ width:min(620px,54%)!important;padding:12px 18px!important;text-align:center!important;
+ border:1px solid rgba(226,190,203,.78);border-radius:18px;
+ background:rgba(255,250,249,.91);backdrop-filter:blur(8px);
+ box-shadow:0 10px 30px rgba(92,35,59,.10);
+}
+.hero-brandline{justify-content:center!important;margin-bottom:8px!important}
+#heroL{font-size:10px!important;margin-bottom:4px!important}
+#heroT{font-size:clamp(21px,3.2vw,32px)!important;line-height:1.2!important}
+#heroS{font-size:clamp(11px,1.4vw,14px)!important;line-height:1.45!important;margin:5px auto 0!important}
+.hero-copy .mt-4{justify-content:center!important;margin-top:10px!important}
+.hero-copy button{padding:8px 14px!important;font-size:12px!important}
+#heroPh{display:none!important}
+#heroPh.has-custom-image{display:block!important;z-index:1!important;right:0!important;top:0!important;bottom:0!important;width:31%!important;height:100%!important;opacity:1!important}
+#heroPh.has-custom-image img{border-radius:0!important;mask-image:linear-gradient(90deg,transparent 0%,black 22%,black 100%)!important}
+@media(max-width:640px){
+ #heroBox{height:190px!important;min-height:190px!important;padding:10px!important;border-radius:17px!important}
+ #heroBox:before,#heroBox:after{width:34%;opacity:.72}
+ .hero-copy{width:66%!important;max-width:66%!important;padding:9px 7px!important;border-radius:13px}
+ .hero-brandline{gap:5px!important;margin-bottom:5px!important;font-size:9px!important}
+ .hero-brandline #heroBrand{font-size:10px!important;padding:3px 7px!important}
+ #heroL{font-size:8px!important;letter-spacing:.1em!important}
+ #heroT{font-size:19px!important}
+ #heroS{font-size:10px!important;line-height:1.35!important}
+ .hero-copy .mt-4{gap:5px!important;margin-top:7px!important}
+ .hero-copy button{font-size:10px!important;padding:7px 9px!important}
+ #heroPh.has-custom-image{width:34%!important}
+}
+@media(max-width:380px){
+ #heroBox{height:178px!important;min-height:178px!important}
+ .hero-copy{width:70%!important;max-width:70%!important}
+ #heroT{font-size:17px!important}
+ #heroS{font-size:9px!important}
+}
