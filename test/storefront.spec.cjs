@@ -188,3 +188,46 @@ test("customer side menu does not expose the admin login entry", async ({ page }
   await expect(page.locator("#siteMenu")).not.toContainText("অ্যাডমিন প্যানেল");
   await expect(page.locator("#siteMenu [data-menu]")).toHaveCount(6);
 });
+
+test("admin can sign in, open order management, and submit a delivery status update", async ({ page }) => {
+  await page.route("**/api/login", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    headers: { "set-cookie": "sid=mock-session; HttpOnly; Secure; SameSite=Strict; Path=/" },
+    body: JSON.stringify({ ok: true, csrf: "mock-csrf-token" })
+  }));
+  await page.route("**/api/orders/sync-pending", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ ok: true, checked: 0, synced: 0, failed: 0 })
+  }));
+  await page.route(url => url.pathname === "/api/orders" && url.searchParams.has("limit"), route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ ok: true, orders: [{
+      orderId: "BSB-TEST-0002", createdAt: "2026-12-07T10:00:00.000Z",
+      status: "received", deliveryStatus: "pending_confirmation",
+      customer: { name: "Test Customer", phone: "01712345678", deliveryArea: "শহরের মধ্যে", district: "ঢাকা", subdistrict: "ধানমন্ডি", area: "", address: "Test address" },
+      items: [], subtotal: 1200, sheetSync: { status: "not_configured" }
+    }] })
+  }));
+  let statusPayload = null, statusHeaders = null;
+  await page.route(url => url.pathname === "/api/orders/BSB-TEST-0002/status", async route => {
+    statusPayload = route.request().postDataJSON();
+    statusHeaders = route.request().headers();
+    await route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ ok: true, orderId: "BSB-TEST-0002", deliveryStatus: statusPayload.status })
+    });
+  });
+
+  await page.goto("/#admin", { waitUntil: "domcontentloaded" });
+  await page.locator("#pin").fill("test-admin-password");
+  await page.locator('#sheet [data-do="login"]').click();
+  await expect(page.locator("#admBadge")).toBeVisible();
+  await page.locator("#admBadge").click();
+  await page.locator('#sheet [data-s="orders"]').click();
+  await expect(page.locator("#sheet")).toContainText("ফোনে নিশ্চিতকরণ বাকি");
+  await page.locator("[data-status-select]").selectOption("confirmed");
+  await page.locator('[data-order-status="BSB-TEST-0002"]').click();
+  await expect.poll(() => statusPayload && statusPayload.status).toBe("confirmed");
+  expect(statusHeaders["x-csrf-token"]).toBe("mock-csrf-token");
+  expect(statusHeaders["content-type"]).toContain("application/json");
+});
