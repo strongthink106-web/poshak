@@ -545,7 +545,7 @@ function storyImageOf(p){return p&&p.imgs&&p.imgs.length?p.imgs[0]:(p&&isImg(p.c
 function buildStoryDeck(){
  const men=P.find(p=>p.cat==="পুরুষ")||P[0],women=P.find(p=>p.cat==="মহিলা")||P[1]||men,kids=P.find(p=>p.cat==="শিশু")||P[2]||men;
  const st=SITE.story||{};return [
-  {src:st.img||SITE.logo||HERO.img||storyImageOf(men),p:men,title:st.title||"আমাদের শোরুম",tag:st.tag||SITE.name||"Poshak",text:st.text||(CFG.addr&&!CFG.addr.includes("আপনার দোকানের")?"📍 "+CFG.addr:"আপনার পছন্দের পোশাক, এক জায়গায়")},
+  {src:st.img||SITE.logo||HERO.img||storyImageOf(men),p:men,title:st.title||"আমাদের শোরুম",tag:st.tag||SITE.name||"বসরভবন",text:st.text||(CFG.addr&&!CFG.addr.includes("আপনার দোকানের")?"📍 "+CFG.addr:"আপনার পছন্দের পোশাক, এক জায়গায়")},
   {src:storyImageOf(women),p:women,title:"নতুন কালেকশন",tag:SITE.tag||"আপনার নিজস্ব স্টাইল",text:"পুরুষ, মহিলা ও শিশুদের জন্য বাছাই করা পোশাক"},
   {src:storyImageOf(kids),p:kids,title:"সহজে অর্ডার",tag:"পছন্দের পোশাক বেছে নিন",text:CFG.tel&&!/X/i.test(CFG.tel)?"WhatsApp বা ফোনে যোগাযোগ করুন · "+CFG.tel:"ঘরে বসেই পছন্দের পণ্য অর্ডার করুন"}
  ];
@@ -554,7 +554,7 @@ function paintStorySlide(i){
  if(!storyDeck.length)return;
  storyIndex=(i+storyDeck.length)%storyDeck.length;
  const s=storyDeck[storyIndex],visual=$("brandStoryVisual");$("storyKicker").textContent=(SITE.story&&SITE.story.kicker)||"WELCOME TO OUR STORE";
- visual.innerHTML=s.src?'<img src="'+String(s.src).replace(/"/g,"%22")+'" alt="" loading="lazy">':(s.p?garment(s.p.col,s.p.t):'<div class="story-monogram">POSHAK</div>');
+ visual.innerHTML=s.src?'<img src="'+String(s.src).replace(/"/g,"%22")+'" alt="" loading="lazy">':(s.p?garment(s.p.col,s.p.t):'<div class="story-monogram">বসরভবন</div>');
  $("storyName").textContent=s.title;
  $("storyTag").textContent=s.tag;
  $("storyText").textContent=s.text;
@@ -633,7 +633,7 @@ let slT=0;
 const slList=()=>(ls("slides",[])||[]).filter(s=>s&&s.img);
 function paintDots(){const b=$("slides");if(!b.children.length)return;const i=Math.round(b.scrollLeft/b.clientWidth);[...$("dots").children].forEach((d,k)=>{d.style.background=k===i?"var(--ac,#7f1d3f)":"#d1d5db";d.style.width=k===i?"18px":"6px"})}
 function applySlides(){const L=slList(),sec=$("slider");if(VIS.slider){sec.classList.add("hidden");return}sec.classList.remove("hidden");
-  if(!L.length){const fp=P.find(p=>(p.imgs&&p.imgs.length)||isImg(p.col))||P[0];if(!fp){sec.classList.add("hidden");return}const src=(fp.imgs&&fp.imgs[0])||fp.col;const art=garment(src,fp.t);$("slides").innerHTML=`<div class="poshak-default-banner"><div class="poshak-default-banner-copy"><small>POSHAK COLLECTION</small><strong>শীতের নতুন কালেকশন<br>সাশ্রয়ী অফার মূল্যে</strong><span>আপনার পছন্দের পোশাক, এক জায়গায়</span></div><div class="poshak-default-banner-art">${art}</div></div>`;$("dots").innerHTML="";return}
+  if(!L.length){const fp=P.find(p=>(p.imgs&&p.imgs.length)||isImg(p.col))||P[0];if(!fp){sec.classList.add("hidden");return}const src=(fp.imgs&&fp.imgs[0])||fp.col;const art=garment(src,fp.t);$("slides").innerHTML=`<div class="poshak-default-banner"><div class="poshak-default-banner-copy"><small>বসরভবন কালেকশন</small><strong>শীতের নতুন কালেকশন<br>সাশ্রয়ী অফার মূল্যে</strong><span>আপনার পছন্দের পোশাক, এক জায়গায়</span></div><div class="poshak-default-banner-art">${art}</div></div>`;$("dots").innerHTML="";return}
   $("slides").innerHTML=L.map((s,i)=>`<div data-sl="${i}" class="relative w-full shrink-0 snap-center ${s.link?"cursor-pointer":""}" style="aspect-ratio:16/7"><img src="${s.img}" alt="${s.cap||"ব্যানার"}" class="h-full w-full object-cover"${i?' loading="lazy"':""}>${s.cap?`<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 text-sm font-semibold text-white">${s.cap}</div>`:""}</div>`).join("");
   $("dots").innerHTML=L.length>1?L.map(()=>`<span class="h-1.5 w-1.5 rounded-full bg-gray-300 transition-all"></span>`).join(""):"";paintDots()}
 $("slides").addEventListener("scroll",paintDots,{passive:true});$("slides").addEventListener("touchstart",()=>{slT=Date.now()},{passive:true});
