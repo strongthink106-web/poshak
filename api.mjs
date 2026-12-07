@@ -58,7 +58,7 @@ async function sheetAppend(order){
 }
 async function syncOrderToSheet(db,order){
   try{await sheetAppend(order);await db.collection("orders").updateOne({orderId:order.orderId},{$set:{"sheetSync.status":"synced","sheetSync.syncedAt":new Date().toISOString(),"sheetSync.lastError":null}});return {status:"synced"}}
-  catch(e){await db.collection("orders").updateOne({orderId:order.orderId},{$set:{"sheetSync.status":env("GOOGLE_SHEET_ID")?"pending":"not_configured","sheetSync.lastAttemptAt":new Date().toISOString(),"sheetSync.lastError":String(e.message).slice(0,300)}});return {status:env("GOOGLE_SHEET_ID")?"pending":"not_configured",error:String(e.message).slice(0,180)}}
+  catch(e){try{await db.collection("orders").updateOne({orderId:order.orderId},{$set:{"sheetSync.status":env("GOOGLE_SHEET_ID")?"pending":"not_configured","sheetSync.lastAttemptAt":new Date().toISOString(),"sheetSync.lastError":String(e.message).slice(0,300)}})}catch{}return {status:env("GOOGLE_SHEET_ID")?"pending":"not_configured",error:String(e.message).slice(0,180)}}
 }
 const cleanOrderCustomer=c=>({name:T(c?.name,100),phone:T(c?.phone,24),deliveryArea:T(c?.deliveryArea,40),district:T(c?.district,60),subdistrict:T(c?.subdistrict,80),area:T(c?.area,100),address:T(c?.address,500),note:TBODY(c?.note,500)});
 
@@ -361,7 +361,7 @@ export default async (req, context) => {
       if(!catalog.length)return J({error:"অ্যাডমিন প্যানেল থেকে পণ্যের ক্যাটালগ সার্ভারে সিঙ্ক করুন"},503);
       const items=[];
       for(const raw of body.items){
-        const id=Number(raw?.id),p=catalog.find(x=>x.id===id),quantity=Math.floor(Nn(raw?.quantity,1,9)),size=T(raw?.size,20),color=T(raw?.color,30);
+        const id=Number(raw?.id),p=catalog.find(x=>x.id===id),quantity=Number(raw?.quantity),size=T(raw?.size,20),color=T(raw?.color,30);\n        if(!Number.isSafeInteger(quantity)||quantity<1||quantity>9)return J({error:"পরিমাণ ১ থেকে ৯-এর মধ্যে দিন"},400);
         if(!p)return J({error:"একটি পণ্য আর পাওয়া যাচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন"},409);
         const sizes=SZ(p.sz).split(",").filter(Boolean),colors=CLR(p.clr).split(",").map(x=>x.slice(0,x.lastIndexOf(":")).trim()).filter(Boolean);
         if(sizes.length&&!sizes.includes(size))return J({error:"পণ্যের সাইজ সঠিক নয়"},400);
@@ -393,7 +393,7 @@ export default async (req, context) => {
     }
     return J({ error: "not found" }, 404);
   } catch (e) {
-    if (e && e.status) return J({ error: e.message }, e.status);
+    if (e && e.status) return J({ error: e.message }, e.status);\n    if (e && e.message === "MONGODB_URI not configured") return J({ error: "MongoDB Atlas সংযোগ সেট করা নেই" }, 503);
     console.error("api error:", e && e.message);
     return J({ error: "সার্ভারে সমস্যা" }, 500);
   }
