@@ -36,6 +36,8 @@ jobs:
         run: |
           test -s public/index.html
           test -s public/app.js
+          test -s public/humayra-reference.css
+          grep -q 'href="/humayra-reference.css"' public/index.html
           test -s netlify/functions/api.mjs
           node --check public/app.js
           node --check netlify/functions/api.mjs
