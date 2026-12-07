@@ -141,7 +141,7 @@ const SECTIONS = ["hero", "slider", "brandStory", "offerSec", "trust", "rows", "
 const ART = ["tee", "shirt", "panjabi", "jeans", "saree", "dress", "kids", "jacket"];
 const SZ = (s) => T(s, 120).split(",").map((x) => x.trim()).filter((x) => x && x.length <= 14).slice(0, 12).join(",");
 const CLR = (s) => T(s, 400).split(",").map((x) => x.trim()).filter((x) => /^[^:]{1,30}:#[0-9a-fA-F]{6}$/.test(x)).slice(0, 12).join(",");
-function cleanProduct(p) {
+export function cleanProduct(p) {
   if (!p || typeof p !== "object" || !Number.isInteger(p.id) || p.id < 0 || p.id > 1e6) return null;
   const m = T(p.m, 80), price = Nn(p.p, 0, 1e8);
   if (!m || price <= 0) return null;
