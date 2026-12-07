@@ -23,9 +23,9 @@ async function mongoDb(){
   if(!uri) throw new Error("MONGODB_URI not configured");
   if(!mongoClientPromise) mongoClientPromise=new MongoClient(uri,{serverSelectionTimeoutMS:8000,maxPoolSize:5}).connect().catch(e=>{mongoClientPromise=null;throw e});
   const client=await mongoClientPromise;
-  return client.db(env("MONGODB_DB")||"poshak_store");
+  return client.db(env("MONGODB_DB")||"বসরভবন");
 }
-const orderId=()=> "PSK-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+randomBytes(3).toString("hex").toUpperCase();
+const orderId=()=> "BSB-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+randomBytes(3).toString("hex").toUpperCase();
 const b64u=o=>Buffer.from(typeof o==="string"?o:JSON.stringify(o)).toString("base64url");
 async function googleToken(){
   const email=env("GOOGLE_CLIENT_EMAIL"),key=String(env("GOOGLE_PRIVATE_KEY")||"").replace(/\\n/g,"\n"),sheet=env("GOOGLE_SHEET_ID");
@@ -358,7 +358,7 @@ export default async (req, context) => {
       const googleConfigured=!!(env("GOOGLE_CLIENT_EMAIL")&&env("GOOGLE_PRIVATE_KEY")&&env("GOOGLE_SHEET_ID"));
       let googleConnected=false,googleError="";
       if(googleConfigured){try{const token=await googleToken(),tab=env("GOOGLE_SHEET_TAB")||"Orders",url="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(env("GOOGLE_SHEET_ID"))+"/values/"+encodeURIComponent(tab+"!A1");const r=await fetch(url,{headers:{authorization:"Bearer "+token}});if(!r.ok)throw new Error("Google Sheets API ("+r.status+")");googleConnected=true}catch(e){googleError=String(e.message).slice(0,160)}}
-      return J({mongo:{configured:!!env("MONGODB_URI"),connected:mongoConnected,database:env("MONGODB_DB")||"poshak_store",totalOrders,pendingOrders},googleSheets:{configured:googleConfigured,connected:googleConnected,spreadsheetConfigured:!!env("GOOGLE_SHEET_ID"),tab:env("GOOGLE_SHEET_TAB")||"Orders",error:googleError}});
+      return J({mongo:{configured:!!env("MONGODB_URI"),connected:mongoConnected,database:env("MONGODB_DB")||"বসরভবন",totalOrders,pendingOrders},googleSheets:{configured:googleConfigured,connected:googleConnected,spreadsheetConfigured:!!env("GOOGLE_SHEET_ID"),tab:env("GOOGLE_SHEET_TAB")||"Orders",error:googleError}});
     }
     if(path==="/api/orders"&&method==="POST"){
       const body=await readJSON(req,30000),customer=cleanOrderCustomer(body?.customer);
@@ -381,7 +381,7 @@ export default async (req, context) => {
       }
       const subtotal=items.reduce((n,x)=>n+x.lineTotal,0),db=await mongoDb(),orders=db.collection("orders");
       await orders.createIndex({orderId:1},{unique:true});await orders.createIndex({createdAt:-1});
-      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",source:"poshak-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
+      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",deliveryStatus:"confirmed",source:"বসরভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
       await orders.insertOne(order);
       const sheet=await syncOrderToSheet(db,order);
       return J({ok:true,confirmed:true,orderId:order.orderId,status:"confirmed",sheetSync:sheet.status,message:"অর্ডার নিশ্চিত হয়েছে",warning:sheet.status==="synced"?"": "অর্ডার MongoDB-তে নিরাপদে সংরক্ষিত; Google Sheets-এ পাঠানো বাকি আছে"});
@@ -391,6 +391,15 @@ export default async (req, context) => {
       const db=await mongoDb(),limit=Math.min(200,Math.max(1,Number(url.searchParams.get("limit"))||100));
       const rows=await db.collection("orders").find({}).sort({createdAt:-1}).limit(limit).toArray();
       return J({ok:true,orders:rows.map(({_id,...x})=>x)});
+    }
+    const statusMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/status$/);
+    if(statusMatch&&method==="POST"){
+      if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
+      const body=await bodyOf(req),allowed=["confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
+      if(!allowed.includes(status))return J({error:"অবৈধ ডেলিভারি স্ট্যাটাস"},400);
+      const db=await mongoDb(),result=await db.collection("orders").updateOne({orderId:statusMatch[1]},{$set:{deliveryStatus:status,updatedAt:new Date().toISOString()}});
+      if(!result.matchedCount)return J({error:"অর্ডার পাওয়া যায়নি"},404);
+      return J({ok:true,orderId:statusMatch[1],deliveryStatus:status});
     }
     if(path==="/api/orders/sync-pending"&&method==="POST"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
