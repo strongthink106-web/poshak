@@ -386,7 +386,7 @@ export default async (req, context) => {
       const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",deliveryStatus:"confirmed",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
       await orders.insertOne(order);
       const sheet=await syncOrderToSheet(db,order);
-      return J({ok:true,confirmed:true,orderId:order.orderId,status:"confirmed",sheetSync:sheet.status,message:"অর্ডার নিশ্চিত হয়েছে",warning:sheet.status==="synced"?"": "অর্ডার MongoDB-তে নিরাপদে সংরক্ষিত; Google Sheets-এ পাঠানো বাকি আছে"});
+      return J({ok:true,confirmed:true,orderId:order.orderId,status:"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
     }
     if(path==="/api/orders"&&method==="GET"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
