@@ -585,7 +585,7 @@ function paintStorySlide(i){
 }
 function applyStoryCarousel(){storyDeck=buildStoryDeck();if(storyIndex>=storyDeck.length)storyIndex=0;paintStorySlide(storyIndex)}
 $("storyDots").onclick=e=>{const b=e.target.closest("[data-story]");if(b)paintStorySlide(Number(b.dataset.story))};
-setInterval(()=>{if(document.hidden||$("brandStory").classList.contains("hidden")||!storyDeck.length)return;paintStorySlide(storyIndex+1)},4800);
+setInterval(()=>{if($("brandStory").classList.contains("hidden")||!storyDeck.length)return;paintStorySlide(storyIndex+1)},4800);
 function homeUI(){
   if(SITE.ht==="পছন্দের পোশাক, সাশ্রয়ী দামে"||SITE.ht==="প্রিয় মানুষের জন্য, ভালোবাসায় বেছে নেওয়া পোশাক")SITE.ht="নতুন কালেকশন, নতুন স্টাইল";if(SITE.hs==="পুরুষ, মহিলা ও শিশুদের নতুন কালেকশন এক জায়গায়।"||SITE.hs==="একসঙ্গে শপিংয়ের আনন্দ, প্রিয়জনের জন্য বিশেষ কিছু বেছে নেওয়ার মুহূর্ত।")SITE.hs="পুরুষ, মহিলা ও শিশুদের জন্য বাছাই করা পোশাক—ঘরে বসেই অর্ডার করুন।";$("demoBar").classList.toggle("hidden",!ADM||DEMO!=="1");$("heroBrand").innerHTML=brandMarkup();$("heroT").textContent=SITE.ht;$("heroS").textContent=SITE.hs;
   applyTxt();applyHero();applyVis();applySlides();applyFooter();applyCats();
@@ -648,7 +648,7 @@ function applyHero(){
   const ph=$("heroPh");if(ph){ph.innerHTML="";ph.classList.add("hidden")}
 }
 $("heroSceneDots").onclick=e=>{const b=e.target.closest("[data-hero-scene]");if(!b)return;heroSceneIndex=Number(b.dataset.heroScene)||0;applyHero()};
-setInterval(()=>{if(document.hidden||!heroSceneDeck.length||$("hero").classList.contains("hidden"))return;heroSceneIndex=(heroSceneIndex+1)%heroSceneDeck.length;const box=$("heroBox");if(box){box.classList.add("is-changing");setTimeout(()=>{applyHero();box.classList.remove("is-changing")},220)}},5200);
+setInterval(()=>{if(!heroSceneDeck.length||$("hero").classList.contains("hidden"))return;heroSceneIndex=(heroSceneIndex+1)%heroSceneDeck.length;const box=$("heroBox");if(box){box.classList.add("is-changing");setTimeout(()=>{applyHero();box.classList.remove("is-changing")},220)}},5200);
 function readHero(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return}
   const im=new Image(),fr=new FileReader();im.onload=async()=>{const m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/jpeg",.82);
     if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return}}
