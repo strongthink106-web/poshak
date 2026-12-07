@@ -334,3 +334,29 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
 .stock-card.stock-mode-humayra-stock .product-badge{background:#b63b35!important;color:#fff!important}
 .stock-card.stock-mode-humayra-stock .cf-btn{background:#f4b62e!important;color:#382719!important;border-radius:8px!important;font-weight:800!important}
 .stock-card.stock-mode-humayra-stock .stock-status{color:#17804a!important;font-weight:800!important}
+
+
+/* Hero: one full-frame rotating image only. Brand title and CTA remain below the image. */
+#heroBox{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;min-height:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
+#heroArtwork{position:relative!important;display:block!important;width:100%!important;height:clamp(190px,43vw,470px)!important;min-height:190px!important;overflow:hidden!important;background:#e8dfd4!important;isolation:isolate!important}
+#heroArtwork .hero-banner-photo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 30%!important;filter:none!important;transition:opacity .6s ease!important}
+#heroArtwork .hero-banner-overlay,#heroArtwork .hero-banner-mark{display:none!important}
+#heroSceneDots{position:absolute!important;z-index:5!important;right:16px!important;bottom:12px!important;display:flex!important;gap:7px!important}
+#heroSceneDots button{width:8px!important;height:8px!important;padding:0!important;border:1px solid #fff!important;border-radius:50%!important;background:rgba(30,25,20,.35)!important;box-shadow:0 1px 4px #0005!important}
+#heroSceneDots button[aria-current="true"]{width:24px!important;border-radius:8px!important;background:#fff!important}
+#heroBox>.hero-copy{position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;max-width:none!important;margin:0!important;padding:16px 14px 20px!important;background:#fff!important;text-align:center!important}
+#heroBox .hero-brandline{display:flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;margin:0 0 7px!important}
+#heroBox #heroBrand{font-weight:900!important;color:var(--pd-ink,#35291f)!important}
+#heroBox #heroL,#heroBox #heroT,#heroBox #heroS{display:block!important}
+#heroPh{display:none!important}
+@media(max-width:480px){#heroArtwork{height:clamp(185px,58vw,285px)!important;min-height:185px!important}#heroBox>.hero-copy{padding:13px 10px 17px!important}}
+@media(prefers-reduced-motion:reduce){#heroArtwork .hero-banner-photo{transition:none!important}}
+
+/* Three distinct stock layouts: double grid, one full-width item, swipeable colour gallery. */
+#grid>.stock-mode-double-stock{grid-column:auto!important}
+#grid>.stock-mode-one-stock,#grid>.stock-mode-color-slider{grid-column:1/-1!important}
+.stock-card.stock-mode-one-stock .aspect-square{aspect-ratio:16/9!important;max-height:430px!important;padding:0!important;overflow:hidden!important}
+.stock-card.stock-mode-one-stock .one-stock-photo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:16/9!important;max-height:430px!important;padding:0!important;overflow:hidden!important}
+.stock-card.stock-mode-color-slider .stock-color-slide img{object-fit:contain!important;background:#f7f2e9!important}
+@media(max-width:480px){.stock-card.stock-mode-one-stock .aspect-square,.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:4/3!important}}
