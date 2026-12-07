@@ -58,10 +58,63 @@
 
 <section id="slider" class="hidden px-4 pt-3"><div id="slides" class="hs flex snap-x snap-mandatory overflow-x-auto rounded-3xl" role="region" aria-label="প্রচার ব্যানার"></div><div id="dots" class="mt-2 flex items-center justify-center gap-1.5"></div></section>
 
-<section id="hero" class="px-4 pt-3"><div id="heroBox" class="relative overflow-hidden rounded-3xl p-5" style="min-height:250px;background:linear-gradient(115deg,#fbf2e5 0%,#f8ead5 56%,#e7cfaa 100%)">
- <div class="relative z-[1] max-w-[58%]"><div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest text-slate-500">FASHION COLLECTION</div><h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1><p id="heroS" class="mt-1 text-sm text-slate-600"></p>
- <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white">পণ্য দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold">🔥 অফার</button></div></div>
- <div id="heroPh" class="pointer-events-none absolute -right-1 bottom-2 flex h-[82%] w-[46%] items-end justify-end"></div></div></section>
+<section id="hero" class="px-4 pt-3">
+ <div id="heroBox" class="relative overflow-hidden rounded-3xl p-5">
+  <div class="hero-couple-art" aria-hidden="true">
+   <svg viewBox="0 0 520 360" role="presentation" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="loveBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8dce5"/><stop offset="1" stop-color="#edc2d0"/></linearGradient>
+     <linearGradient id="dress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b3158"/><stop offset="1" stop-color="#68213e"/></linearGradient>
+     <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d9ae"/><stop offset="1" stop-color="#d9ad77"/></linearGradient>
+    </defs>
+    <ellipse cx="286" cy="328" rx="210" ry="20" fill="#8d3e5c" opacity=".12"/>
+    <circle cx="392" cy="74" r="47" fill="#fff8f4" opacity=".6"/>
+    <path d="M386 62c-13-20-39-3-23 14l29 25 28-27c17-18-10-35-25-12l-4 6z" fill="#b84a70" opacity=".82"/>
+    <path d="M95 300l18-111 60 0 19 111z" fill="#fff9f4" opacity=".55"/>
+    <path d="M115 190h57l-5 99h-47z" fill="#c98a5b"/><path d="M126 190l18 20 17-20" fill="none" stroke="#f8dfc5" stroke-width="4"/>
+    <path d="M116 218h55" stroke="#f8dfc5" stroke-width="3" opacity=".7"/>
+    <!-- man -->
+    <path d="M248 137c-31 7-47 31-48 68l-8 88h119l-8-88c-2-37-18-61-55-68z" fill="url(#shirt)"/>
+    <path d="M235 142l22 25 23-25 17 16-17 27-22-17-22 17-18-27z" fill="#fff1df"/>
+    <path d="M248 163l9 8 9-8 7 87h-31z" fill="#8d3152" opacity=".85"/>
+    <circle cx="257" cy="103" r="34" fill="#c98562"/>
+    <path d="M224 101c-2-37 54-53 68-12l-3 20c-7-16-23-22-38-20-10 1-17 8-27 12z" fill="#35252a"/>
+    <path d="M244 109q5 5 10 0m11 0q5 5 10 0" fill="none" stroke="#56322e" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M251 123q8 8 17 0" fill="none" stroke="#8d3b4d" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M213 179q-23 24-31 55l25 11 24-43m55-24q22 20 31 46l-23 13-25-38" fill="#c98562"/>
+    <path d="M222 286l-3 45h30l10-45m14 0 10 45h30l-6-45" fill="#47303b"/>
+    <!-- woman -->
+    <path d="M367 145c-29 4-43 29-42 61l-3 87h111l-7-87c-2-34-21-58-59-61z" fill="url(#dress)"/>
+    <path d="M367 148l-15 31 17 18 17-18-12-31" fill="#f6d7df"/>
+    <path d="M344 190q23 18 47 0" fill="none" stroke="#d87b9c" stroke-width="3" opacity=".8"/>
+    <circle cx="370" cy="107" r="34" fill="#d99a78"/>
+    <path d="M337 106c-7-38 22-58 51-43 23 12 22 39 14 60-4-17-15-26-27-29-13-3-23 4-38 12z" fill="#3c2630"/>
+    <path d="M355 111q5 5 10 0m12 0q5 5 10 0" fill="none" stroke="#57362f" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M361 126q9 8 18 0" fill="none" stroke="#9e405d" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M337 183q-22 20-30 46l22 13 24-39m53-21q22 18 31 42l-22 15-25-37" fill="#d99a78"/>
+    <path d="M342 286l-5 45h30l8-45m16 0 8 45h30l-6-45" fill="#49313e"/>
+    <!-- joined hands -->
+    <path d="M326 226q17 6 26-4" fill="none" stroke="#d99a78" stroke-width="13" stroke-linecap="round"/>
+    <!-- shopping bags -->
+    <path d="M155 232h54l-5 74h-44z" fill="#fff8f0" stroke="#d4a77d" stroke-width="2"/>
+    <path d="M169 233q0-24 13-24t13 24" fill="none" stroke="#a35c6d" stroke-width="4"/>
+    <path d="M169 259h27" stroke="#b84a70" stroke-width="3" stroke-linecap="round"/>
+    <path d="M419 239h53l-5 68h-43z" fill="#f8e4c9" stroke="#d3a46f" stroke-width="2"/>
+    <path d="M432 239q0-21 13-21t13 21" fill="none" stroke="#a35c6d" stroke-width="4"/>
+    <path d="M432 265h26" stroke="#b84a70" stroke-width="3" stroke-linecap="round"/>
+    <path d="M298 62c-10-15-29-2-17 11l21 18 21-19c12-13-7-26-18-9l-3 4z" fill="#b84a70" opacity=".75"/>
+   </svg>
+  </div>
+  <div class="hero-copy">
+   <div class="hero-brandline"><span id="heroBrand">Poshak</span><span class="hero-brand-divider">♥</span><span>ভালোবাসার পছন্দ</span></div>
+   <div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest">ভালোবাসা দিয়ে বেছে নিন</div>
+   <h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1>
+   <p id="heroS" class="mt-1 text-sm"></p>
+   <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl px-4 py-2.5 text-sm font-semibold">কালেকশন দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border px-4 py-2.5 text-sm font-semibold">♥ বিশেষ অফার</button></div>
+  </div>
+  <div id="heroPh" class="pointer-events-none absolute bottom-2 right-1 flex h-[62%] w-[20%] items-end justify-end"></div>
+ </div>
+</section>
 
 <section id="brandStory" class="brand-story">
  <div id="brandStoryVisual" class="brand-story-visual" aria-hidden="true"></div>
