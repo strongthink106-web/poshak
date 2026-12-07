@@ -110,7 +110,15 @@ function cleanSite(s) {
   for (const k of ["name", "tag", "ht", "hs", "brands", "ranges", "cl", "bh", "uh", "gt"]) if (k in s) o[k] = T(s[k], 400);
   for (const k of ["ar", "rad", "fs", "sh", "col", "lim", "deal"]) if (k in s) o[k] = String(T(String(s[k]), 120)).replace(/[^0-9a-zA-Z .,()%/#-]/g, "");
   for (const k of ["bg", "ac", "dbc"]) if (k in s) o[k] = HEX(s[k], "#ffffff");
+  if (s.story && typeof s.story === "object" && !Array.isArray(s.story)) {
+    o.story = { kicker:T(s.story.kicker,60), title:T(s.story.title,100), tag:T(s.story.tag,160), text:TBODY(s.story.text,700), img:IMG(s.story.img) ? s.story.img : "" };
+  }
   if (Array.isArray(s.hf)) o.hf = s.hf.map((x) => T(x, 12)).slice(0, 12);
+  if (s.palette && typeof s.palette === "object" && !Array.isArray(s.palette)) {
+    const d = { rose:"#9b3158", wine:"#68213e", paper:"#fff8f6", surface:"#fffdfc", blush:"#f7e4e9", line:"#efd5dc", ink:"#38252d", muted:"#826b73", gold:"#d9ad77" };
+    o.palette = {};
+    for (const k of Object.keys(d)) o.palette[k] = HEX(s.palette[k], d[k]);
+  }
   if (Array.isArray(s.order)) o.order = s.order.map((x) => T(x, 12)).slice(0, 12);
   if (Array.isArray(s.off)) o.off = s.off.map((x) => T(x, 12)).slice(0, 12);
   if ("font" in s) o.font = FONTS.includes(s.font) ? s.font : "";
