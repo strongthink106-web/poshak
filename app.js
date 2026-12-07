@@ -1,5 +1,5 @@
 (async()=>{
-const SYNC=["extra","hide","pst","cfg","site","ofr","demo","hero","txt","vis","slides","pages","ord"];let REM={},API_OK=false,CSRF="",ME={admin:false};
+const SYNC=["extra","hide","pst","cfg","site","ofr","demo","hero","txt","vis","slides","pages","ord","catalog"];let REM={},API_OK=false,CSRF="",ME={admin:false};
 try{const r=await fetch("/api/state",{credentials:"same-origin"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){REM=await r.json();API_OK=true;try{ME=await(await fetch("/api/me",{credentials:"same-origin"})).json()}catch(e){}CSRF=ME.csrf||""}}catch(e){}
 
 const CFG={shop:"Fashion House",addr:"আপনার দোকানের ঠিকানা, শহর",tel:"01XXXXXXXXX",wa:"8801XXXXXXXXX",email:"info@yourshop.com"};
@@ -45,7 +45,7 @@ function apiLogout(){fetch("/api/logout",{method:"POST",headers:{"x-csrf-token":
 let ADM=false;try{ADM=sessionStorage.getItem("adm")==="1"}catch(e){}if(API_OK)ADM=!!ME.admin;
 let EXTRA=ls("extra",[]),HIDE=ls("hide",[]),P=[];
 Object.assign(CFG,ls("cfg",{}));
-let PS=ls("pst",{}),CQ=ls("cq",{}),DEMO=ls("demo","1"),PEND=[];const build=()=>{P=BASE.filter(b=>!EXTRA.some(e=>e.id===b.id)).concat(EXTRA).filter(p=>!HIDE.includes(p.id)&&!(p.d&&DEMO==="0")&&(ADM||!(PS[p.id]&&PS[p.id].h)))};
+let PS=ls("pst",{}),CQ=ls("cq",{}),DEMO=ls("demo","1"),PEND=[];const build=()=>{P=BASE.filter(b=>!EXTRA.some(e=>e.id===b.id)).concat(EXTRA).filter(p=>!HIDE.includes(p.id)&&!(p.d&&DEMO==="0")&&(ADM||!(PS[p.id]&&PS[p.id].h)));if(API_OK&&ADM){REM.catalog=P.map(p=>({...p}));queueSave()}};
 const byId=id=>P.find(p=>p.id===id);
 build();
 let BR=["শার্ট","টি-শার্ট","পাঞ্জাবি","জিন্স","শাড়ি","থ্রি-পিস","কুর্তি","শিশুদের"];
@@ -178,15 +178,24 @@ function openSheet(html){$("sheetBody").innerHTML=html;$("sheet").classList.remo
 function closeSheet(){$("sheet").classList.add("hidden");$("sheet").classList.remove("flex")}
 function cartSheet(){
   const items=cart.map((x,i)=>({x,i,p:byId(x.id)})).filter(o=>o.p);
-  if(!items.length){openSheet(`<h3 class="mb-2 text-lg font-bold">কার্ট / বুকিং</h3><p class="py-6 text-center text-gray-500">এখনো কিছু যোগ করা হয়নি।</p>`);return}
-  const hexOf=o=>{const c=colorsOf(o.p).find(c=>c.n===o.x.cl);return isImg(o.p.col)||!c?o.p.col:c.h};
-  const total=items.reduce((s,o)=>s+o.p.p*o.x.q,0),invalid=items.some(o=>{const n=variantStock(o.p,o.x.sz,o.x.cl);return n===0||(n>=0&&o.x.q>n)}),line=o=>`${o.p.b} – ${o.p.m}${o.x.sz?` (সাইজ ${o.x.sz})`:""}${o.x.cl?` (রং ${o.x.cl})`:""} × ${o.x.q}`;
-  const msg=`আসসালামু আলাইকুম, আমি ${CFG.shop} থেকে এই পণ্যগুলো নিতে চাই:\n`+items.map(o=>`• ${line(o)} – ৳${o.p.p*o.x.q}`).join("\n")+`\nমোট: ৳${total}`;
-  openSheet(`<h3 class="mb-3 text-lg font-bold">কার্ট / বুকিং</h3>
-  ${items.map(o=>`<div class="flex items-center gap-3 border-b border-gray-100 py-3"><div class="h-16 w-14 shrink-0 rounded-lg bg-gray-50 p-1">${garment(hexOf(o),o.p.t)}</div><div class="min-w-0 flex-1"><div class="truncate text-sm font-semibold">${o.p.m}</div><div class="text-xs text-gray-500">${o.x.sz?"সাইজ "+o.x.sz:""}${o.x.sz&&o.x.cl?" · ":""}${o.x.cl?"রং "+o.x.cl:""}</div><div class="text-sm font-bold">${fmt(o.p.p*o.x.q)}</div><div class="mt-1 flex items-center gap-2"><button data-qd="${o.i}" aria-label="কমান" class="h-7 w-7 rounded-lg border border-gray-300 font-bold">−</button><span class="w-5 text-center text-sm font-semibold">${o.x.q}</span><button data-qu="${o.i}" aria-label="বাড়ান" ${(variantStock(o.p,o.x.sz,o.x.cl)>=0&&o.x.q>=variantStock(o.p,o.x.sz,o.x.cl))?"disabled":""} class="h-7 w-7 rounded-lg border border-gray-300 font-bold disabled:opacity-30">+</button></div></div><button data-rm="${o.i}" class="text-xs font-medium text-rose-600">সরান</button></div>`).join("")}
-  <div class="flex justify-between py-3 text-base font-bold"><span>মোট</span><span>${fmt(total)}</span></div>
-  <${invalid?"div":"a"} ${invalid?'aria-disabled="true"':`href="https://wa.me/${CFG.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"`} class="block rounded-xl ${invalid?"bg-gray-300 text-gray-600":"bg-emerald-600 text-white"} py-3 text-center font-semibold">${invalid?"স্টক যাচাই করুন — পরিমাণ/ভ্যারিয়েন্ট ঠিক করুন":"WhatsApp-এ অর্ডার পাঠান"}</${invalid?"div":"a"}><div class="mt-2 grid grid-cols-2 gap-2"><a href="mailto:${CFG.email}?subject=${encodeURIComponent("অর্ডার – "+CFG.shop)}&body=${encodeURIComponent(msg)}" class="rounded-xl border-2 border-blue-200 bg-blue-50 py-3 text-center font-semibold text-blue-700">✉️ ইমেইলে পাঠান</a><a href="tel:${CFG.tel}" class="rounded-xl border border-gray-900 py-3 text-center font-semibold">📞 কল করুন</a></div>
-  <p class="mt-2 text-center text-xs text-gray-500">ডেমো অর্ডার: অনলাইন পেমেন্ট নেই। দোকানে এসে বা ডেলিভারির সময় পেমেন্টের নিয়ম দোকানে জানুন।</p>`);
+  if(!items.length){openSheet(`<h3 class="mb-2 text-lg font-bold">কার্ট / অর্ডার</h3><p class="py-6 text-center text-gray-500">এখনো কোনো পণ্য যোগ করা হয়নি।</p>`);return}
+  const total=items.reduce((n,o)=>n+o.p.p*o.x.q,0),invalid=items.some(o=>{const n=variantStock(o.p,o.x.sz,o.x.cl);return n===0||(n>0&&o.x.q>n)});
+  openSheet(`<h3 class="mb-3 text-lg font-bold">অর্ডার নিশ্চিত করুন</h3>
+  ${items.map(o=>`<div class="flex justify-between gap-3 border-b border-gray-100 py-2 text-sm"><div class="min-w-0"><b>${esc(o.p.m)}</b><div class="text-xs text-gray-500">${esc(o.x.sz||"")} ${esc(o.x.cl||"")} × ${o.x.q}</div></div><b class="shrink-0">${fmt(o.p.p*o.x.q)}</b></div>`).join("")}
+  <div class="flex justify-between py-3 text-base font-bold"><span>মোট পণ্যমূল্য</span><span>${fmt(total)}</span></div>
+  <form id="cartOrderForm" class="space-y-3">
+   <label class="block text-xs font-medium">আপনার নাম *<input name="name" required maxlength="100" autocomplete="name" class="${CL}"></label>
+   <label class="block text-xs font-medium">মোবাইল নম্বর *<input name="phone" required inputmode="tel" pattern="[0-9+() -]{10,20}" class="${CL}" placeholder="01XXXXXXXXX"></label>
+   <label class="block text-xs font-medium">ডেলিভারি এলাকা *<select name="deliveryArea" required class="${CL}"><option value="">বাছাই করুন</option><option>শহরের মধ্যে</option><option>শহরের বাইরে</option></select></label>
+   <label class="block text-xs font-medium">জেলা *<input name="district" required maxlength="60" class="${CL}"></label>
+   <label class="block text-xs font-medium">উপজেলা / থানা *<input name="subdistrict" required maxlength="80" class="${CL}"></label>
+   <label class="block text-xs font-medium">গ্রাম / এলাকা<input name="area" maxlength="100" class="${CL}"></label>
+   <label class="block text-xs font-medium">সম্পূর্ণ ঠিকানা *<textarea name="address" required maxlength="500" class="${CL}" rows="3"></textarea></label>
+   <label class="block text-xs font-medium">অতিরিক্ত নোট<textarea name="note" maxlength="500" class="${CL}" rows="2"></textarea></label>
+   <p class="text-xs text-gray-500">অর্ডার সাবমিট করলেই নিশ্চিত হবে। ডেলিভারি চার্জ পরে জানানো হবে।</p>
+   <button class="w-full rounded-xl bg-rose-700 py-3 font-semibold text-white" type="submit" ${invalid?"disabled":""}>${invalid?"স্টক যাচাই করুন":"অর্ডার নিশ্চিত করুন"}</button>
+   <p id="cartOrderError" class="text-sm text-rose-600"></p>
+  </form>`);
 }
 function contactSheet(){
   const m=`আসসালামু আলাইকুম, আমি ${CFG.shop}-এর পণ্য সম্পর্কে জানতে চাই।`;
@@ -284,7 +293,38 @@ $("detail").onclick=e=>{
 $("detail").addEventListener("change",e=>{if(e.target&&e.target.id==="orderSize"){SEL.sz=e.target.value;const p=byId(cur),n=variantStock(p,SEL.sz,SEL.cl),box=$("detailVariantStock");if(box)box.textContent=variantStockText(p,SEL.sz,SEL.cl);const submit=$("productOrderForm")?.querySelector('[type="submit"]');if(submit){submit.disabled=n===0;submit.textContent=n===0?"স্টক শেষ":"অর্ডার কনফার্ম করুন"}}});
 $("detail").addEventListener("click",e=>{const more=e.target.closest("[data-add-more]");if(more){const p=byId(cur);if(!p||outOf(p))return;if(sizesOf(p).length&&!SEL.sz){toast("দয়া করে সাইজ বেছে নিন");$("orderSize").focus();return}const qty=Math.max(1,Math.min(9,Number($("orderQuantity")?.value)||1));if(!addToCart(cur,SEL.sz,SEL.cl,qty))return;render();toast("✅ পণ্যটি কার্টে যোগ হয়েছে। আরও পণ্য বেছে নিতে পারেন।");return}const step=e.target.closest("[data-qty]");if(!step)return;const input=$("orderQuantity");if(!input)return;input.value=String(Math.max(1,Math.min(9,(Number(input.value)||1)+Number(step.dataset.qty))));const p=byId(cur),qty=Number(input.value),total=$("orderSubtotal"),final=$("orderFinalTotal");if(p&&total)total.textContent=fmt(p.p*qty);if(p&&final)final.textContent=fmt(p.p*qty)});
 $("detail").addEventListener("input",e=>{if(e.target&&e.target.id==="orderQuantity"){const p=byId(cur),qty=Math.max(1,Math.min(9,Number(e.target.value)||1)),total=$("orderSubtotal"),final=$("orderFinalTotal");if(p&&total)total.textContent=fmt(p.p*qty);if(p&&final)final.textContent=fmt(p.p*qty)}});
-$("detail").addEventListener("submit",e=>{const form=e.target;if(!form||!["productOrderForm","reviewForm"].includes(form.id))return;e.preventDefault();const p=byId(cur);if(!p)return;const data=new FormData(form);const waNo=String(CFG.wa||"").replace(/\D/g,"");if(!/^\d{7,15}$/.test(waNo)){toast("অ্যাডমিন সেটিংসে সঠিক WhatsApp নম্বর যোগ করুন");return}let message="";if(form.id==="productOrderForm"){const size=String(data.get("size")||"");if(sizesOf(p).length&&!size){toast("দয়া করে পণ্যের সাইজ বেছে নিন");$("orderSize").focus();return}const qty=Math.min(9,Math.max(1,Number(data.get("quantity"))||1)),stock=variantStock(p,size,String(data.get("color")||""));if(stock===0||(stock>=0&&qty>stock)){toast(stock===0?"এই সাইজ ও রং স্টকে নেই":"স্টকে আছে "+stock+" টি — পরিমাণ কমান");return}message="আসসালামু আলাইকুম, আমি "+CFG.shop+" থেকে অর্ডার করতে চাই।\nপণ্য: "+p.m+"\nদাম: "+fmt(p.p)+"\nরং: "+(data.get("color")||"নির্বাচন করা হয়নি")+"\nসাইজ: "+(size||"প্রযোজ্য নয়")+"\nপরিমাণ: "+qty+"\nনাম: "+data.get("customerName")+"\nমোবাইল: "+data.get("phone")+"\nডেলিভারি এলাকা: "+data.get("deliveryArea")+"\nজেলা: "+data.get("district")+"\nউপজেলা/থানা: "+data.get("subdistrict")+"\nএলাকা: "+(data.get("area")||"—")+"\nঠিকানা: "+data.get("address")+"\nঅতিরিক্ত নোট: "+(data.get("note")||"—")}else{message="আসসালামু আলাইকুম, "+CFG.shop+"-এর পণ্য "+p.m+" সম্পর্কে আমার মতামত:\nরেটিং: "+(REVIEW_RATING?REVIEW_RATING+" / 5":"উল্লেখ নেই")+"\nনাম: "+(data.get("reviewer")||"নাম উল্লেখ নেই")+"\nমতামত: "+data.get("review")}window.open("https://wa.me/"+waNo+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");toast(form.id==="productOrderForm"?"অর্ডারের তথ্য WhatsApp-এ পাঠানোর জন্য প্রস্তুত":"মতামত WhatsApp-এ পাঠানোর জন্য প্রস্তুত")});
+async function sendOrder(customer,items,errorNode,submitButton){
+ if(submitButton){submitButton.disabled=true;submitButton.textContent="অর্ডার সংরক্ষণ হচ্ছে…"}
+ if(errorNode)errorNode.textContent="";
+ try{
+  const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({customer,items})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.confirmed)throw new Error(j.error||"অর্ডার নিশ্চিত করা যায়নি");
+  cart=[];save();render();hideDetail();closeSheet();
+  openSheet(`<div class="py-5 text-center"><div class="text-3xl">✓</div><h3 class="mt-2 text-xl font-bold text-emerald-700">অর্ডার নিশ্চিত হয়েছে</h3><p class="mt-2 text-sm">অর্ডার নম্বর</p><p class="my-2 text-lg font-bold">${esc(j.orderId)}</p><p class="text-sm text-gray-600">${j.sheetSync==="synced"?"Google Sheets-এও সংরক্ষিত হয়েছে":"MongoDB-তে সংরক্ষিত হয়েছে। Google Sheets sync বাকি; অ্যাডমিন প্যানেল থেকে দেখা ও পুনরায় পাঠানো যাবে।"}</p><button data-do="closeorder" class="mt-4 w-full rounded-xl bg-gray-900 py-3 font-semibold text-white">ঠিক আছে</button></div>`);
+ }catch(e){if(errorNode)errorNode.textContent=e.message||"সার্ভারের সাথে যোগাযোগ করা যায়নি";else toast(e.message||"অর্ডার ব্যর্থ");if(submitButton){submitButton.disabled=false;submitButton.textContent="অর্ডার নিশ্চিত করুন"}}
+}
+$("detail").addEventListener("submit",async e=>{
+ const form=e.target;if(!form||!["productOrderForm","reviewForm"].includes(form.id))return;e.preventDefault();
+ const p=byId(cur);if(!p)return;const data=new FormData(form);
+ if(form.id==="reviewForm"){
+  const waNo=String(CFG.wa||"").replace(/\D/g,"");if(!/^\d{7,15}$/.test(waNo)){toast("অ্যাডমিন সেটিংসে সঠিক WhatsApp নম্বর যোগ করুন");return}
+  const message="আসসালামু আলাইকুম, "+CFG.shop+"-এর পণ্য "+p.m+" সম্পর্কে আমার মতামত:\\nরেটিং: "+(REVIEW_RATING?REVIEW_RATING+" / 5":"উল্লেখ নেই")+"\\nনাম: "+(data.get("reviewer")||"নাম উল্লেখ নেই")+"\\nমতামত: "+data.get("review");
+  window.open("https://wa.me/"+waNo+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");toast("মতামত WhatsApp-এ পাঠানোর জন্য প্রস্তুত");return;
+ }
+ const size=String(data.get("size")||""),color=String(data.get("color")||"");
+ if(sizesOf(p).length&&!size){toast("দয়া করে পণ্যের সাইজ বেছে নিন");$("orderSize").focus();return}
+ const qty=Math.min(9,Math.max(1,Number(data.get("quantity"))||1)),stock=variantStock(p,size,color);
+ if(stock===0||(stock>0&&qty>stock)){toast(stock===0?"এই সাইজ ও রং স্টকে নেই":"স্টকে আছে "+stock+" টি — পরিমাণ কমান");return}
+ const customer={name:data.get("customerName"),phone:data.get("phone"),deliveryArea:data.get("deliveryArea"),district:data.get("district"),subdistrict:data.get("subdistrict"),area:data.get("area"),address:data.get("address"),note:data.get("note")};
+ await sendOrder(customer,[{id:p.id,size,color,quantity:qty}],null,form.querySelector('[type="submit"]'));
+});
+$("sheetBody").addEventListener("submit",async e=>{
+ const form=e.target;if(!form||form.id!=="cartOrderForm")return;e.preventDefault();
+ const data=new FormData(form),customer={name:data.get("name"),phone:data.get("phone"),deliveryArea:data.get("deliveryArea"),district:data.get("district"),subdistrict:data.get("subdistrict"),area:data.get("area"),address:data.get("address"),note:data.get("note")};
+ const items=cart.map(x=>({id:x.id,size:x.sz,color:x.cl,quantity:x.q}));
+ await sendOrder(customer,items,$("cartOrderError"),form.querySelector('[type="submit"]'));
+});
 
 /* ---------- অ্যাডমিন / সেটিংস ---------- */
 const CL="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-500";
@@ -293,6 +333,24 @@ const sel=(id,l,o)=>`<label class="block text-xs font-medium text-gray-600">${l}
 const btn=(a,t,c)=>`<button data-do="${a}" class="mt-4 w-full rounded-xl py-3 font-semibold ${c||"bg-gray-900 text-white"}">${t}</button>`;
 const back=`<button data-s="menu" class="mb-3 text-sm font-medium text-blue-600">← সেটিংস</button>`;
 function adminLogin(){const first=!API_OK&&!ls("ph",null);openSheet(`<h3 class="mb-3 text-lg font-bold">${first?"নতুন অ্যাডমিন পিন তৈরি করুন":"অ্যাডমিন লগইন"}</h3>${inp("pin",first?"নতুন পিন (কমপক্ষে ৬ অক্ষর)":(API_OK?"অ্যাডমিন পাসওয়ার্ড":"পিন"),"","password")}${first?`<div class="mt-3">${inp("pin2","পিন আবার লিখুন","","password")}</div>`:""}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn(first?"setup":"login",first?"পিন সেট করে ঢুকুন":"লগইন")}`)}
+async function integrationsView(){
+ openSheet(`<h3 class="mb-2 text-lg font-bold">🔗 ডেটাবেস ও Google Sheets</h3><p class="text-sm text-gray-500">সংযোগের অবস্থা যাচাই হচ্ছে…</p>`);
+ try{const r=await fetch("/api/integrations",{credentials:"same-origin"}),j=await r.json();if(!r.ok)throw new Error(j.error||"স্ট্যাটাস পাওয়া যায়নি");
+ openSheet(`<h3 class="mb-3 text-lg font-bold">🔗 ইন্টিগ্রেশন স্ট্যাটাস</h3>
+ <div class="rounded-xl border p-3"><b>MongoDB Atlas</b><p class="mt-1 text-sm">${j.mongo.connected?"সংযুক্ত ও Ping সফল":j.mongo.configured?"কনফিগার করা, কিন্তু সংযোগ ব্যর্থ":"MONGODB_URI সেট করা নেই"}</p><small class="text-gray-500">Database: ${esc(j.mongo.database)}</small></div>
+ <div class="mt-3 rounded-xl border p-3"><b>Google Sheets</b><p class="mt-1 text-sm">${j.googleSheets.configured?"Credentials কনফিগার করা":"Credentials অসম্পূর্ণ"}</p><small class="text-gray-500">Tab: ${esc(j.googleSheets.tab)}</small></div>
+ <p class="mt-3 text-xs text-gray-500">কোনো API key বা private key ওয়েবসাইটে দেখানো হয় না। এগুলো Netlify Environment Variables-এ রাখতে হবে।</p><button data-s="menu" class="mt-4 w-full rounded-xl border py-3">← অ্যাডমিন মেনু</button>`);
+ }catch(e){openSheet(`<h3 class="text-lg font-bold">ইন্টিগ্রেশন স্ট্যাটাস</h3><p class="mt-3 text-sm text-rose-600">${esc(e.message)}</p>`)}
+}
+async function ordersView(){
+ openSheet(`<h3 class="text-lg font-bold">🧾 অর্ডার ম্যানেজমেন্ট</h3><p class="py-5 text-sm text-gray-500">MongoDB থেকে অর্ডার লোড হচ্ছে…</p>`);
+ try{const r=await fetch("/api/orders?limit=100",{credentials:"same-origin"}),j=await r.json();if(!r.ok)throw new Error(j.error||"অর্ডার লোড হয়নি");
+ const rows=j.orders||[];
+ openSheet(`<h3 class="mb-2 text-lg font-bold">🧾 অর্ডার ম্যানেজমেন্ট (${rows.length})</h3>
+ ${rows.length?rows.map(o=>`<article class="mb-3 rounded-xl border p-3"><div class="flex flex-wrap justify-between gap-2"><b>${esc(o.orderId)}</b><span class="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">নিশ্চিত</span></div><p class="mt-1 text-sm font-semibold">${esc(o.customer?.name)} · ${esc(o.customer?.phone)}</p><p class="text-xs text-gray-500">${esc(o.customer?.district)} / ${esc(o.customer?.subdistrict)}</p><p class="mt-2 text-sm">${(o.items||[]).map(x=>esc(x.name)+" × "+x.quantity+" ("+fmt(x.lineTotal)+")").join("<br>")}</p><div class="mt-2 flex justify-between text-sm"><b>মোট: ${fmt(o.subtotal||0)}</b><span class="text-xs ${o.sheetSync?.status==="synced"?"text-emerald-700":"text-amber-700"}">Sheets: ${esc(o.sheetSync?.status||"pending")}</span></div>${o.sheetSync?.status!=="synced"?`<button data-sync="${esc(o.orderId)}" class="mt-3 w-full rounded-lg border border-amber-300 py-2 text-sm font-semibold">Google Sheets-এ আবার পাঠান</button>`:""}</article>`).join(""):"<p class='py-5 text-sm text-gray-500'>এখনো কোনো অর্ডার নেই।</p>"}
+ <button data-s="menu" class="mt-2 w-full rounded-xl border py-3">← অ্যাডমিন মেনু</button>`);
+ }catch(e){openSheet(`<h3 class="text-lg font-bold">অর্ডার ম্যানেজমেন্ট</h3><p class="mt-3 text-sm text-rose-600">${esc(e.message)}</p><button data-s="integrations" class="mt-3 w-full rounded-xl border py-3">ইন্টিগ্রেশন দেখুন</button>`)}
+}
 function settingsSheet(v){
   if(!ADM){adminLogin();return}
   if(v==="add")openSheet(`${back}<h3 class="mb-1 text-lg font-bold">নতুন পণ্য যোগ করুন</h3><p class="mb-3 text-xs text-gray-500">শুধু নাম ও দাম আবশ্যক। যেটা দিতে চান না, খালি রাখুন।</p><div class="grid grid-cols-2 gap-3">${inp("f_m","পণ্যের নাম *","কটন ফর্মাল শার্ট")}<label class="block text-xs font-medium text-gray-600">ক্যাটাগরি<input id="f_b" list="bl" placeholder="শার্ট, পাঞ্জাবি, শাড়ি…" class="${CL}"><datalist id="bl">${[...new Set([...BR,...P.map(p=>p.b)])].map(b=>`<option value="${b}">`).join("")}</datalist></label>${inp("f_cat","শ্রেণি (পুরুষ / মহিলা / শিশু)","পুরুষ")}${sel("f_t","ছবির ধরন (ডিফল্ট ছবির জন্য)",Object.entries(TYPES))}${inp("f_p","বর্তমান / অফারের দাম (টাকা) *","1450","number")}${inp("f_op","আগের দাম (কাটা দাম)","","number")}${inp("f_dp","অথবা ছাড় % (দাম নিজে হিসাব হবে)","10","number")}${sel("f_c","অবস্থা",[["new","নতুন আগমন"],["sale","সেল / ক্লিয়ারেন্স"]])}${sel("f_o","উৎস",[["0","দেশি"],["1","ইম্পোর্টেড"]])}${inp("f_stk","স্টক সংখ্যা (ফাঁকা = সীমাহীন)","20","number")}</div><div class="mt-3 space-y-3">${inp("f_sz","সাইজ (কমা দিয়ে লিখুন)","S,M,L,XL")}${inp("f_clr","রং (নাম:#কোড, কমা দিয়ে)","লাল:#dc2626, কালো:#111827")}<label class="block text-xs font-medium text-gray-600">সাইজ × রং অনুযায়ী আলাদা স্টক (ঐচ্ছিক)<textarea id="f_vstk" rows="5" class="${CL}" placeholder="S|লাল:5&#10;S|কালো:3&#10;M|লাল:8&#10;M|কালো:0"></textarea></label><p class="text-[11px] text-gray-500">প্রতিটি লাইনে সাইজ|রং:সংখ্যা লিখুন। সব কম্বিনেশন দিতে হবে। ফাঁকা রাখলে মোট স্টক নিয়ম চলবে।</p>${inp("f_fab","ফ্যাব্রিক","১০০% কটন")}${inp("f_fit","ফিট / স্টাইল","রেগুলার ফিট")}${inp("f_care","ধোয়ার নিয়ম / যত্ন","ঠান্ডা পানিতে ধুবেন")}<div class="grid grid-cols-2 gap-3">${inp("f_r","রিভিউ রেটিং (১-৫)","4.5","number")}${inp("f_n","রিভিউ সংখ্যা","20","number")}</div>${inp("f_img","ছবির লিংক (https://...)","খালি রাখলে ডিফল্ট ছবি")}<label class="block text-xs font-medium text-gray-600">ছবি আপলোড (একাধিক · jpg/png/webp)<input id="f_files" type="file" accept="image/jpeg,image/png,image/webp" multiple class="${CL}"></label><div id="fprev" class="flex flex-wrap gap-2"></div>${inp("f_note","অতিরিক্ত নোট","")}</div><p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("save","পণ্য সংরক্ষণ করুন")}`);
@@ -322,11 +380,11 @@ function settingsSheet(v){
   else if(v==="site"){openSheet(`${back}<h3 class="mb-3 text-lg font-bold">সাইট সেটিংস</h3><div class="space-y-3">${inp("s_name","দোকানের নাম")}${inp("s_tag","হেডারের ঠিকানা ট্যাগ")}${inp("s_ht","হিরো শিরোনাম")}${inp("s_hs","হিরো ছোট লেখা")}${inp("s_br","ক্যাটাগরি তালিকা (কমা দিয়ে আলাদা করুন)")}${inp("s_rg","বাজেট বাটন (নাম:সর্বনিম্ন-সর্বোচ্চ, কমা দিয়ে)")}${inp("s_lim","শুরুতে কয়টি পণ্য দেখাবে","","number")}${inp("s_ph","সার্চ বারের লেখা")}${inp("s_cl","ফিল্টার পিলের নাম (১মসহ ৫টি, কমা দিয়ে)")}${inp("s_bh","ক্যাটাগরি সেকশনের শিরোনাম")}${inp("s_uh","বাজেট সেকশনের শিরোনাম")}${inp("s_gt","পণ্য তালিকার শিরোনাম")}${sel("s_col","পণ্যের কলাম",[["1","১ কলাম"],["2","২ কলাম"]])}${inp("s_ac","প্রধান রং (বাটন, ব্যাজ)","","color")}</div>${btn("savesite","সংরক্ষণ করুন")}`);[["s_name","name"],["s_tag","tag"],["s_ht","ht"],["s_hs","hs"],["s_br","brands"],["s_lim","lim"],["s_rg","ranges"],["s_ph","ph"],["s_cl","cl"],["s_bh","bh"],["s_uh","uh"],["s_gt","gt"],["s_ac","ac"]].forEach(([i,k])=>$(i).value=SITE[k]);$("s_col").value=String(SITE.col)}
   else if(v==="contact")openSheet(`${back}<h3 class="mb-3 text-lg font-bold">যোগাযোগ সেটিংস</h3><div class="space-y-3">${inp("c_wa","হোয়াটসঅ্যাপ বিজনেস নম্বর (দেশ কোডসহ, + ছাড়া)",CFG.wa)}${inp("c_tel","ফোন নম্বর",CFG.tel)}${inp("c_email","ইমেইল",CFG.email)}${inp("c_addr","দোকানের ঠিকানা",CFG.addr)}</div>${btn("savecfg","সংরক্ষণ করুন")}`);
   else if(v==="pin")openSheet(`${back}<h3 class="mb-3 text-lg font-bold">পিন বদলান</h3>${inp("np","নতুন পিন (কমপক্ষে ৬ অক্ষর)","","password")}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("savepin","পিন সংরক্ষণ")}`);
-  else openSheet(`<h3 class="mb-3 text-lg font-bold">⚙️ অ্যাডমিন সেটিংস</h3><div class="space-y-2">${[["offer","🔥 অফার তৈরি ও ডিজাইন"],["hero","🖼️ হিরো ব্যানার (উপরের বড় ছবি)"],["story","📖 ব্র্যান্ড স্টোরি / পরিচিতি"],["slides","🎞️ স্লাইডার ব্যানার (একাধিক ছবি)"],["brand","🏷️ লোগো, ফন্ট ও সোশ্যাল"],["pages","📄 পেজ (নীতিমালা ইত্যাদি)"],["layout","↕️ সেকশন সাজানো"],["texts","✏️ সব লেখা ও সেকশন দেখানো/লুকানো"],["add","➕ নতুন পণ্য যোগ করুন"],["manage","📦 পণ্য, ছবি, সাইজ, রং ও স্টক ম্যানেজ"],["site","🎨 দোকান ও হোমপেজ সেটিংস"],["theme","🎨 সম্পূর্ণ ওয়েবসাইট কালার থিম"],["look","🖌️ কার্ড, ফন্ট ও লেআউট ডিজাইন"],["demo","🧪 ডেমো/নমুনা পণ্য নিয়ন্ত্রণ"],["backup","💾 ব্যাকআপ / রিস্টোর"],["contact","📞 যোগাযোগ সেটিংস"],["pin","🔑 পিন বদলান"]].filter(x=>!(API_OK&&x[0]==="pin")).map(x=>`<button data-s="${x[0]}" class="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-left font-semibold active:bg-gray-50">${x[1]}</button>`).join("")}</div>${btn("logout","লগআউট","border border-gray-300 text-gray-700")}`);
+  else openSheet(`<h3 class="mb-3 text-lg font-bold">⚙️ অ্যাডমিন সেটিংস</h3><div class="space-y-2">${[["orders","🧾 অর্ডার ও সিঙ্ক অবস্থা"],["integrations","🔗 MongoDB ও Google Sheets"],["offer","🔥 অফার তৈরি ও ডিজাইন"],["hero","🖼️ হিরো ব্যানার (উপরের বড় ছবি)"],["story","📖 ব্র্যান্ড স্টোরি / পরিচিতি"],["slides","🎞️ স্লাইডার ব্যানার (একাধিক ছবি)"],["brand","🏷️ লোগো, ফন্ট ও সোশ্যাল"],["pages","📄 পেজ (নীতিমালা ইত্যাদি)"],["layout","↕️ সেকশন সাজানো"],["texts","✏️ সব লেখা ও সেকশন দেখানো/লুকানো"],["add","➕ নতুন পণ্য যোগ করুন"],["manage","📦 পণ্য, ছবি, সাইজ, রং ও স্টক ম্যানেজ"],["site","🎨 দোকান ও হোমপেজ সেটিংস"],["theme","🎨 সম্পূর্ণ ওয়েবসাইট কালার থিম"],["look","🖌️ কার্ড, ফন্ট ও লেআউট ডিজাইন"],["demo","🧪 ডেমো/নমুনা পণ্য নিয়ন্ত্রণ"],["backup","💾 ব্যাকআপ / রিস্টোর"],["contact","📞 যোগাযোগ সেটিংস"],["pin","🔑 পিন বদলান"]].filter(x=>!(API_OK&&x[0]==="pin")).map(x=>`<button data-s="${x[0]}" class="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-left font-semibold active:bg-gray-50">${x[1]}</button>`).join("")}</div>${btn("logout","লগআউট","border border-gray-300 text-gray-700")}`);
 }
 function adminAct(t){
   const g=id=>(($(id)||{}).value||"").trim(),num=id=>parseInt(g(id),10)||0,err=m=>{const x=$("err");if(x)x.textContent=m};
-  if(t.dataset.adm!==undefined){settingsSheet();return}
+  if(t.dataset.adm!==undefined){settingsSheet();return}\n  if(t.dataset.sync){(async()=>{const id=t.dataset.sync;t.disabled=true;t.textContent="পাঠানো হচ্ছে…";try{const r=await fetch("/api/orders/"+encodeURIComponent(id)+"/sync",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin"});const j=await r.json();if(!r.ok)throw new Error(j.error||"সিঙ্ক ব্যর্থ");toast("Google Sheets-এ পাঠানো হয়েছে");ordersView()}catch(e){toast(e.message||"সিঙ্ক ব্যর্থ");t.disabled=false;t.textContent="আবার চেষ্টা করুন"}})();return}
   if(t.dataset.pa){const id=+t.dataset.pid,a=t.dataset.pa,s=PS[id]=PS[id]||{};
     if(a==="edit"){editProduct(id);return}
     if(a==="dup"){const p=byId(id);EXTRA.push({...p,id:Math.max(99,...EXTRA.map(x=>x.id))+1,m:p.m+" (কপি)"});lsSet("extra",EXTRA)}
