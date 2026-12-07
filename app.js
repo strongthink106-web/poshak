@@ -596,10 +596,10 @@ const tx=(k,d)=>TXTS[k]||d;
 function applyTxt(){document.querySelectorAll("[data-t]").forEach(el=>{if(el.dataset.d===undefined)el.dataset.d=el.textContent;el.textContent=TXTS[el.dataset.t]||el.dataset.d})}
 function applyVis(){for(const[k]of SECS)if($(k)&&VIS[k]!==undefined)$(k).classList.toggle("hidden",!!VIS[k]);if(String(HERO.on)==="0")$("hero").classList.add("hidden");if(typeof applySlides==="function")applySlides()}
 function applyHero(){const b=$("heroBox"),dk=lum(HERO.c1)<.55,ph=$("heroPh"),photo=!!HERO.img;
-  b.style.background=photo?'url("'+String(HERO.img).replace(/"/g,"%22")+'") center 38% / cover no-repeat':`radial-gradient(120% 120% at 100% 0%,${HERO.c1} 0,${HERO.c2} 100%)`;
+  b.style.setProperty("background",photo?'url("'+String(HERO.img).replace(/"/g,"%22")+'") center 38% / cover no-repeat':`radial-gradient(120% 120% at 100% 0%,${HERO.c1} 0,${HERO.c2} 100%)`,"important");
   $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
   const fg=photo||dk?"#fff":"#0f172a",g=$("heroGo"),o=$("heroOf");
-  $("heroT").style.color=fg;$("heroS").style.color=photo?"#fff":dk?"#cbd5e1":"#475569";$("heroL").style.color=photo?"#fff":dk?"#94a3b8":"#64748b";
+  $("heroT").style.setProperty("color",fg,"important");$("heroS").style.setProperty("color",photo?"#fff":dk?"#cbd5e1":"#475569","important");$("heroL").style.setProperty("color",photo?"#fff":dk?"#94a3b8":"#64748b","important");const hb=$("heroBrand");if(hb){hb.style.setProperty("background","transparent","important");hb.style.setProperty("border","0","important");hb.style.setProperty("padding","0","important");}
   g.style.setProperty("background-color",photo?"rgba(255,255,255,.14)":dk?"#fff":"var(--ac,#7f1d3f)","important");g.style.setProperty("color",photo?"#fff":dk?"#0f172a":"#fff","important");o.style.background=photo?"rgba(255,255,255,.12)":dk?"transparent":"#fff";o.style.color=fg;o.style.borderColor=photo?"rgba(255,255,255,.65)":dk?"rgba(255,255,255,.4)":"#d1d5db";
   if(photo){ph.classList.remove("has-custom-image");ph.innerHTML="";return}ph.classList.remove("has-custom-image");
   const pk=v=>/^\d+$/.test(String(v))?byId(+v):null,a=pk(HERO.p1)||P.find(x=>x.t==="panjabi")||P[0],c=pk(HERO.p2)||P.find(x=>x.t==="saree")||P[1]||a;
