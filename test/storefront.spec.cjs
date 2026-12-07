@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://images.pexels.com/**", route => route.abort());
   await page.route("**/api/state", route => route.fulfill({
     status: 200, contentType: "application/json", body: "{}"
   }));
@@ -16,7 +17,7 @@ test.beforeEach(async ({ page }) => {
     }
     return route.continue();
   });
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
 });
 
 test("Bengali and English search both return matching products", async ({ page }) => {
