@@ -2,7 +2,8 @@
 // রুট: GET /api/state · PUT /api/state · POST /api/login · POST /api/logout · GET /api/me
 //      POST /api/upload · GET /api/img/:id · GET /api/health
 import { getStore } from "@netlify/blobs";
-import { createHmac, createHash, timingSafeEqual, randomBytes, randomUUID } from "node:crypto";
+import { createHmac, createHash, timingSafeEqual, randomBytes, randomUUID, createSign } from "node:crypto";
+import { MongoClient } from "mongodb";
 
 export const config = { path: "/api/*" };
 
@@ -16,6 +17,55 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (s) => createHash("sha256").update(s).digest();
 const safeEq = (a, b) => timingSafeEqual(sha(String(a)), sha(String(b)));
 const SESSION_MS = 2 * 3600e3;
+let mongoClientPromise;
+async function mongoDb(){
+  const uri=env("MONGODB_URI");
+  if(!uri) throw new Error("MONGODB_URI not configured");
+  if(!mongoClientPromise) mongoClientPromise=new MongoClient(uri,{serverSelectionTimeoutMS:8000,maxPoolSize:5}).connect().catch(e=>{mongoClientPromise=null;throw e});
+  const client=await mongoClientPromise;
+  return client.db(env("MONGODB_DB")||"বসরভবন");
+}
+const orderId=()=> "BSB-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+randomBytes(3).toString("hex").toUpperCase();
+const b64u=o=>Buffer.from(typeof o==="string"?o:JSON.stringify(o)).toString("base64url");
+async function googleToken(){
+  const email=env("GOOGLE_CLIENT_EMAIL"),key=String(env("GOOGLE_PRIVATE_KEY")||"").replace(/\\n/g,"\n"),sheet=env("GOOGLE_SHEET_ID");
+  if(!email||!key||!sheet) throw new Error("Google Sheets credentials not configured");
+  const now=Math.floor(Date.now()/1000),head=b64u({alg:"RS256",typ:"JWT"}),claim=b64u({iss:email,scope:"https://www.googleapis.com/auth/spreadsheets",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
+  const unsigned=head+"."+claim,signer=createSign("RSA-SHA256");signer.update(unsigned);signer.end();
+  const assertion=unsigned+"."+signer.sign(key,"base64url");
+  const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.access_token)throw new Error(data.error_description||data.error||"Google token request failed");
+  return data.access_token;
+}
+async function sheetAppend(order){
+  const sheet=env("GOOGLE_SHEET_ID"),tab=env("GOOGLE_SHEET_TAB")||"Orders";
+  if(!sheet)throw new Error("GOOGLE_SHEET_ID not configured");
+  const token=await googleToken(),base="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(sheet)+"/values/";
+  const headers=["Order ID","Created At","Status","Customer Name","Phone","Delivery Area","District","Subdistrict","Area","Address","Items","Subtotal","Note","Sheet Sync"];
+  const h=await fetch(base+encodeURIComponent(tab+"!A1:N1"),{headers:{authorization:"Bearer "+token}});
+  if(!h.ok)throw new Error("Google Sheet tab unavailable ("+h.status+")");
+  const hv=await h.json();
+  if(!hv.values||!hv.values.length){
+    const put=await fetch(base+encodeURIComponent(tab+"!A1")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[headers]})});
+    if(!put.ok)throw new Error("Could not add sheet headers");
+  }
+  // Prevent duplicate rows if Sheets accepted an append but its response timed out.
+  const ids=await fetch(base+encodeURIComponent(tab+"!A2:A"),{headers:{authorization:"Bearer "+token}});
+  if(!ids.ok)throw new Error("Google Sheet order lookup failed ("+ids.status+")");
+  const idRows=(await ids.json()).values||[];
+  if(idRows.some(row=>String(row[0]||"")===order.orderId))return true;
+  const itemText=order.items.map(x=>x.name+" / "+(x.size||"-")+" / "+(x.color||"-")+" × "+x.quantity+" = "+x.lineTotal).join(" | ");
+  const row=[order.orderId,order.createdAt,order.status,order.customer.name,order.customer.phone,order.customer.deliveryArea,order.customer.district,order.customer.subdistrict,order.customer.area,order.customer.address,itemText,order.subtotal,order.customer.note||"", "SYNCED"];
+  const res=await fetch(base+encodeURIComponent(tab+"!A:N")+":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[row]})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||"Google Sheets append failed ("+res.status+")")}
+  return true;
+}
+async function syncOrderToSheet(db,order){
+  try{await sheetAppend(order);await db.collection("orders").updateOne({orderId:order.orderId},{$set:{"sheetSync.status":"synced","sheetSync.syncedAt":new Date().toISOString(),"sheetSync.lastError":null}});return {status:"synced"}}
+  catch(e){try{await db.collection("orders").updateOne({orderId:order.orderId},{$set:{"sheetSync.status":env("GOOGLE_SHEET_ID")?"pending":"not_configured","sheetSync.lastAttemptAt":new Date().toISOString(),"sheetSync.lastError":String(e.message).slice(0,300)}})}catch{}return {status:env("GOOGLE_SHEET_ID")?"pending":"not_configured",error:String(e.message).slice(0,180)}}
+}
+const cleanOrderCustomer=c=>({name:T(c?.name,100),phone:T(c?.phone,24),deliveryArea:T(c?.deliveryArea,40),district:T(c?.district,60),subdistrict:T(c?.subdistrict,80),area:T(c?.area,100),address:T(c?.address,500),note:TBODY(c?.note,500)});
 
 // ---------- সেশন: সার্ভারে সংরক্ষিত (লগআউটে সত্যিই বাতিল হয়) + HMAC-সই করা HttpOnly কুকি ----------
 const secret = () => {
@@ -97,11 +147,20 @@ function cleanProduct(p) {
   if (!m || price <= 0) return null;
   const col = typeof p.col === "string" && (HEX(p.col, "") || IMG(p.col)) ? p.col : "#6b7280";
   const o = Nn(p.o, 0, 1e8);
+  const sizes=SZ(p.sz).split(",").filter(Boolean), colors=CLR(p.clr).split(",").map(x=>x.slice(0,x.lastIndexOf(":")).trim()).filter(Boolean);
+  let vstk=null;
+  if(p.vstk&&typeof p.vstk==="object"&&!Array.isArray(p.vstk)){
+    vstk={};
+    for(const size of (sizes.length?sizes:["ফ্রি সাইজ"])) for(const color of (colors.length?colors:["ডিফল্ট"])){
+      const key=size+"::"+color, value=Number(p.vstk[key]);
+      vstk[key]=Number.isSafeInteger(value)?Math.min(1e6,Math.max(0,value)):0;
+    }
+  }
   return {
     id: p.id, b: T(p.b, 40) || "অন্যান্য", m, c: p.c === "sale" ? "sale" : "new", imp: !!p.imp, p: price, o: o > price ? o : 0,
     t: ART.includes(p.t) ? p.t : "tee", sz: SZ(p.sz), clr: CLR(p.clr), fab: T(p.fab, 80), fit: T(p.fit, 80), care: T(p.care, 200),
     stk: Math.floor(Nn(p.stk, -1, 1e6)), note: T(p.note, 600), cat: T(p.cat, 30), r: Nn(p.r, 0, 5), n: Nn(p.n, 0, 1e6), col,
-    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [],
+    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [], vstk,
   };
 }
 function cleanSite(s) {
@@ -110,7 +169,15 @@ function cleanSite(s) {
   for (const k of ["name", "tag", "ht", "hs", "brands", "ranges", "cl", "bh", "uh", "gt"]) if (k in s) o[k] = T(s[k], 400);
   for (const k of ["ar", "rad", "fs", "sh", "col", "lim", "deal"]) if (k in s) o[k] = String(T(String(s[k]), 120)).replace(/[^0-9a-zA-Z .,()%/#-]/g, "");
   for (const k of ["bg", "ac", "dbc"]) if (k in s) o[k] = HEX(s[k], "#ffffff");
+  if (s.story && typeof s.story === "object" && !Array.isArray(s.story)) {
+    o.story = { kicker:T(s.story.kicker,60), title:T(s.story.title,100), tag:T(s.story.tag,160), text:TBODY(s.story.text,700), img:IMG(s.story.img) ? s.story.img : "" };
+  }
   if (Array.isArray(s.hf)) o.hf = s.hf.map((x) => T(x, 12)).slice(0, 12);
+  if (s.palette && typeof s.palette === "object" && !Array.isArray(s.palette)) {
+    const d = { rose:"#9b3158", wine:"#68213e", paper:"#fff8f6", surface:"#fffdfc", blush:"#f7e4e9", line:"#efd5dc", ink:"#38252d", muted:"#826b73", gold:"#d9ad77" };
+    o.palette = {};
+    for (const k of Object.keys(d)) o.palette[k] = HEX(s.palette[k], d[k]);
+  }
   if (Array.isArray(s.order)) o.order = s.order.map((x) => T(x, 12)).slice(0, 12);
   if (Array.isArray(s.off)) o.off = s.off.map((x) => T(x, 12)).slice(0, 12);
   if ("font" in s) o.font = FONTS.includes(s.font) ? s.font : "";
@@ -180,9 +247,10 @@ function cleanState(b) {
   for (const [k, v] of Object.entries(obj(b.pst)).slice(0, 2000)) {
     if (/^\d{1,7}$/.test(k)) pst[k] = { s: !!obj(v).s, h: !!obj(v).h };
   }
+  const catalog=(Array.isArray(b.catalog)?b.catalog:[]).slice(0,1000).map(cleanProduct).filter(Boolean);
   const ord = [...new Set((Array.isArray(b.ord) ? b.ord : []).filter((x) => SECTIONS.includes(x)))];
   return {
-    extra,
+    extra, catalog,
     hide: (Array.isArray(b.hide) ? b.hide : []).filter((x) => Number.isInteger(x) && x >= 0 && x < 1e6).slice(0, 2000),
     pst, cfg: cleanCfg(b.cfg), site: cleanSite(b.site), ofr: cleanOfr(b.ofr), hero: cleanHero(b.hero), txt: cleanTxt(b.txt),
     vis: cleanVis(b.vis), slides: cleanSlides(b.slides), pages: cleanPages(b.pages), ord, demo: b.demo === "0" ? "0" : "1",
@@ -281,9 +349,78 @@ export default async (req, context) => {
       await getStore("shop-images").set(id, buf, { metadata: { type: "image/" + m[1] } });
       return J({ url: "/api/img/" + id });
     }
+
+    // --- Orders: MongoDB is the durable source; Google Sheets is a retryable mirror ---
+    if(path==="/api/integrations"&&method==="GET"){
+      if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
+      let mongoConnected=false,pendingOrders=0,totalOrders=0;
+      try{const db=await mongoDb();await db.command({ping:1});mongoConnected=true;const orders=db.collection("orders");[pendingOrders,totalOrders]=await Promise.all([orders.countDocuments({"sheetSync.status":{$in:["pending","not_configured"]}}),orders.countDocuments({})])}catch{}
+      const googleConfigured=!!(env("GOOGLE_CLIENT_EMAIL")&&env("GOOGLE_PRIVATE_KEY")&&env("GOOGLE_SHEET_ID"));
+      let googleConnected=false,googleError="";
+      if(googleConfigured){try{const token=await googleToken(),tab=env("GOOGLE_SHEET_TAB")||"Orders",url="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(env("GOOGLE_SHEET_ID"))+"/values/"+encodeURIComponent(tab+"!A1");const r=await fetch(url,{headers:{authorization:"Bearer "+token}});if(!r.ok)throw new Error("Google Sheets API ("+r.status+")");googleConnected=true}catch(e){googleError=String(e.message).slice(0,160)}}
+      return J({mongo:{configured:!!env("MONGODB_URI"),connected:mongoConnected,database:env("MONGODB_DB")||"বসরভবন",totalOrders,pendingOrders},googleSheets:{configured:googleConfigured,connected:googleConnected,spreadsheetConfigured:!!env("GOOGLE_SHEET_ID"),tab:env("GOOGLE_SHEET_TAB")||"Orders",error:googleError}});
+    }
+    if(path==="/api/orders"&&method==="POST"){
+      const body=await readJSON(req,30000),customer=cleanOrderCustomer(body?.customer);
+      if(!customer.name||!/^[0-9+() -]{10,20}$/.test(customer.phone)||!customer.deliveryArea||!customer.district||!customer.subdistrict||!customer.address)return J({error:"নাম, সঠিক মোবাইল ও সম্পূর্ণ ডেলিভারি ঠিকানা দিন"},400);
+      if(!Array.isArray(body.items)||!body.items.length||body.items.length>20)return J({error:"অর্ডারে পণ্য যোগ করুন"},400);
+      const state=(await getStore({name:"shop",consistency:"strong"}).get("state",{type:"json"}))||{};
+      const catalog=Array.isArray(state.catalog)?state.catalog:[];
+      if(!catalog.length)return J({error:"অ্যাডমিন প্যানেল থেকে পণ্যের ক্যাটালগ সার্ভারে সিঙ্ক করুন"},503);
+      const items=[];
+      for(const raw of body.items){
+        const id=Number(raw?.id),p=catalog.find(x=>x.id===id),quantity=Number(raw?.quantity),size=T(raw?.size,20),color=T(raw?.color,30);
+        if(!Number.isSafeInteger(quantity)||quantity<1||quantity>9)return J({error:"পরিমাণ ১ থেকে ৯-এর মধ্যে দিন"},400);
+        if(!p)return J({error:"একটি পণ্য আর পাওয়া যাচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন"},409);
+        const sizes=SZ(p.sz).split(",").filter(Boolean),colors=CLR(p.clr).split(",").map(x=>x.slice(0,x.lastIndexOf(":")).trim()).filter(Boolean);
+        if(sizes.length&&!sizes.includes(size))return J({error:"পণ্যের সাইজ সঠিক নয়"},400);
+        if(colors.length&&!colors.includes(color))return J({error:"পণ্যের রং সঠিক নয়"},400);
+        const key=(size||"ফ্রি সাইজ")+"::"+(color||"ডিফল্ট"),stock=p.vstk&&Object.prototype.hasOwnProperty.call(p.vstk,key)?Number(p.vstk[key]):Number(p.stk);
+        if(stock===0||(stock>0&&quantity>stock))return J({error:""+p.m+"-এর নির্বাচিত ভ্যারিয়েন্টে পর্যাপ্ত স্টক নেই"},409);
+        items.push({productId:id,name:p.m,category:p.b,size,color,quantity,unitPrice:p.p,lineTotal:p.p*quantity});
+      }
+      const subtotal=items.reduce((n,x)=>n+x.lineTotal,0),db=await mongoDb(),orders=db.collection("orders");
+      await orders.createIndex({orderId:1},{unique:true});await orders.createIndex({createdAt:-1});
+      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",deliveryStatus:"confirmed",source:"বসরভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
+      await orders.insertOne(order);
+      const sheet=await syncOrderToSheet(db,order);
+      return J({ok:true,confirmed:true,orderId:order.orderId,status:"confirmed",sheetSync:sheet.status,message:"অর্ডার নিশ্চিত হয়েছে",warning:sheet.status==="synced"?"": "অর্ডার MongoDB-তে নিরাপদে সংরক্ষিত; Google Sheets-এ পাঠানো বাকি আছে"});
+    }
+    if(path==="/api/orders"&&method==="GET"){
+      if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
+      const db=await mongoDb(),limit=Math.min(200,Math.max(1,Number(url.searchParams.get("limit"))||100));
+      const rows=await db.collection("orders").find({}).sort({createdAt:-1}).limit(limit).toArray();
+      return J({ok:true,orders:rows.map(({_id,...x})=>x)});
+    }
+    const statusMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/status$/);
+    if(statusMatch&&method==="POST"){
+      if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
+      const body=await bodyOf(req),allowed=["confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
+      if(!allowed.includes(status))return J({error:"অবৈধ ডেলিভারি স্ট্যাটাস"},400);
+      const db=await mongoDb(),result=await db.collection("orders").updateOne({orderId:statusMatch[1]},{$set:{deliveryStatus:status,updatedAt:new Date().toISOString()}});
+      if(!result.matchedCount)return J({error:"অর্ডার পাওয়া যায়নি"},404);
+      return J({ok:true,orderId:statusMatch[1],deliveryStatus:status});
+    }
+    if(path==="/api/orders/sync-pending"&&method==="POST"){
+      if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
+      const db=await mongoDb(),orders=db.collection("orders");
+      const pending=await orders.find({"sheetSync.status":{$in:["pending","not_configured"]}}).sort({createdAt:1}).limit(50).toArray();
+      let synced=0,failed=0;
+      for(const order of pending){const result=await syncOrderToSheet(db,order);if(result.status==="synced")synced++;else failed++}
+      return J({ok:true,checked:pending.length,synced,failed});
+    }
+    const syncMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/sync$/);
+    if(syncMatch&&method==="POST"){
+      if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
+      const db=await mongoDb(),order=await db.collection("orders").findOne({orderId:syncMatch[1]});
+      if(!order)return J({error:"অর্ডার পাওয়া যায়নি"},404);
+      const result=await syncOrderToSheet(db,order);
+      return J({ok:result.status==="synced",sheetSync:result.status,error:result.error||null},result.status==="synced"?200:503);
+    }
     return J({ error: "not found" }, 404);
   } catch (e) {
     if (e && e.status) return J({ error: e.message }, e.status);
+    if (e && e.message === "MONGODB_URI not configured") return J({ error: "MongoDB Atlas সংযোগ সেট করা নেই" }, 503);
     console.error("api error:", e && e.message);
     return J({ error: "সার্ভারে সমস্যা" }, 500);
   }

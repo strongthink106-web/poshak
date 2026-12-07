@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#fbf6ef">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%91%97%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Poshak – পোশাকের শোরুম</title>
+<title>বসরভবন – পোশাকের শোরুম</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
 <header class="poshak-topbar sticky z-20" style="top:env(safe-area-inset-top,0px)">
  <div class="poshak-topbar-inner">
   <button id="menuToggle" class="topbar-icon" type="button" aria-label="মেনু খুলুন">☰</button>
-  <div class="brand-lockup"><div id="shopName" class="select-none">Poshak</div><span id="shopTag">যমুনা ফিউচার পার্ক</span></div>
+  <div class="brand-lockup"><div id="shopName" class="select-none">বসরভবন</div><span id="shopTag">যমুনা ফিউচার পার্ক</span></div>
   <div class="topbar-actions"><button id="searchToggle" class="topbar-icon" type="button" aria-label="পণ্য খুঁজুন">⌕</button><button id="admBadge" class="hidden admin-mini" type="button" aria-label="অ্যাডমিন সেটিংস">⚙</button></div>
  </div>
 </header>
@@ -35,6 +35,7 @@
   <button type="button" data-menu="filter">☷ <span>ক্যাটাগরি ও ফিল্টার</span></button>
   <button type="button" data-menu="location">⌖ <span>শোরুম ও লোকেশন</span></button>
   <button type="button" data-menu="contact">✆ <span>যোগাযোগ</span></button>
+  <button type="button" data-menu="last-order">🧾 <span>আমার অর্ডার কনফার্মেশন</span></button>
   <button type="button" data-menu="admin">⚙ <span>অ্যাডমিন প্যানেল</span></button>
  </aside>
 </div>
@@ -58,14 +59,22 @@
 
 <section id="slider" class="hidden px-4 pt-3"><div id="slides" class="hs flex snap-x snap-mandatory overflow-x-auto rounded-3xl" role="region" aria-label="প্রচার ব্যানার"></div><div id="dots" class="mt-2 flex items-center justify-center gap-1.5"></div></section>
 
-<section id="hero" class="px-4 pt-3"><div id="heroBox" class="relative overflow-hidden rounded-3xl p-5" style="min-height:250px;background:linear-gradient(115deg,#fbf2e5 0%,#f8ead5 56%,#e7cfaa 100%)">
- <div class="relative z-[1] max-w-[58%]"><div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest text-slate-500">FASHION COLLECTION</div><h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1><p id="heroS" class="mt-1 text-sm text-slate-600"></p>
- <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white">পণ্য দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold">🔥 অফার</button></div></div>
- <div id="heroPh" class="pointer-events-none absolute -right-1 bottom-2 flex h-[82%] w-[46%] items-end justify-end"></div></div></section>
+<section id="hero" class="px-4 pt-3">
+ <div id="heroBox" class="relative overflow-hidden rounded-3xl p-5">
+   <div class="hero-copy">
+   <div class="hero-brandline"><span id="heroBrand">বসরভবন</span><span class="hero-brand-divider">♥</span><span>ভালোবাসার পছন্দ</span></div>
+   <div id="heroL" data-t="hero.lbl" class="text-xs font-bold tracking-widest">ভালোবাসা দিয়ে বেছে নিন</div>
+   <h1 id="heroT" class="mt-1 text-2xl font-bold leading-tight"></h1>
+   <p id="heroS" class="mt-1 text-sm"></p>
+   <div class="mt-4 flex flex-wrap gap-2"><button id="heroGo" data-t="hero.b1" class="rounded-xl px-4 py-2.5 text-sm font-semibold">কালেকশন দেখুন</button><button id="heroOf" data-t="hero.b2" class="rounded-xl border px-4 py-2.5 text-sm font-semibold">♥ বিশেষ অফার</button></div>
+  </div>
+  <div id="heroPh" class="pointer-events-none absolute bottom-2 right-1 flex h-[62%] w-[20%] items-end justify-end"></div>
+ </div>
+</section>
 
 <section id="brandStory" class="brand-story">
  <div id="brandStoryVisual" class="brand-story-visual" aria-hidden="true"></div>
- <div class="brand-story-copy"><span class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">আমাদের শোরুম</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p><div id="storyDots" class="story-dots" aria-label="পরিচিতি স্লাইড নির্বাচন"></div></div>
+ <div class="brand-story-copy"><span id="storyKicker" class="brand-story-kicker">WELCOME TO OUR STORE</span><h2 id="storyName">আমাদের শোরুম</h2><p id="storyTag">আপনার পছন্দের পোশাক, আপনার নিজস্ব স্টাইল।</p><p id="storyText">নতুন কালেকশন, মানসম্মত পণ্য এবং সহজ অর্ডার—সব এক জায়গায়।</p><div id="storyDots" class="story-dots" aria-label="পরিচিতি স্লাইড নির্বাচন"></div></div>
 </section>
 
 <section id="trust" class="px-4 pt-3"><div class="tr hs"><span data-t="trust.1">মানসম্মত কাপড়</span><span data-t="trust.2">সাইজ এক্সচেঞ্জ (শর্ত দোকানে)</span><span data-t="trust.3">শোরুমে দেখে কিনুন</span><span data-t="trust.4">দ্রুত রেসপন্স</span></div></section>

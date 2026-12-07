@@ -1,12 +1,13 @@
 {
-  "name": "super-mobile-shop",
+  "name": "bosorbhobon-store",
   "version": "1.0.0",
   "private": true,
-  "description": "Premium mobile showroom \u2013 static front-end + Netlify Functions/Blobs backend",
+  "description": "বসরভবন storefront — Netlify Functions and MongoDB order backend",
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0"
+    "@netlify/blobs": "^8.1.0",
+    "mongodb": "^6.21.0"
   }
 }
