@@ -234,3 +234,19 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
 .poshak-default-banner.is-colors .slide-color-track{position:absolute;inset:0}
 .poshak-default-banner.is-colors .slide-color-track img{opacity:.95}
 @media(max-width:480px){#slides .slide-color-hint{font-size:8px;top:7px;right:7px}}
+
+/* Product stock display modes only. */
+.stock-card.stock-mode-one-stock,.stock-card.stock-mode-double-banner,.stock-card.stock-mode-color-slider{grid-column:1/-1}
+.stock-card.stock-mode-one-stock .aspect-square{aspect-ratio:16/9;max-height:390px}
+.stock-card.stock-mode-double-banner .aspect-square{aspect-ratio:16/8;max-height:330px;padding:8px}
+.stock-double-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;height:100%}
+.stock-double-media img{width:100%;height:100%;min-width:0;object-fit:cover;border-radius:10px;background:#f3eee6}
+.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:16/9;max-height:390px;padding:0;overflow:hidden}
+.stock-color-media{position:absolute;inset:0;background:#f3eee6}
+.stock-color-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.stock-color-track::-webkit-scrollbar{display:none}
+.stock-color-slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;display:grid;place-items:center}
+.stock-color-slide img{width:100%;height:100%;object-fit:contain}
+.stock-color-media>span{position:absolute;right:9px;bottom:9px;padding:5px 9px;border-radius:999px;background:#35291fbd;color:#fff;font-size:10px;pointer-events:none}
+.stock-card.stock-mode-one-stock .cf-btn,.stock-card.stock-mode-double-banner .cf-btn,.stock-card.stock-mode-color-slider .cf-btn{font-size:14px;padding:12px}
+@media(max-width:480px){.stock-card.stock-mode-one-stock .aspect-square,.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:4/3}.stock-card.stock-mode-double-banner .aspect-square{aspect-ratio:4/3}.stock-double-media{gap:4px}}
