@@ -50,6 +50,11 @@ async function sheetAppend(order){
     const put=await fetch(base+encodeURIComponent(tab+"!A1")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[headers]})});
     if(!put.ok)throw new Error("Could not add sheet headers");
   }
+  // Prevent duplicate rows if Sheets accepted an append but its response timed out.
+  const ids=await fetch(base+encodeURIComponent(tab+"!A2:A"),{headers:{authorization:"Bearer "+token}});
+  if(!ids.ok)throw new Error("Google Sheet order lookup failed ("+ids.status+")");
+  const idRows=(await ids.json()).values||[];
+  if(idRows.some(row=>String(row[0]||"")===order.orderId))return true;
   const itemText=order.items.map(x=>x.name+" / "+(x.size||"-")+" / "+(x.color||"-")+" × "+x.quantity+" = "+x.lineTotal).join(" | ");
   const row=[order.orderId,order.createdAt,order.status,order.customer.name,order.customer.phone,order.customer.deliveryArea,order.customer.district,order.customer.subdistrict,order.customer.area,order.customer.address,itemText,order.subtotal,order.customer.note||"", "SYNCED"];
   const res=await fetch(base+encodeURIComponent(tab+"!A:N")+":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[row]})});
@@ -348,9 +353,12 @@ export default async (req, context) => {
     // --- Orders: MongoDB is the durable source; Google Sheets is a retryable mirror ---
     if(path==="/api/integrations"&&method==="GET"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
-      let mongoConnected=false;
-      try{const db=await mongoDb();await db.command({ping:1});mongoConnected=true}catch{}
-      return J({mongo:{configured:!!env("MONGODB_URI"),connected:mongoConnected,database:env("MONGODB_DB")||"poshak_store"},googleSheets:{configured:!!(env("GOOGLE_CLIENT_EMAIL")&&env("GOOGLE_PRIVATE_KEY")&&env("GOOGLE_SHEET_ID")),spreadsheetConfigured:!!env("GOOGLE_SHEET_ID"),tab:env("GOOGLE_SHEET_TAB")||"Orders"}});
+      let mongoConnected=false,pendingOrders=0,totalOrders=0;
+      try{const db=await mongoDb();await db.command({ping:1});mongoConnected=true;const orders=db.collection("orders");[pendingOrders,totalOrders]=await Promise.all([orders.countDocuments({"sheetSync.status":{$in:["pending","not_configured"]}}),orders.countDocuments({})])}catch{}
+      const googleConfigured=!!(env("GOOGLE_CLIENT_EMAIL")&&env("GOOGLE_PRIVATE_KEY")&&env("GOOGLE_SHEET_ID"));
+      let googleConnected=false,googleError="";
+      if(googleConfigured){try{const token=await googleToken(),tab=env("GOOGLE_SHEET_TAB")||"Orders",url="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(env("GOOGLE_SHEET_ID"))+"/values/"+encodeURIComponent(tab+"!A1");const r=await fetch(url,{headers:{authorization:"Bearer "+token}});if(!r.ok)throw new Error("Google Sheets API ("+r.status+")");googleConnected=true}catch(e){googleError=String(e.message).slice(0,160)}}
+      return J({mongo:{configured:!!env("MONGODB_URI"),connected:mongoConnected,database:env("MONGODB_DB")||"poshak_store",totalOrders,pendingOrders},googleSheets:{configured:googleConfigured,connected:googleConnected,spreadsheetConfigured:!!env("GOOGLE_SHEET_ID"),tab:env("GOOGLE_SHEET_TAB")||"Orders",error:googleError}});
     }
     if(path==="/api/orders"&&method==="POST"){
       const body=await readJSON(req,30000),customer=cleanOrderCustomer(body?.customer);
@@ -383,6 +391,14 @@ export default async (req, context) => {
       const db=await mongoDb(),limit=Math.min(200,Math.max(1,Number(url.searchParams.get("limit"))||100));
       const rows=await db.collection("orders").find({}).sort({createdAt:-1}).limit(limit).toArray();
       return J({ok:true,orders:rows.map(({_id,...x})=>x)});
+    }
+    if(path==="/api/orders/sync-pending"&&method==="POST"){
+      if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
+      const db=await mongoDb(),orders=db.collection("orders");
+      const pending=await orders.find({"sheetSync.status":{$in:["pending","not_configured"]}}).sort({createdAt:1}).limit(50).toArray();
+      let synced=0,failed=0;
+      for(const order of pending){const result=await syncOrderToSheet(db,order);if(result.status==="synced")synced++;else failed++}
+      return J({ok:true,checked:pending.length,synced,failed});
     }
     const syncMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/sync$/);
     if(syncMatch&&method==="POST"){
