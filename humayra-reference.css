@@ -400,7 +400,7 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
 .stock-card .mt-auto > .flex.items-center > span{flex:0 0 auto!important;white-space:nowrap!important}
 .stock-card .mt-auto > .flex.items-center > div:last-child{
   flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
-  margin-left:auto!important;white-space:nowrap!important;
+  margin-left:0!important;white-space:nowrap!important;
   overflow:visible!important;text-overflow:clip!important;
   font-size:clamp(13px,3.8vw,16px)!important;line-height:1.45!important;
   font-weight:800!important;font-variant-numeric:tabular-nums!important;
