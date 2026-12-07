@@ -1392,3 +1392,8 @@ main.poshak-shell{width:100%!important;max-width:none!important;min-width:0!impo
  #heroT{font-size:18px!important}
  #heroS{font-size:9px!important}
 }
+
+/* Override every earlier hero-copy sizing rule with the same ID-level specificity. */
+#heroBox>.hero-copy{position:absolute!important;left:clamp(16px,4vw,54px)!important;top:50%!important;transform:translateY(-50%)!important;width:min(48%,560px)!important;max-width:min(48%,560px)!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;text-align:left!important}
+@media(max-width:520px){#heroBox>.hero-copy{left:14px!important;width:58%!important;max-width:58%!important}}
+@media(max-width:360px){#heroBox>.hero-copy{left:11px!important;width:61%!important;max-width:61%!important}}
