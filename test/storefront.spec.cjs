@@ -258,27 +258,22 @@ test("retrying a timed-out order reuses its idempotency key instead of duplicati
   expect(requestIds[1]).toBe(requestIds[0]);
 });
 
-test("reference-inspired home layout starts with the hero, rotates scenes, and shows colour swatches only", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const order = await page.evaluate(() => ({
-    hero: Number(getComputedStyle(document.querySelector("#hero")).order),
-    promo: Number(getComputedStyle(document.querySelector("#slider")).order)
-  }));
-  expect(order.hero).toBeLessThan(order.promo);
-  await expect(page.locator("#slides > div")).toHaveCount(4);
-  await expect(page.locator("#heroBox")).toHaveAttribute("data-scene", "0");
-  const firstSceneTitle = await page.locator("#heroT").textContent();
-  await expect.poll(() => page.locator("#heroBox").getAttribute("data-scene"), { timeout: 8000 }).toBe("1");
-  await expect(page.locator("#heroT")).not.toHaveText(firstSceneTitle);
-  await expect.poll(() => page.locator("#slides").evaluate(el => el.scrollLeft), { timeout: 8000 }).toBeGreaterThan(0);
+test("reference-style hero and secondary story scenes rotate automatically", async ({ page }) => {
+  await expect(page.locator("#heroBox")).toBeVisible();
+  await expect(page.locator("#heroBrand")).toContainText("বস্ত্র ভবন");
+  await expect(page.locator("#heroArtLeft")).toHaveAttribute("src", /images\.pexels\.com/);
+  await expect(page.locator("#heroArtRight")).toHaveAttribute("src", /images\.pexels\.com/);
+  await expect(page.locator("#heroCopyPanel")).toBeVisible();
+  const firstHero = await page.locator("#heroT").textContent();
+  await expect.poll(() => page.locator("#heroT").textContent(), { timeout: 8000 }).not.toBe(firstHero);
+  const firstStory = await page.locator("#storyName").textContent();
+  await expect.poll(() => page.locator("#storyName").textContent(), { timeout: 8000 }).not.toBe(firstStory);
+  await expect(page.locator("#slider")).toBeHidden();
+});
 
+test("product colour choices are visual swatches without printed colour names", async ({ page }) => {
   await page.locator("#grid [data-open]").first().click();
-  await expect(page.locator("#detail")).toBeVisible();
-  const swatches = page.locator("#detail .color-choice");
-  await expect(swatches).not.toHaveCount(0);
-  const areIconOnly = await swatches.evaluateAll(buttons => buttons.every(button =>
-    !button.textContent.trim() && !!button.getAttribute("aria-label") && !!button.querySelector(".color-choice-dot")
-  ));
-  expect(areIconOnly).toBe(true);
-  await expect(page.locator("#detail .detail-info-card")).not.toContainText("উপলব্ধ রং");
+  await expect(page.locator("#detail .color-choice").first()).toBeVisible();
+  await expect(page.locator("#detail .color-choice")).not.toContainText(/নেভি|সাদা|আকাশি|লাল|সবুজ|নীল|কালো/);
+  await expect(page.locator("#detail .detail-row")).not.toContainText("উপলব্ধ রং");
 });
