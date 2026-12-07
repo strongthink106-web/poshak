@@ -166,3 +166,24 @@ test("formatted phone and WhatsApp numbers are normalized before customer action
   await expect.poll(() => page.evaluate(() => window.__openedContactUrl))
     .toBe("https://wa.me/8801712345678");
 });
+
+test("bottom navigation always retains all six original actions", async ({ page }) => {
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ cfg: { tel: "", wa: "" } })
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("nav [data-n]")).toHaveCount(6);
+  await expect(page.locator('nav [data-n="home"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="search"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="fav"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="cart"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="wa"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="call"]')).toBeVisible();
+});
+
+test("customer side menu does not expose the admin login entry", async ({ page }) => {
+  await page.locator("#menuToggle").click();
+  await expect(page.locator("#siteMenu")).not.toContainText("অ্যাডমিন প্যানেল");
+  await expect(page.locator("#siteMenu [data-menu]")).toHaveCount(6);
+});
