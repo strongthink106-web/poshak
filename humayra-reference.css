@@ -294,3 +294,38 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
 .collection-item .card{height:100%!important;width:100%!important}
 .stock-preview-item.stock-preview-mode-one-stock,.stock-preview-item.stock-preview-mode-double-banner,.stock-preview-item.stock-preview-mode-color-slider{flex-basis:min(88vw,360px)!important;width:min(88vw,360px)!important;min-width:min(88vw,360px)!important}
 @media(max-width:480px){.stock-card.stock-mode-one-stock .aspect-square,.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:4/3!important}.stock-card.stock-mode-double-banner .aspect-square{aspect-ratio:4/3!important}.stock-double-media{gap:4px!important}.stock-double-photo{border-radius:7px!important}}
+
+
+/* Brand-led rotating hero artwork, modeled on the supplied mobile storefront recording. */
+#hero{order:1!important}
+#heroBox{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;border:1px solid var(--pd-line,#eadcc6)!important;border-radius:22px!important;overflow:hidden!important;background:#fffdf8!important;box-shadow:0 12px 28px rgba(90,62,30,.07)!important}
+#heroArtwork{position:relative!important;display:grid!important;grid-template-columns:23% 54% 23%!important;min-height:210px!important;height:clamp(205px,42vw,330px)!important;overflow:hidden!important;background:linear-gradient(120deg,#e8d4b7,#fff3df 52%,#e6d8c4)!important;isolation:isolate}
+.hero-art-photo{position:relative!important;min-width:0!important;overflow:hidden!important}
+.hero-art-photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 28%!important;filter:saturate(.94)!important}
+.hero-art-left:after,.hero-art-right:after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,transparent,rgba(255,247,233,.25))!important}
+.hero-art-center{position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;padding:14px 5px 25px!important;text-align:center!important;background:linear-gradient(90deg,rgba(255,247,232,.9),rgba(255,250,240,.97),rgba(255,247,232,.9))!important}
+.hero-art-spark{font-size:22px!important;line-height:1!important;color:#ae782d!important}
+.hero-art-brand{font-family:"Hind Siliguri",sans-serif!important;font-size:clamp(17px,3vw,30px)!important;line-height:1.25!important;font-weight:900!important;color:#4a2e1c!important;overflow-wrap:anywhere!important}
+.hero-art-en{font-size:clamp(7px,1.3vw,11px)!important;letter-spacing:.2em!important;font-weight:800!important;color:#a36d3e!important}
+.hero-art-scene{font-size:clamp(10px,1.7vw,15px)!important;font-weight:900!important;color:#6d4829!important}
+.hero-art-thumbs{display:flex!important;justify-content:center!important;gap:5px!important;width:100%!important;margin-top:5px!important}
+.hero-art-thumbs span{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;gap:2px!important;font-size:9px!important;font-weight:800!important;color:#694b32!important}
+.hero-art-thumbs img{width:100%!important;height:38px!important;object-fit:cover!important;border:1px solid #d9c4a8!important;border-radius:7px!important}
+.hero-art-promise{margin-top:3px!important;padding:4px 8px!important;border-radius:99px!important;background:#563a25!important;color:#fff1d8!important;font-size:6px!important;letter-spacing:.07em!important;white-space:nowrap!important}
+.hero-art-caption{position:absolute!important;z-index:3!important;left:0!important;right:0!important;bottom:0!important;padding:7px 10px!important;background:rgba(66,43,27,.88)!important;color:#fff2dc!important;text-align:center!important;font-size:clamp(9px,1.5vw,12px)!important;font-weight:700!important}
+#heroSceneDots{position:absolute!important;z-index:5!important;top:10px!important;right:11px!important;display:flex!important;gap:6px!important}
+#heroSceneDots button{width:9px!important;height:9px!important;padding:0!important;border:1px solid #98652d!important;border-radius:50%!important;background:rgba(255,255,255,.9)!important}
+#heroSceneDots button[aria-current="true"]{width:25px!important;border-radius:99px!important;background:#b77a2d!important}
+#heroBox>.hero-copy{width:100%!important;max-width:none!important;padding:20px 18px 22px!important;text-align:center!important}
+#heroBox .hero-brandline{display:none!important}
+#heroPh{display:none!important}
+#heroBox:before,#heroBox:after{display:none!important}
+@media(max-width:480px){
+ #heroArtwork{min-height:198px!important;height:clamp(198px,64vw,245px)!important;grid-template-columns:22% 56% 22%!important}
+ .hero-art-center{padding:10px 3px 24px!important;gap:4px!important}
+ .hero-art-thumbs img{height:31px!important}
+ .hero-art-promise{font-size:5px!important;padding:3px 5px!important}
+ .hero-art-brand{font-size:clamp(15px,5vw,21px)!important}
+ #heroBox>.hero-copy{padding:17px 12px 19px!important}
+}
+@media(prefers-reduced-motion:reduce){#heroArtwork *{transition:none!important}}
