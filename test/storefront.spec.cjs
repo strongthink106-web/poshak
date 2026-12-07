@@ -57,7 +57,7 @@ test("all product and content grids render in two columns", async ({ page }) => 
   const whyColumns = await page.locator("#why>.space-y-3").evaluate(countColumns);
   expect(whyColumns).toBe(2);
   const trustColumns = await page.locator("#trust .tr").evaluate(countColumns);
-  expect(trustColumns).toBe(2);
+  expect(trustColumns).toBe(4);
   const offerColumns = await page.locator("#why").evaluate(() => {
     const probe = document.createElement("div");
     probe.className = "grid grid-cols-3";
@@ -72,7 +72,7 @@ test("all product and content grids render in two columns", async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.locator("#grid").evaluate(countColumns)).toBe(2);
   expect(await page.locator("#why>.space-y-3").evaluate(countColumns)).toBe(2);
-  expect(await page.locator("#trust .tr").evaluate(countColumns)).toBe(2);
+  expect(await page.locator("#trust .tr").evaluate(countColumns)).toBe(4);
 });
 
 test("customer sees a helpful order receipt and must press OK to dismiss it", async ({ page }) => {
@@ -256,4 +256,29 @@ test("retrying a timed-out order reuses its idempotency key instead of duplicati
   expect(calls).toBe(2);
   expect(requestIds[0]).toMatch(/^[0-9a-f-]{36}$/i);
   expect(requestIds[1]).toBe(requestIds[0]);
+});
+
+test("reference-inspired home layout starts with the hero, rotates scenes, and shows colour swatches only", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const order = await page.evaluate(() => ({
+    hero: Number(getComputedStyle(document.querySelector("#hero")).order),
+    promo: Number(getComputedStyle(document.querySelector("#slider")).order)
+  }));
+  expect(order.hero).toBeLessThan(order.promo);
+  await expect(page.locator("#slides > div")).toHaveCount(4);
+  await expect(page.locator("#heroBox")).toHaveAttribute("data-scene", "0");
+  const firstSceneTitle = await page.locator("#heroT").textContent();
+  await expect.poll(() => page.locator("#heroBox").getAttribute("data-scene"), { timeout: 8000 }).toBe("1");
+  await expect(page.locator("#heroT")).not.toHaveText(firstSceneTitle);
+  await expect.poll(() => page.locator("#slides").evaluate(el => el.scrollLeft), { timeout: 8000 }).toBeGreaterThan(0);
+
+  await page.locator("#grid [data-open]").first().click();
+  await expect(page.locator("#detail")).toBeVisible();
+  const swatches = page.locator("#detail .color-choice");
+  await expect(swatches).not.toHaveCount(0);
+  const areIconOnly = await swatches.evaluateAll(buttons => buttons.every(button =>
+    !button.textContent.trim() && !!button.getAttribute("aria-label") && !!button.querySelector(".color-choice-dot")
+  ));
+  expect(areIconOnly).toBe(true);
+  await expect(page.locator("#detail .detail-info-card")).not.toContainText("উপলব্ধ রং");
 });
