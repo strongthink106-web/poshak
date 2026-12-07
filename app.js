@@ -229,8 +229,8 @@ $("nav").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;
   if(n==="search"){hideDetail();$("filters").classList.add("search-mode");$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}
   if(n==="fav"){hideDetail();S.fav=!S.fav;S.open=false;render();$("gridSec").scrollIntoView({behavior:"smooth"});toast(S.fav?"আমার পছন্দ দেখানো হচ্ছে":"সব পণ্য দেখানো হচ্ছে")}
   if(n==="cart")cartSheet();
-  if(n==="wa"){if(/^\d{7,15}$/.test(String(CFG.wa||"")))window.open("https://wa.me/"+CFG.wa,"_blank","noopener,noreferrer");else contactSheet()}
-  if(n==="call"){if(/^\+?[0-9 -]{7,18}$/.test(String(CFG.tel||"")))location.href="tel:"+CFG.tel;else contactSheet()}
+  if(n==="wa"){const number=String(CFG.wa||"").replace(/\D/g,"");if(/^\d{7,15}$/.test(number))window.open("https://wa.me/"+number,"_blank","noopener,noreferrer");else contactSheet()}
+  if(n==="call"){const number=String(CFG.tel||"").replace(/[^\d+]/g,"");if(/^\+?\d{7,18}$/.test(number))location.href="tel:"+number;else contactSheet()}
   if(n==="contact")contactSheet();if(n==="settings")settingsSheet()};
 
 /* ---------- পণ্যের বিস্তারিত পেজ ---------- */
@@ -583,7 +583,7 @@ function applyStoryCarousel(){storyDeck=buildStoryDeck();if(storyIndex>=storyDec
 $("storyDots").onclick=e=>{const b=e.target.closest("[data-story]");if(b)paintStorySlide(Number(b.dataset.story))};
 setInterval(()=>{if(document.hidden||$("brandStory").classList.contains("hidden")||!storyDeck.length)return;paintStorySlide(storyIndex+1)},4800);
 function homeUI(){
-  if(SITE.ht==="পছন্দের পোশাক, সাশ্রয়ী দামে")SITE.ht="প্রিয় মানুষের জন্য, ভালোবাসায় বেছে নেওয়া পোশাক";if(SITE.hs==="পুরুষ, মহিলা ও শিশুদের নতুন কালেকশন এক জায়গায়।")SITE.hs="একসঙ্গে শপিংয়ের আনন্দ, প্রিয়জনের জন্য বিশেষ কিছু বেছে নেওয়ার মুহূর্ত।";$("demoBar").classList.toggle("hidden",DEMO!=="1");$("heroBrand").innerHTML=brandMarkup();$("heroT").textContent=SITE.ht;$("heroS").textContent=SITE.hs;
+  if(SITE.ht==="পছন্দের পোশাক, সাশ্রয়ী দামে")SITE.ht="প্রিয় মানুষের জন্য, ভালোবাসায় বেছে নেওয়া পোশাক";if(SITE.hs==="পুরুষ, মহিলা ও শিশুদের নতুন কালেকশন এক জায়গায়।")SITE.hs="একসঙ্গে শপিংয়ের আনন্দ, প্রিয়জনের জন্য বিশেষ কিছু বেছে নেওয়ার মুহূর্ত।";$("demoBar").classList.toggle("hidden",!ADM||DEMO!=="1");$("heroBrand").innerHTML=brandMarkup();$("heroT").textContent=SITE.ht;$("heroS").textContent=SITE.hs;
   applyHero();applyTxt();applyVis();applySlides();applyFooter();applyCats();
   const act=S.q||S.b||S.cat||S.c!=="all"||S.deal||S.min>0||S.max<Infinity;$("rows").classList.toggle("hidden",!!act||!P.length||!!VIS.rows);
   const groups=[...new Set(P.map(p=>p.b))].map(b=>({b,items:P.filter(p=>p.b===b)})).filter(g=>g.items.length>1);
