@@ -267,24 +267,12 @@ test("Humayra reference stylesheet is included in the published site and loaded 
   expect(stylesheets.at(-1)).toBe("/humayra-reference.css");
 });
 
-test("hero slideshow has four selectable scenes and advances automatically", async ({ page }) => {
-  const dots = page.locator("#heroSceneDots [data-hero-scene]");
-  await expect(dots).toHaveCount(4);
-  await dots.nth(3).click();
-  await expect(dots.nth(3)).toHaveAttribute("aria-pressed", "true");
-  const selectedImage = await page.locator("#heroArtwork .hero-art-left img").getAttribute("src");
-  await expect(page.locator("#heroArtwork .hero-art-brand")).toContainText("বস্ত্র ভবন");
-  await page.waitForTimeout(5300);
-  const nextImage = await page.locator("#heroArtwork .hero-art-left img").getAttribute("src");
-  expect(nextImage).not.toBe(selectedImage);
-});
-
-test("hero uses one full-background image with readable copy integrated over the artwork", async ({ page }) => {
-  await expect(page.locator("#heroArtwork .hero-art-background > img")).toHaveCount(1);
-  await expect(page.locator("#heroArtwork .hero-art-side, #heroArtwork .hero-art-thumbs")).toHaveCount(0);
+test("hero banner keeps the original centered copy layout and legacy product image area", async ({ page }) => {
+  await expect(page.locator("#heroArtwork, #heroSceneDots")).toHaveCount(0);
   await expect(page.locator("#heroBox > .hero-copy")).toBeVisible();
-  await expect(page.locator("#heroBox > .hero-copy")).toHaveCSS("position", "absolute");
+  await expect(page.locator("#heroBox > .hero-copy")).toHaveCSS("position", "relative");
   await expect(page.locator("#heroGo")).toBeVisible();
+  await expect(page.locator("#heroOf")).toBeVisible();
   await expect(page.locator("#storyMini img")).toHaveCount(3);
 });
 
@@ -296,6 +284,29 @@ test("the banner below the hero contains four scenes, supports dot navigation, a
   await expect.poll(() => page.locator("#slides").evaluate(el => el.scrollLeft)).toBeGreaterThan(start);
   await page.locator('#dots [data-slide-to="3"]').click();
   await expect(page.locator('#dots [data-slide-to="3"]')).toHaveAttribute("aria-current", "true");
+});
+
+test("each stock display mode produces its own layout and swipeable colour rail", async ({ page }) => {
+  const photo = n => "/api/img/00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ extra: [
+      { id: 9101, b: "Mode test", m: "Double stock", p: 1200, t: "shirt", col: "#ff0000", stk: 5, stockMode: "double-stock", imgs: [photo(1)] },
+      { id: 9102, b: "Mode test", m: "Double banner", p: 1300, t: "shirt", col: "#ff0000", stk: 5, stockMode: "double-banner", imgs: [photo(2), photo(3)] },
+      { id: 9103, b: "Mode test", m: "One stock", p: 1400, t: "shirt", col: "#ff0000", stk: 5, stockMode: "one-stock", imgs: [photo(4)] },
+      { id: 9104, b: "Mode test", m: "Color slider", p: 1500, t: "shirt", col: "#ff0000", stk: 5, stockMode: "color-slider", clr: "লাল:#ff0000,নীল:#0000ff,সবুজ:#00ff00", cimgs: { "লাল": [photo(5)], "নীল": [photo(6)], "সবুজ": [photo(7)] }, imgs: [photo(5)] }
+    ] })
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  for (const [id, mode] of [[9101,"double-stock"],[9102,"double-banner"],[9103,"one-stock"],[9104,"color-slider"]]) {
+    await expect(page.locator('#grid [data-open="' + id + '"]')).toHaveAttribute("data-stock-mode", mode);
+  }
+  await expect(page.locator('#grid [data-open="9102"] .stock-double-photo')).toHaveCount(2);
+  await expect(page.locator('#grid [data-open="9104"] .stock-color-slide')).toHaveCount(3);
+  await expect(page.locator('#grid [data-open="9104"] .stock-color-track')).toHaveCSS("overflow-x", "auto");
+  const wide = await page.locator('#grid [data-open="9103"]').evaluate(el => getComputedStyle(el).gridColumnStart);
+  expect(wide).toBe("1");
+  await expect(page.locator('#grid [data-open="9103"]')).toHaveCSS("grid-column-end", "3");
 });
 
 test("colour options are visual swatches and selecting one loads its matching photo gallery", async ({ page }) => {
