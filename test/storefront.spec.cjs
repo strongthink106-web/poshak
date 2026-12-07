@@ -279,10 +279,11 @@ test("hero slideshow has four selectable scenes and advances automatically", asy
   expect(nextImage).not.toBe(selectedImage);
 });
 
-test("the hero follows the reference collage layout with a separate caption panel", async ({ page }) => {
-  await expect(page.locator("#heroArtwork .hero-art-side img")).toHaveCount(2);
-  await expect(page.locator("#heroArtwork .hero-art-thumbs img")).toHaveCount(3);
+test("hero uses one full-background image with readable copy integrated over the artwork", async ({ page }) => {
+  await expect(page.locator("#heroArtwork .hero-art-background > img")).toHaveCount(1);
+  await expect(page.locator("#heroArtwork .hero-art-side, #heroArtwork .hero-art-thumbs")).toHaveCount(0);
   await expect(page.locator("#heroBox > .hero-copy")).toBeVisible();
+  await expect(page.locator("#heroBox > .hero-copy")).toHaveCSS("position", "absolute");
   await expect(page.locator("#heroGo")).toBeVisible();
   await expect(page.locator("#storyMini img")).toHaveCount(3);
 });
