@@ -23,6 +23,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Bengali and English search both return matching products", async ({ page }) => {
+  await page.locator('nav [data-n="search"]').click();
+  await expect(page.locator("#q")).toBeFocused();
   await page.locator("#q").fill("পাঞ্জাবি");
   await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
   await page.locator("#q").fill("shirt");
