@@ -356,8 +356,17 @@ test("admin can choose one large promotional banner with plain Bengali guidance"
   await page.locator('#sheet [data-s="slides"]').click();
   await expect(page.locator("#sheet")).toContainText("একটি বড় ছবি");
   await expect(page.locator("#sheet")).toContainText("দুটি ছবি পাশাপাশি");
+  await expect(page.locator("#sheet")).toContainText("কালার স্লাইডার");
   await page.locator("#sl_layout").selectOption("single");
   await page.locator('#sheet [data-do="slsave"]').click();
   await expect(page.locator("#slides .poshak-default-banner-art img")).toHaveCount(1);
   await expect(page.locator("#slides .poshak-default-banner")).not.toHaveClass(/is-double/);
+  await page.locator("#admBadge").click();
+  await page.locator("#sheet [data-s=\"slides\"]").click();
+  await page.locator("#sl_layout").selectOption("colors");
+  await expect(page.locator("#sheet")).toContainText("১০–১২টি ছবি");
+  await expect(page.locator("#sl_file")).toHaveAttribute("multiple", "");
+  await page.locator("#sheet [data-do=\"slsave\"]").click();
+  await expect(page.locator("#slides .poshak-default-banner .slide-color-track img")).toHaveCount(2);
+  await expect(page.locator("#slides .poshak-default-banner .slide-color-track")).toHaveCSS("overflow-x", "auto");
 });
