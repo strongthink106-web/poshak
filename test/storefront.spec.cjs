@@ -46,6 +46,8 @@ test("all product and content grids render in two columns", async ({ page }) => 
   expect(gridColumns).toBe(2);
   const whyColumns = await page.locator("#why>.space-y-3").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
   expect(whyColumns).toBe(2);
+  const trustColumns = await page.locator("#trust .tr").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(trustColumns).toBe(2);
   const offerColumns = await page.locator("#why").evaluate(() => {
     const probe = document.createElement("div");
     probe.className = "grid grid-cols-3";
