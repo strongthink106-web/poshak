@@ -474,7 +474,7 @@ function adminAct(t){
     const vs={};SECS.forEach(([k])=>{vs[k]=!$("v_"+k).checked});TXTS=o;VIS=vs;lsSet("txt",o);lsSet("vis",vs);render();toast("\u2705 সংরক্ষিত");settingsSheet("texts")}
   else if(a==="resettxt"){TXTS={};VIS={};lsSet("txt",{});lsSet("vis",{});render();toast("ডিফল্টে ফিরেছে");settingsSheet("texts")}
   else if(a==="toggledemo"){DEMO=DEMO==="1"?"0":"1";lsSet("demo",DEMO);render();settingsSheet("demo")}
-  else if(a==="saveoffer"){Object.assign(OFR,{on:g("o_on"),t:esc(g("o_t"))||OFR.t,x:esc(g("o_x")),btn:esc(g("o_btn"))||"অফার দেখুন",end:g("o_end"),th:g("o_th"),c1:g("o_c1"),c2:g("o_c2"),ca:g("o_ca"),pop:g("o_pop")});lsSet("ofr",OFR);try{sessionStorage.removeItem("pop")}catch(e){}applyOffer();tick();toast("\u2705 অফার সংরক্ষিত হয়েছে");settingsSheet("offer")}
+  else if(a==="saveoffer"){Object.assign(OFR,{on:g("o_on"),t:esc(g("o_t"))||OFR.t,x:esc(g("o_x")),btn:esc(g("o_btn"))||"অফার দেখুন",end:g("o_end"),th:g("o_th"),c1:g("o_c1"),c2:g("o_c2"),ca:g("o_ca"),pop:g("o_pop"),popV:"2"});lsSet("ofr",OFR);try{sessionStorage.removeItem("pop")}catch(e){}applyOffer();tick();toast("\u2705 অফার সংরক্ষিত হয়েছে");settingsSheet("offer")}
   else if(a==="resetoffer"){if(API_OK){REM.ofr={};queueSave();setTimeout(()=>location.reload(),900)}else{try{localStorage.removeItem("ofr")}catch(e){}location.reload()}}
   else if(a==="savelook"){const hf=["rat","sz","fab","clr","old","imp","btn","brand"].filter(k=>!$("k_"+k).checked);Object.assign(SITE,{hf,ar:g("l_ar"),rad:g("l_rad"),sh:g("l_sh"),fs:g("l_fs"),bg:g("l_bg"),cs:g("l_cs")});lsSet("site",SITE);applySite();settingsSheet("look")}
   else if(a==="restore"){try{const d=JSON.parse($("bk").value);EXTRA=d.extra||[];HIDE=d.hide||[];PS=d.pst||{};lsSet("extra",EXTRA);lsSet("hide",HIDE);lsSet("pst",PS);if(d.cfg){Object.assign(CFG,d.cfg);lsSet("cfg",d.cfg)}if(d.site){Object.assign(SITE,d.site);lsSet("site",SITE)}for(const k of ["ofr","hero","txt","vis","slides","pages","ord","demo"])if(d[k]!==undefined)lsSet(k,d[k]);Object.assign(OFR,ls("ofr",{}));Object.assign(HERO,ls("hero",{}));TXTS=ls("txt",{});VIS=ls("vis",{});applySite();render();toast("✅ সম্পূর্ণ ব্যাকআপ রিস্টোর হয়েছে");closeSheet()}catch(e){err("ব্যাকআপের লেখাটি ঠিক নেই")}}
@@ -685,7 +685,8 @@ $("cats").onclick=e=>{const b=e.target.closest("[data-k]");if(b){S.cat=S.cat===b
 // --- ব্র্যান্ডিং ও সাজানো ভিউ-এর অবস্থা ---
 let BL=null;
 const OT={navy:["#0f172a","#1e293b","#fbbf24"],red:["#7f1d1d","#be123c","#fde68a"],green:["#064e3b","#047857","#fde68a"],purple:["#3b0764","#6d28d9","#fcd34d"],gold:["#fff7ed","#ffedd5","#b45309"]};
-const OFR=Object.assign({on:"1",t:"🔥 ধামাকা অফার!",x:"সীমিত সময়ে বিশেষ ছাড় – শেষ হওয়ার আগেই কিনুন",btn:"অফার দেখুন",end:"",th:"red",c1:"#4c0519",c2:"#9f1239",ca:"#fcd34d",pop:"1"},ls("ofr",{}));
+const OFR=Object.assign({on:"1",t:"🔥 ধামাকা অফার!",x:"সীমিত সময়ে বিশেষ ছাড় – শেষ হওয়ার আগেই কিনুন",btn:"অফার দেখুন",end:"",th:"red",c1:"#4c0519",c2:"#9f1239",ca:"#fcd34d",pop:"0",popV:"2"},ls("ofr",{}));
+if(String(OFR.popV)!=="2"){OFR.pop="0";OFR.popV="2"}
 const offerEnd=()=>{if(OFR.end){const t=new Date(OFR.end).getTime();if(!isNaN(t))return t}const d=new Date();d.setDate(d.getDate()+3);d.setHours(23,59,59,0);return d.getTime()};
 const offerOn=()=>String(OFR.on)!=="0"&&offerEnd()>Date.now();
 const lum=h=>{const n=parseInt(String(h).slice(1),16)||0;return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
