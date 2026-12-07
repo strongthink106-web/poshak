@@ -332,14 +332,13 @@ test("default customer benefits describe an online store instead of a physical s
   await expect(page.locator("#why")).not.toContainText("কেন আমাদের শোরুম");
 });
 
-test("promotional banner defaults to two spacious images, never a squeezed three-tile row", async ({ page }) => {
-  const banner = page.locator("#slides .poshak-default-banner").first();
-  await expect(banner).toHaveClass(/is-double/);
-  await expect(banner.locator(".poshak-default-banner-art img")).toHaveCount(2);
-  const widths = await banner.locator(".poshak-default-banner-art img").evaluateAll(imgs => imgs.map(img => img.getBoundingClientRect().width));
-  expect(widths[0]).toBeGreaterThan(100);
-  expect(widths[1]).toBeGreaterThan(100);
-  expect(Math.abs(widths[0] - widths[1])).toBeLessThan(12);
+test("promotional banner defaults to one full-width image per slide, never three banners side-by-side", async ({ page }) => {
+  const slides = page.locator("#slides .poshak-default-banner");
+  await expect(slides).toHaveCount(4);
+  await expect(slides.first()).toHaveClass(/is-single/);
+  await expect(slides.first().locator(".poshak-default-banner-art img")).toHaveCount(1);
+  const geometry = await page.locator("#slides").evaluate(el => ({ width: el.clientWidth, children: [...el.children].map(x => x.getBoundingClientRect().width) }));
+  expect(geometry.children.every(width => Math.abs(width - geometry.width) < 2)).toBeTruthy();
 });
 
 test("admin can choose one large promotional banner with plain Bengali guidance", async ({ page }) => {
@@ -360,7 +359,7 @@ test("admin can choose one large promotional banner with plain Bengali guidance"
   await page.locator("#sl_layout").selectOption("single");
   await page.locator('#sheet [data-do="slsave"]').click();
   await expect(page.locator("#slides .poshak-default-banner-art img")).toHaveCount(4);
-  await expect(page.locator("#slides .poshak-default-banner")).not.toHaveClass(/is-double/);
+  expect(await page.locator("#slides .poshak-default-banner").evaluateAll(nodes => nodes.every(node => !node.classList.contains("is-double")))).toBeTruthy();
   await page.locator("#admBadge").click();
   await page.locator("#sheet [data-s=\"slides\"]").click();
   await page.locator("#sl_layout").selectOption("colors");
