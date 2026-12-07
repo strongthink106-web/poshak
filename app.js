@@ -567,8 +567,8 @@ let storyIndex=0,storyDeck=[];
 function storyImageOf(p){return p&&p.imgs&&p.imgs.length?p.imgs[0]:(p&&isImg(p.col)?p.col:"")}
 function buildStoryDeck(){
  const men=P.find(p=>p.cat==="পুরুষ")||P[0],women=P.find(p=>p.cat==="মহিলা")||P[1]||men,kids=P.find(p=>p.cat==="শিশু")||P[2]||men;
- const st=SITE.story||{},storyTitle=st.title&&/শোরুম|showroom/i.test(st.title)?"বস্ত্র ভবন সম্পর্কে":st.title;return [
-  {src:st.img||SITE.logo||HERO.img||storyImageOf(men),p:men,title:storyTitle||"বস্ত্র ভবন অনলাইন স্টোর",tag:st.tag||SITE.name||"বস্ত্র ভবন",text:st.text||"নতুন ডিজাইন, বাছাই করা কালেকশন এবং ঘরে বসে সহজ অর্ডার"},
+ const st=SITE.story||{},storyTitle=st.title&&/শোরুম|showroom/i.test(st.title)?"বস্ত্র ভবন সম্পর্কে":st.title,storyText=st.text&&/(শোরুম|showroom|দোকানে|কাপড় ছুঁয়ে|ট্রায়াল)/i.test(st.text)?"নতুন ডিজাইন, বাছাই করা কালেকশন এবং ঘরে বসে সহজ অর্ডার":st.text;return [
+  {src:st.img||SITE.logo||HERO.img||storyImageOf(men),p:men,title:storyTitle||"বস্ত্র ভবন অনলাইন স্টোর",tag:st.tag||SITE.name||"বস্ত্র ভবন",text:storyText||"নতুন ডিজাইন, বাছাই করা কালেকশন এবং ঘরে বসে সহজ অর্ডার"},
   {src:storyImageOf(women),p:women,title:"নতুন কালেকশন",tag:SITE.tag||"আপনার নিজস্ব স্টাইল",text:"পুরুষ, মহিলা ও শিশুদের জন্য বাছাই করা পোশাক"},
   {src:storyImageOf(kids),p:kids,title:"সহজে অর্ডার",tag:"পছন্দের পোশাক বেছে নিন",text:CFG.tel&&!/X/i.test(CFG.tel)?"WhatsApp বা ফোনে যোগাযোগ করুন · "+CFG.tel:"ঘরে বসেই পছন্দের পণ্য অর্ডার করুন"}
  ];
