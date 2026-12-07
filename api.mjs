@@ -242,9 +242,10 @@ function cleanState(b) {
   for (const [k, v] of Object.entries(obj(b.pst)).slice(0, 2000)) {
     if (/^\d{1,7}$/.test(k)) pst[k] = { s: !!obj(v).s, h: !!obj(v).h };
   }
-  const catalog=(Array.isArray(b.catalog)?b.catalog:[]).slice(0,1000).map(cleanProduct).filter(Boolean);\n  const ord = [...new Set((Array.isArray(b.ord) ? b.ord : []).filter((x) => SECTIONS.includes(x)))];
+  const catalog=(Array.isArray(b.catalog)?b.catalog:[]).slice(0,1000).map(cleanProduct).filter(Boolean);
+  const ord = [...new Set((Array.isArray(b.ord) ? b.ord : []).filter((x) => SECTIONS.includes(x)))];
   return {
-    extra,
+    extra, catalog,
     hide: (Array.isArray(b.hide) ? b.hide : []).filter((x) => Number.isInteger(x) && x >= 0 && x < 1e6).slice(0, 2000),
     pst, cfg: cleanCfg(b.cfg), site: cleanSite(b.site), ofr: cleanOfr(b.ofr), hero: cleanHero(b.hero), txt: cleanTxt(b.txt),
     vis: cleanVis(b.vis), slides: cleanSlides(b.slides), pages: cleanPages(b.pages), ord, demo: b.demo === "0" ? "0" : "1",
@@ -382,7 +383,7 @@ export default async (req, context) => {
       const rows=await db.collection("orders").find({}).sort({createdAt:-1}).limit(limit).toArray();
       return J({ok:true,orders:rows.map(({_id,...x})=>x)});
     }
-    const syncMatch=path.match(/^\\/api\\/orders\\/([A-Za-z0-9-]+)\\/sync$/);
+    const syncMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/sync$/);
     if(syncMatch&&method==="POST"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
       const db=await mongoDb(),order=await db.collection("orders").findOne({orderId:syncMatch[1]});
