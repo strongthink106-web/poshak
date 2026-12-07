@@ -399,3 +399,31 @@ test("admin can choose one large promotional banner with plain Bengali guidance"
   await expect(page.locator("#slides .poshak-default-banner .slide-color-track img")).toHaveCount(8);
   await expect(page.locator("#slides .poshak-default-banner .slide-color-track").first()).toHaveCSS("overflow-x", "auto");
 });
+
+test("product prices stay fully visible inside narrow two-column cards", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ extra: [
+      { id: 9201, b: "বস্ত্র ভবন", m: "দীর্ঘ নামের প্রিমিয়াম শার্ট", p: 987654321, o: 1234567890, t: "shirt", col: "#aabbcc", stk: 8, stockMode: "double-stock", imgs: [] },
+      { id: 9202, b: "বস্ত্র ভবন", m: "প্রিমিয়াম পাঞ্জাবি", p: 1250, o: 1850, t: "shirt", col: "#aabbcc", stk: 8, stockMode: "double-stock", imgs: [] }
+    ] })
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  for (const id of [9201, 9202]) {
+    const card = page.locator('#grid [data-open="' + id + '"]');
+    await expect(card).toBeVisible();
+    const price = card.locator(".mt-auto > .flex.items-center > div").last();
+    await expect(price).toBeVisible();
+    const geometry = await price.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const card = el.closest(".stock-card").getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return { left: r.left, right: r.right, cardLeft: card.left, cardRight: card.right, width: r.width, fontSize: style.fontSize, text: el.textContent.trim() };
+    });
+    expect(geometry.width).toBeGreaterThan(0);
+    expect(geometry.left).toBeGreaterThanOrEqual(geometry.cardLeft + 1);
+    expect(geometry.right).toBeLessThanOrEqual(geometry.cardRight - 1);
+    expect(geometry.text.length).toBeGreaterThan(0);
+  }
+});
