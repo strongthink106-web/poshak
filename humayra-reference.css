@@ -360,3 +360,28 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
 .stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:16/9!important;max-height:430px!important;padding:0!important;overflow:hidden!important}
 .stock-card.stock-mode-color-slider .stock-color-slide img{object-fit:contain!important;background:#f7f2e9!important}
 @media(max-width:480px){.stock-card.stock-mode-one-stock .aspect-square,.stock-card.stock-mode-color-slider .aspect-square{aspect-ratio:4/3!important}}
+
+
+/* Final hero layout: one edge-to-edge rotating photo, then the brand copy below it. */
+#heroBox{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:hidden!important;text-align:center!important}
+#heroBox:before,#heroBox:after{display:none!important;content:none!important}
+#heroArtwork{display:block!important;position:relative!important;width:100%!important;height:clamp(190px,43vw,470px)!important;min-height:190px!important;max-height:470px!important;overflow:hidden!important;background:#eadcc6!important}
+#heroArtwork .hero-banner-photo{display:block!important;position:relative!important;width:100%!important;height:100%!important;min-width:0!important;object-fit:cover!important;object-position:center 28%!important;filter:none!important}
+#heroSceneDots{position:relative!important;inset:auto!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;align-self:stretch!important;gap:6px!important;margin:-27px 12px 7px!important;min-height:20px!important;pointer-events:auto!important}
+#heroSceneDots button{width:7px!important;height:7px!important;min-width:7px!important;padding:0!important;border:1px solid #fff!important;border-radius:99px!important;background:#ffffffa8!important;box-shadow:0 1px 4px #3336!important}
+#heroSceneDots button[aria-current="true"]{width:20px!important;background:#a66d35!important}
+#heroBox>.hero-copy{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;transform:none!important;z-index:2!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:12px 16px 18px!important;border:0!important;border-radius:0!important;background:#fffdf9!important;backdrop-filter:none!important;box-shadow:none!important;text-align:center!important}
+#heroBox>.hero-copy .hero-brandline{display:flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;margin:0 0 8px!important;color:#765b42!important}
+#heroBox>.hero-copy .hero-brandline #heroBrand{display:inline!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#49311c!important;font-size:15px!important;font-weight:900!important}
+#heroBox>.hero-copy .hero-brand-divider{color:#b77a2d!important}
+#heroL{display:block!important;color:#a87842!important}
+#heroT{color:#211b17!important;text-shadow:none!important}
+#heroS{color:#725f4e!important;text-shadow:none!important}
+#heroGo{background:#7f1d3f!important;color:#fff!important;box-shadow:none!important}
+#heroOf{background:transparent!important;color:#49311c!important;border-color:#d9c4a4!important}
+#heroPh{display:none!important}
+@media(max-width:480px){
+ #heroArtwork{height:clamp(190px,58vw,280px)!important;min-height:190px!important}
+ #heroBox>.hero-copy{padding:10px 12px 15px!important}
+ #heroBox>.hero-copy .hero-brandline #heroBrand{font-size:14px!important}
+}
