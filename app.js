@@ -111,11 +111,14 @@ const variantStockText=(p,sz,cl)=>{const n=variantStock(p,sz,cl);return n===0?"�
 
 const stars=r=>"★".repeat(Math.round(r))+"☆".repeat(5-Math.round(r));
 
+const searchNorm=value=>String(value||"").normalize("NFC").toLowerCase().replace(/[\u200b-\u200f\uFEFF]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const SEARCH_TERMS={পুরুষ:"ছেলেদের পোশাক men mens male",মহিলা:"মেয়েদের পোশাক women ladies female",শিশু:"বাচ্চাদের পোশাক kids children child",শার্ট:"shirt shirts formal casual", "টি-শার্ট":"t shirt tshirt tee polo",পাঞ্জাবি:"panjabi punjabi kurta",জিন্স:"jeans denim pants trousers",শাড়ি:"saree sari", "থ্রি-পিস":"three piece threepiece dress",কুর্তি:"kurti",জ্যাকেট:"jacket hoodie winter"};
 function filtered(){
-  const w=S.q.split(/\s+/).filter(Boolean);
+  const w=searchNorm(S.q).split(/\s+/).filter(Boolean);
   const r=P.filter(p=>{
     const c=S.c==="all"||(S.c==="new"&&p.c==="new")||(S.c==="sale"&&p.c==="sale")||(S.c==="local"&&!p.imp)||(S.c==="imp"&&p.imp);
-    const hay=[p.b,p.m,p.cat,p.fab,p.fit,p.clr,p.sz,p.t&&TYPES[p.t]].join(" ").toLowerCase();
+    const categoryTerms=[p.b,p.cat,p.t&&TYPES[p.t]].filter(Boolean).map(x=>SEARCH_TERMS[x]||"").join(" ");
+    const hay=searchNorm([p.b,p.m,p.cat,p.fab,p.fit,p.clr,p.sz,p.t&&TYPES[p.t],categoryTerms].join(" "));
     return c&&(!S.b||p.b===S.b)&&p.p>=S.min&&p.p<=S.max&&(!S.deal||p.o>p.p)&&(!S.cat||(S.cat==="__winter__"?(p.t==="jacket"||/শীত|জ্যাকেট|উইন্টার/i.test(p.b+" "+p.m)):p.cat===S.cat))&&(!S.fav||FAVS.has(p.id))&&w.every(x=>hay.includes(x));
   });
   if(S.sort==="new")r.sort((a,b)=>b.id-a.id);else if(S.sort==="pa")r.sort((a,b)=>a.p-b.p);else if(S.sort==="pd")r.sort((a,b)=>b.p-a.p);else if(S.sort==="rt")r.sort((a,b)=>b.r-a.r);else if(S.min>0||S.max<Infinity)r.sort((a,b)=>b.p-a.p);
@@ -166,7 +169,7 @@ function render(){
 let ft;const feedback=(dl=400)=>{clearTimeout(ft);ft=setTimeout(()=>{const act=S.q||S.b||S.cat||S.c!=="all"||S.deal||S.min>0||S.max<Infinity;if(!act)return;const n=filtered().length;toast(n?n+"টি পণ্য পাওয়া গেছে ↓":"কোনো পণ্য পাওয়া যায়নি");const el=$("grid").parentElement,top=el.getBoundingClientRect().top;if(n&&(top>innerHeight*.5||top<-40))el.scrollIntoView({behavior:"smooth",block:"start"})},dl)};
 const upd=()=>{S.open=false;render();feedback()};
 
-$("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();upd()});
+$("q").addEventListener("input",e=>{S.q=searchNorm(e.target.value);upd()});
 $("bud").addEventListener("input",e=>{
   const v=parseInt(e.target.value,10);S.rg=-1;
   if(v>0){S.min=0;S.max=v}else{S.min=0;S.max=Infinity;S.rg=0}
@@ -182,8 +185,8 @@ $("more").onclick=()=>{S.open=!S.open;render();if(!S.open)$("grid").scrollIntoVi
 $("reset").onclick=()=>{Object.assign(S,{q:"",c:"all",b:"",cat:"",min:0,max:Infinity,rg:0,deal:false,open:false,fav:false,sort:"new"});$("q").value="";$("bud").value="";$("sort").value="new";render()};
 $("grid").onclick=e=>{const pm=e.target.closest("[data-pm]");if(pm){productMenu(+pm.dataset.pm);return}const f=e.target.closest("[data-fav]");if(f){const id=+f.dataset.fav;FAVS.has(id)?FAVS.delete(id):FAVS.add(id);saveFavs();render();return}const o=e.target.closest("[data-open]");if(o)showDetail(+o.dataset.open)};
 
-function openSheet(html){$("sheetBody").innerHTML=html;$("sheet").classList.remove("hidden");$("sheet").classList.add("flex")}
-function closeSheet(){$("sheet").classList.add("hidden");$("sheet").classList.remove("flex")}
+function openSheet(html){$("sheet").dataset.persistent="false";$("sheetBody").innerHTML=html;$("sheet").classList.remove("hidden");$("sheet").classList.add("flex")}
+function closeSheet(){$("sheet").dataset.persistent="false";$("sheet").classList.add("hidden");$("sheet").classList.remove("flex")}
 function cartSheet(){
   const items=cart.map((x,i)=>({x,i,p:byId(x.id)})).filter(o=>o.p);
   if(!items.length){openSheet(`<h3 class="mb-2 text-lg font-bold">কার্ট / অর্ডার</h3><p class="py-6 text-center text-gray-500">এখনো কোনো পণ্য যোগ করা হয়নি।</p>`);return}
@@ -200,20 +203,20 @@ function cartSheet(){
    <label class="block text-xs font-medium">গ্রাম / এলাকা<input name="area" maxlength="100" class="${CL}"></label>
    <label class="block text-xs font-medium">সম্পূর্ণ ঠিকানা *<textarea name="address" required maxlength="500" class="${CL}" rows="3"></textarea></label>
    <label class="block text-xs font-medium">অতিরিক্ত নোট<textarea name="note" maxlength="500" class="${CL}" rows="2"></textarea></label>
-   <p class="text-xs text-gray-500">অর্ডার সাবমিট করলেই নিশ্চিত হবে। ডেলিভারি চার্জ পরে জানানো হবে।</p>
+   <p class="text-xs text-gray-600">অর্ডার পাঠানোর পর আমাদের প্রতিনিধি ফোন বা WhatsApp মেসেজে আপনার সঙ্গে যোগাযোগ করে অর্ডার ও ডেলিভারি চার্জ নিশ্চিত করবেন।</p>
    <button class="w-full rounded-xl bg-rose-700 py-3 font-semibold text-white" type="submit" ${invalid?"disabled":""}>${invalid?"স্টক যাচাই করুন":"অর্ডার নিশ্চিত করুন"}</button>
    <p id="cartOrderError" class="text-sm text-rose-600"></p>
   </form>`);
 }
 function contactSheet(){
   const m=`আসসালামু আলাইকুম, আমি ${CFG.shop}-এর পণ্য সম্পর্কে জানতে চাই।`;
-  openSheet(`<h3 class="mb-1 text-lg font-bold">${CFG.shop}</h3><p class="mb-4 text-sm text-gray-600">📍 ${CFG.addr}</p>
-  <div class="grid grid-cols-2 gap-3">
-   <a href="tel:${CFG.tel}" class="rounded-xl border border-gray-900 py-3 text-center font-semibold">📞 কল করুন</a>
-   <a href="https://wa.me/${CFG.wa}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener" class="rounded-xl bg-emerald-600 py-3 text-center font-semibold text-white">💬 WhatsApp</a>
-   <a href="mailto:${CFG.email}?subject=${encodeURIComponent(CFG.shop)}&body=${encodeURIComponent(m)}" class="rounded-xl border-2 border-blue-200 bg-blue-50 py-3 text-center font-semibold text-blue-700">✉️ ইমেইল</a>
-   <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.addr)}" target="_blank" rel="noopener" class="rounded-xl bg-gray-100 py-3 text-center font-semibold">🗺️ ম্যাপ</a></div>
-  ${ADM?`<button data-adm class="mt-6 block w-full text-center text-xs text-gray-400">সেটিংস খুলুন</button>`:""}`)}
+  const tel=String(CFG.tel||"").replace(/[^\d+]/g,""),wa=String(CFG.wa||"").replace(/\D/g,""),email=String(CFG.email||"");
+  const telOk=/^\+?\d{7,18}$/.test(tel),waOk=/^\d{7,15}$/.test(wa),emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&!email.includes("yourshop.com");
+  const addrOk=!!CFG.addr&&!CFG.addr.includes("আপনার দোকানের");
+  const links=[telOk?`<a href="tel:${tel}" class="rounded-xl border border-gray-900 py-3 text-center font-semibold">📞 কল করুন</a>`:"",waOk?`<a href="https://wa.me/${wa}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener" class="rounded-xl bg-emerald-600 py-3 text-center font-semibold text-white">💬 WhatsApp</a>`:"",emailOk?`<a href="mailto:${email}?subject=${encodeURIComponent(CFG.shop)}&body=${encodeURIComponent(m)}" class="rounded-xl border-2 border-blue-200 bg-blue-50 py-3 text-center font-semibold text-blue-700">✉️ ইমেইল</a>`:"",addrOk?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.addr)}" target="_blank" rel="noopener" class="rounded-xl bg-gray-100 py-3 text-center font-semibold">🗺️ ম্যাপ</a>`:""].filter(Boolean);
+  openSheet(`<h3 class="mb-1 text-lg font-bold">${CFG.shop}</h3>${addrOk?`<p class="mb-4 text-sm text-gray-600">📍 ${esc(CFG.addr)}</p>`:""}${links.length?`<div class="grid grid-cols-2 gap-3">${links.join("")}</div>`:'<p class="py-4 text-sm text-gray-600">যোগাযোগের তথ্য শিগগিরই যোগ করা হবে।</p>'}
+  ${ADM?`<button data-adm class="mt-6 block w-full text-center text-xs text-gray-400">সেটিংস খুলুন</button>`:""}`)
+}
 $("sheetBody").onclick=e=>{
   const qq=e.target.closest("[data-qd],[data-qu]");if(qq){const i=+(qq.dataset.qd||qq.dataset.qu),x=cart[i];if(x){const p=byId(x.id),n=variantStock(p,x.sz,x.cl),next=Math.max(1,Math.min(9,x.q+(qq.dataset.qu?1:-1)));if(qq.dataset.qu&&n>=0&&next>n){toast("এই ভ্যারিয়েন্টে আর স্টক নেই");return}x.q=next;save();render()}cartSheet();return}
   const b=e.target.closest("[data-rm]");if(b){cart.splice(+b.dataset.rm,1);save();render();cartSheet();return}
@@ -280,7 +283,7 @@ function showDetail(id,keep){
   '<div class="order-summary"><div><span>পণ্যের মূল্য</span><strong>'+fmt(p.p)+'</strong></div><div><span>পরিমাণসহ মোট</span><strong id="orderSubtotal">'+fmt(p.p)+'</strong></div><div><span>ডেলিভারি চার্জ</span><strong>ঠিকানা অনুযায়ী জানানো হবে</strong></div><div class="order-summary-final"><span>চূড়ান্ত মোট</span><strong id="orderFinalTotal">'+fmt(p.p)+'</strong></div><p>জেলা ও ঠিকানা অনুযায়ী ডেলিভারি চার্জ নিশ্চিত করে চূড়ান্ত মোট জানানো হবে।</p></div>'+
   '<p class="order-payment-note">পেমেন্ট: অর্ডার নিশ্চিত করার সময় জানানো হবে।</p>'+
   '<button class="order-submit" type="submit" form="productOrderForm" '+(out?'disabled':"")+'>'+(out?"স্টক শেষ":"অর্ডার কনফার্ম করুন")+'</button>'+
-  '<p class="order-note">অর্ডার নিশ্চিত করলে তা সরাসরি MongoDB-তে সংরক্ষিত হবে। Google Sheets সাময়িক বন্ধ থাকলে অ্যাডমিন প্যানেল থেকে পরে Sync করা যাবে।</p></section>'+
+  '<p class="order-note">অর্ডার পাঠানোর পর আমাদের প্রতিনিধি ফোন বা WhatsApp মেসেজে আপনার সঙ্গে যোগাযোগ করে অর্ডার ও ডেলিভারি চার্জ নিশ্চিত করবেন।</p></section>'+
   '<section class="detail-delivery"><strong>🚚 পাঠানো ও ডেলিভারি</strong>ডেলিভারি চার্জ ও সম্ভাব্য সময় আপনার ঠিকানা অনুযায়ী অর্ডার নিশ্চিত করার সময় জানানো হবে। কোনো সমস্যা হলে দোকানের সঙ্গে যোগাযোগ করুন।</section>'+
   '<section class="detail-reviews"><h2>রেটিং ও মন্তব্য</h2><div class="review-stars" aria-label="রেটিং দিন">'+[1,2,3,4,5].map(i=>'<button type="button" data-rating="'+i+'" aria-label="'+i+' তারা" class="'+(REVIEW_RATING>=i?"is-picked":"")+'">★</button>').join("")+'</div><p class="review-muted">এখনও কোনো মতামত প্রকাশিত হয়নি। আপনার অভিজ্ঞতা আমাদের জানান।</p><form id="reviewForm" class="review-form"><input name="reviewer" maxlength="80" placeholder="আপনার নাম (ঐচ্ছিক)"><textarea name="review" required maxlength="1200" placeholder="পণ্যটি সম্পর্কে আপনার মতামত লিখুন"></textarea><button type="submit">মতামত পাঠান</button></form><p class="order-note">মতামতটি দোকানের WhatsApp নম্বরে পাঠানো হবে।</p></section>'+
   contactHtml+'<section class="detail-related"><h2>আপনার আরও পছন্দ হতে পারে</h2><div class="grid grid-cols-2 gap-3">'+relatedHtml+'</div></section></div>';
@@ -301,11 +304,12 @@ $("detail").onclick=e=>{
 $("detail").addEventListener("change",e=>{if(e.target&&e.target.id==="orderSize"){SEL.sz=e.target.value;const p=byId(cur),n=variantStock(p,SEL.sz,SEL.cl),box=$("detailVariantStock");if(box)box.textContent=variantStockText(p,SEL.sz,SEL.cl);const submit=$("productOrderForm")?.querySelector('[type="submit"]');if(submit){submit.disabled=n===0;submit.textContent=n===0?"স্টক শেষ":"অর্ডার কনফার্ম করুন"}}});
 $("detail").addEventListener("click",e=>{const more=e.target.closest("[data-add-more]");if(more){const p=byId(cur);if(!p||outOf(p))return;if(sizesOf(p).length&&!SEL.sz){toast("দয়া করে সাইজ বেছে নিন");$("orderSize").focus();return}const qty=Math.max(1,Math.min(9,Number($("orderQuantity")?.value)||1));if(!addToCart(cur,SEL.sz,SEL.cl,qty))return;render();toast("✅ পণ্যটি কার্টে যোগ হয়েছে। আরও পণ্য বেছে নিতে পারেন।");return}const step=e.target.closest("[data-qty]");if(!step)return;const input=$("orderQuantity");if(!input)return;input.value=String(Math.max(1,Math.min(9,(Number(input.value)||1)+Number(step.dataset.qty))));const p=byId(cur),qty=Number(input.value),total=$("orderSubtotal"),final=$("orderFinalTotal");if(p&&total)total.textContent=fmt(p.p*qty);if(p&&final)final.textContent=fmt(p.p*qty)});
 $("detail").addEventListener("input",e=>{if(e.target&&e.target.id==="orderQuantity"){const p=byId(cur),qty=Math.max(1,Math.min(9,Number(e.target.value)||1)),total=$("orderSubtotal"),final=$("orderFinalTotal");if(p&&total)total.textContent=fmt(p.p*qty);if(p&&final)final.textContent=fmt(p.p*qty)}});
-function showLastOrder(orderId,sheetSync){
+function showLastOrder(orderId){
  const saved=ls("lastOrderReceipt",null),id=orderId||(saved&&saved.orderId);
  if(!id){toast("এখনো কোনো অর্ডার কনফার্মেশন পাওয়া যায়নি");return}
- const msg="আপনার অর্ডারটি আমাদের সিস্টেমে সংরক্ষিত হয়েছে। অর্ডারের তথ্য যাচাই এবং ডেলিভারি চার্জ ও সম্ভাব্য সময় জানাতে আমাদের প্রতিনিধি আপনার দেওয়া মোবাইল নম্বরে WhatsApp মেসেজ বা ফোনের মাধ্যমে যোগাযোগ করবেন।";
- openSheet(`<div class="py-5 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-700">✓</div><h3 class="mt-3 text-xl font-bold text-emerald-700">আপনার অর্ডার গ্রহণ করা হয়েছে</h3><p class="mt-3 text-sm leading-6 text-gray-700">${msg}</p><p class="mt-4 text-xs text-gray-500">আপনার অর্ডার নম্বর</p><p class="my-2 text-lg font-bold">${esc(id)}</p><p class="text-xs text-gray-500">${sheetSync==="synced"?"Google Sheets-এও পাঠানো হয়েছে":"আপনার অর্ডার ডেটাবেসে সংরক্ষিত হয়েছে।"}</p><button data-do="closeorder" class="mt-5 w-full rounded-xl bg-gray-900 py-3 font-semibold text-white">ঠিক আছে</button></div>`);
+ const msg="আপনার অর্ডারের অনুরোধটি আমরা পেয়েছি। অর্ডারের তথ্য, পণ্যের প্রাপ্যতা ও ডেলিভারি চার্জ যাচাই করে আমাদের প্রতিনিধি আপনার দেওয়া মোবাইল নম্বরে ফোন বা WhatsApp মেসেজের মাধ্যমে অর্ডারটি চূড়ান্তভাবে নিশ্চিত করবেন।";
+ openSheet(`<div class="py-5 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-700">✓</div><h3 class="mt-3 text-xl font-bold text-emerald-700">আপনার অর্ডারের অনুরোধ গ্রহণ করা হয়েছে</h3><p class="mt-3 text-sm leading-6 text-gray-700">${msg}</p><p class="mt-4 text-xs text-gray-500">আপনার অর্ডার নম্বর</p><p class="my-2 text-lg font-bold">${esc(id)}</p><button data-do="closeorder" class="mt-5 w-full rounded-xl bg-gray-900 py-3 font-semibold text-white">ঠিক আছে</button></div>`);
+ $("sheet").dataset.persistent="true";
 }
 async function sendOrder(customer,items,errorNode,submitButton){
  if(submitButton){submitButton.disabled=true;submitButton.textContent="অর্ডার সংরক্ষণ হচ্ছে…"}
@@ -316,14 +320,14 @@ async function sendOrder(customer,items,errorNode,submitButton){
   if(!r.ok||!j.confirmed)throw new Error(j.error||"অর্ডার নিশ্চিত করা যায়নি");
   cart=[];save();render();hideDetail();closeSheet();
   lsSet("lastOrderReceipt",{orderId:j.orderId,createdAt:new Date().toISOString()});
-  showLastOrder(j.orderId,j.sheetSync);
+  showLastOrder(j.orderId);
  }catch(e){if(errorNode)errorNode.textContent=e.message||"সার্ভারের সাথে যোগাযোগ করা যায়নি";else toast(e.message||"অর্ডার ব্যর্থ");if(submitButton){submitButton.disabled=false;submitButton.textContent="অর্ডার নিশ্চিত করুন"}}
 }
 $("detail").addEventListener("submit",async e=>{
  const form=e.target;if(!form||!["productOrderForm","reviewForm"].includes(form.id))return;e.preventDefault();
  const p=byId(cur);if(!p)return;const data=new FormData(form);
  if(form.id==="reviewForm"){
-  const waNo=String(CFG.wa||"").replace(/\D/g,"");if(!/^\d{7,15}$/.test(waNo)){toast("অ্যাডমিন সেটিংসে সঠিক WhatsApp নম্বর যোগ করুন");return}
+  const waNo=String(CFG.wa||"").replace(/\D/g,"");if(!/^\d{7,15}$/.test(waNo)){toast("এই মুহূর্তে মতামত পাঠানোর ব্যবস্থা নেই। অনুগ্রহ করে সরাসরি যোগাযোগ করুন।");return}
   const message="আসসালামু আলাইকুম, "+CFG.shop+"-এর পণ্য "+p.m+" সম্পর্কে আমার মতামত:\\nরেটিং: "+(REVIEW_RATING?REVIEW_RATING+" / 5":"উল্লেখ নেই")+"\\nনাম: "+(data.get("reviewer")||"নাম উল্লেখ নেই")+"\\nমতামত: "+data.get("review");
   window.open("https://wa.me/"+waNo+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");toast("মতামত WhatsApp-এ পাঠানোর জন্য প্রস্তুত");return;
  }
@@ -532,14 +536,14 @@ let it;function idle(){clearTimeout(it);if(ADM)it=setTimeout(()=>{if(API_OK)apiL
 $("admBadge").onclick=()=>settingsSheet();
 const closeSiteMenu=()=>{$("siteMenu").classList.add("hidden");$("siteMenu").setAttribute("aria-hidden","true");document.body.style.overflow=""};
 $("menuToggle").onclick=()=>{$("siteMenu").classList.remove("hidden");$("siteMenu").setAttribute("aria-hidden","false");document.body.style.overflow="hidden"};
-$("siteMenu").onclick=e=>{if(e.target.closest("[data-menu-close]")){closeSiteMenu();return}const b=e.target.closest("[data-menu]");if(!b)return;const n=b.dataset.menu;closeSiteMenu();if(n==="home"){hideDetail();window.scrollTo({top:0,behavior:"smooth"})}else if(n==="last-order"){showLastOrder()}else if(n==="search"){$("filters").classList.add("search-mode");$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}else if(n==="filter")$("filters").scrollIntoView({behavior:"smooth"});else if(n==="location")$("loc").scrollIntoView({behavior:"smooth"});else if(n==="contact")contactSheet();else if(n==="admin")settingsSheet()};
+$("siteMenu").onclick=e=>{if(e.target.closest("[data-menu-close]")){closeSiteMenu();return}const b=e.target.closest("[data-menu]");if(!b)return;const n=b.dataset.menu;closeSiteMenu();if(n==="home"){hideDetail();window.scrollTo({top:0,behavior:"smooth"})}else if(n==="last-order"){showLastOrder()}else if(n==="search"){$("filters").classList.add("search-mode");$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)}else if(n==="filter")$("filters").scrollIntoView({behavior:"smooth"});else if(n==="location")$("loc").scrollIntoView({behavior:"smooth"});else if(n==="contact")contactSheet()};
 $("searchToggle").onclick=()=>{$("filters").classList.add("search-mode");$("filters").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("q").focus(),250)};
 $("helpFab").onclick=()=>contactSheet();
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target;if(!t||t.tagName!=="INPUT"||t.type==="file")return;
   if(t.id==="q"||t.id==="bud"){e.preventDefault();t.blur();feedback(0);return}
   if(t.id!=="pin"&&t.id!=="pin2"){e.preventDefault();t.blur()}});
 document.addEventListener("pointerdown",e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!e.target.closest("input,textarea,select,label"))a.blur()},{passive:true});
-$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"&&$("sheet").dataset.persistent!=="true")closeSheet()});
 $("sheetBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="pin"||e.target.id==="pin2")){e.preventDefault();const b=$("sheetBody").querySelector('[data-do="login"],[data-do="setup"]');if(b)b.click()}});
 $("sort").onchange=e=>{S.sort=e.target.value;upd()};
 if(ADM)idle();
@@ -581,7 +585,7 @@ function homeUI(){
   $("collections").innerHTML=groups.map(g=>"<section class=\"collection-shelf\"><div class=\"collection-head\"><div><h3>"+esc(g.b)+" ("+bn(g.items.length)+"টি)</h3><p>আরও পণ্য দেখতে পাশে স্ক্রল করুন →</p></div><button type=\"button\" data-collection=\""+esc(g.b)+"\">সব দেখুন ›</button></div><div class=\"collection-track\">"+g.items.slice(0,8).map(p=>"<div class=\"collection-item\">"+card(p)+"</div>").join("")+"</div></section>").join("");
   const cd=l=>l.map(p=>`<div class="w-44 shrink-0">${card(p)}</div>`).join("");
   $("best").innerHTML=cd([...P].sort((x,y)=>y.r*y.n-x.r*x.n).slice(0,6));$("newest").innerHTML=cd([...P].sort((x,y)=>y.id-x.id).slice(0,6));
-  $("locT").innerHTML=brandMarkup();$("locA").textContent="📍 "+CFG.addr;$("locC").href="tel:"+CFG.tel;$("locW").href="https://wa.me/"+CFG.wa;$("locE").href="mailto:"+CFG.email;$("locM").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.addr);$("ftN").innerHTML=brandMarkup();$("yr").textContent=new Date().getFullYear();$("menuBrandName").innerHTML=brandMarkup();
+  $("locT").innerHTML=brandMarkup();const locTel=String(CFG.tel||"").replace(/[^\d+]/g,""),locWa=String(CFG.wa||"").replace(/\D/g,""),locEmail=String(CFG.email||"");const locTelOk=/^\+?\d{7,18}$/.test(locTel),locWaOk=/^\d{7,15}$/.test(locWa),locEmailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(locEmail)&&!locEmail.includes("yourshop.com"),locAddrOk=!!CFG.addr&&!CFG.addr.includes("আপনার দোকানের");$("locA").textContent=locAddrOk?"📍 "+CFG.addr:"";$("locC").href=locTelOk?"tel:"+locTel:"#";$("locC").classList.toggle("hidden",!locTelOk);$("locW").href=locWaOk?"https://wa.me/"+locWa:"#";$("locW").classList.toggle("hidden",!locWaOk);$("locE").href=locEmailOk?"mailto:"+locEmail:"#";$("locE").classList.toggle("hidden",!locEmailOk);$("locM").href=locAddrOk?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.addr):"#";$("locM").classList.toggle("hidden",!locAddrOk);$("loc").classList.toggle("hidden",!locTelOk&&!locWaOk&&!locEmailOk&&!locAddrOk);$("ftN").innerHTML=brandMarkup();$("yr").textContent=new Date().getFullYear();$("menuBrandName").innerHTML=brandMarkup();
   const fc=$("footerContactLine"),waNo=String(CFG.wa||"").replace(/\D/g,"");
   if(fc){const bits=[];if(CFG.addr&&!CFG.addr.includes("আপনার দোকানের"))bits.push("<span>📍 "+esc(CFG.addr)+"</span>");if(CFG.tel&&!/X/i.test(CFG.tel))bits.push('<a href="tel:'+esc(CFG.tel)+'">📞 '+esc(CFG.tel)+'</a>');if(/^\d{7,15}$/.test(waNo))bits.push('<a href="https://wa.me/'+waNo+'">💬 WhatsApp</a>');if(CFG.email&&!CFG.email.includes("yourshop.com"))bits.push('<a href="mailto:'+esc(CFG.email)+'">✉️ '+esc(CFG.email)+'</a>');fc.innerHTML=bits.join("")}applyStoryCarousel()}
 const gh=e=>{const pm=e.target.closest("[data-pm]");if(pm){productMenu(+pm.dataset.pm);return}const f=e.target.closest("[data-fav]");if(f){const id=+f.dataset.fav;FAVS.has(id)?FAVS.delete(id):FAVS.add(id);saveFavs();render();return}const o=e.target.closest("[data-open]");if(o)showDetail(+o.dataset.open)};$("best").onclick=gh;$("newest").onclick=gh;$("collections").onclick=e=>{const go=e.target.closest("[data-collection]");if(go){S.b=go.dataset.collection;S.fav=false;render();$("filters").scrollIntoView({behavior:"smooth",block:"start"});return}gh(e)};
