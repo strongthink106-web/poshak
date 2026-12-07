@@ -625,15 +625,15 @@ function applyVis(){for(const[k]of SECS)if($(k)&&VIS[k]!==undefined)$(k).classLi
 function applyHero(){
  const b=$("heroBox"),scene=heroSceneDeck[heroSceneIndex]||heroSceneDeck[0],ph=$("heroPh"),dots=$("heroSceneDots");
  if(!scene)return;
- const image=scene.img||HERO.img;
+ const firstScene=heroSceneIndex===0,image=firstScene?(HERO.img||scene.img):scene.img||HERO.img;
  b.style.setProperty("background-image",image?'url("'+String(image).replace(/"/g,"%22")+'")':`radial-gradient(120% 120% at 100% 0%,${HERO.c1},${HERO.c2})`,"important");
  b.style.setProperty("background-position","center 38%","important");
  b.style.setProperty("background-size","cover","important");
  b.style.setProperty("background-repeat","no-repeat","important");
  $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
- $("heroL").textContent=scene.label||"নতুন কালেকশন";
- $("heroT").textContent=scene.title||SITE.ht;
- $("heroS").textContent=scene.sub||SITE.hs;
+ $("heroL").textContent=firstScene?(SITE.tag||scene.label||"নতুন কালেকশন"):(scene.label||"নতুন কালেকশন");
+ $("heroT").textContent=firstScene?(SITE.ht||scene.title):(scene.title||SITE.ht);
+ $("heroS").textContent=firstScene?(SITE.hs||scene.sub):(scene.sub||SITE.hs);
  if(ph){ph.innerHTML="";ph.classList.remove("has-custom-image")}
  if(dots)dots.innerHTML=heroSceneDeck.map((s,i)=>'<button type="button" data-hero-scene="'+i+'" aria-label="হিরো স্লাইড '+(i+1)+'" aria-pressed="'+(i===heroSceneIndex)+'" class="hero-scene-dot '+(i===heroSceneIndex?"is-active":"")+'"></button>').join("");
 }
