@@ -382,9 +382,22 @@ export default async (req, context) => {
         items.push({productId:id,name:p.m,category:p.b,size,color,quantity,unitPrice:p.p,lineTotal:p.p*quantity});
       }
       const subtotal=items.reduce((n,x)=>n+x.lineTotal,0),db=await mongoDb(),orders=db.collection("orders");
+      const requestId=typeof body.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.requestId)?body.requestId:"";
       await orders.createIndex({orderId:1},{unique:true});await orders.createIndex({createdAt:-1});
-      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"received",deliveryStatus:"pending_confirmation",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
-      await orders.insertOne(order);
+      if(requestId){
+        await orders.createIndex({requestId:1},{unique:true,sparse:true});
+        const previous=await orders.findOne({requestId});
+        if(previous)return J({ok:true,confirmed:true,orderId:previous.orderId,status:previous.status||"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
+      }
+      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"received",deliveryStatus:"pending_confirmation",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null},...(requestId?{requestId}:{})};
+      try{await orders.insertOne(order)}
+      catch(error){
+        if(requestId&&error?.code===11000){
+          const previous=await orders.findOne({requestId});
+          if(previous)return J({ok:true,confirmed:true,orderId:previous.orderId,status:previous.status||"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
+        }
+        throw error;
+      }
       const sheet=await syncOrderToSheet(db,order);
       return J({ok:true,confirmed:true,orderId:order.orderId,status:"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
     }
