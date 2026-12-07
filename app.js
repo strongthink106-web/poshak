@@ -313,14 +313,21 @@ function showLastOrder(orderId){
  openSheet(`<div class="py-5 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-700">✓</div><h3 class="mt-3 text-xl font-bold text-emerald-700">আপনার অর্ডারের অনুরোধ গ্রহণ করা হয়েছে</h3><p class="mt-3 text-sm leading-6 text-gray-700">${msg}</p><p class="mt-4 text-xs text-gray-500">আপনার অর্ডার নম্বর</p><p class="my-2 text-lg font-bold">${esc(id)}</p><button data-do="closeorder" class="mt-5 w-full rounded-xl bg-gray-900 py-3 font-semibold text-white">ঠিক আছে</button></div>`);
  $("sheet").dataset.persistent="true";
 }
+let lastOrderAttempt=null;
 async function sendOrder(customer,items,errorNode,submitButton){
  if(submitButton){submitButton.disabled=true;submitButton.textContent="অর্ডার সংরক্ষণ হচ্ছে…"}
  if(errorNode)errorNode.textContent="";
  try{
-  const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({customer,items})});
+  const fingerprint=JSON.stringify({customer,items});
+  if(!lastOrderAttempt||lastOrderAttempt.fingerprint!==fingerprint){
+   const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+   const hex=[...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+   lastOrderAttempt={fingerprint,requestId:hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20)};
+  }
+  const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({customer,items,requestId:lastOrderAttempt.requestId})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.confirmed)throw new Error(j.error||"অর্ডার নিশ্চিত করা যায়নি");
-  cart=[];save();render();hideDetail();closeSheet();
+  lastOrderAttempt=null;cart=[];save();render();hideDetail();closeSheet();
   lsSet("lastOrderReceipt",{orderId:j.orderId,createdAt:new Date().toISOString()});
   showLastOrder(j.orderId);
  }catch(e){if(errorNode)errorNode.textContent=e.message||"সার্ভারের সাথে যোগাযোগ করা যায়নি";else toast(e.message||"অর্ডার ব্যর্থ");if(submitButton){submitButton.disabled=false;submitButton.textContent="অর্ডার নিশ্চিত করুন"}}
