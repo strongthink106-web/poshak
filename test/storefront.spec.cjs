@@ -257,3 +257,34 @@ test("retrying a timed-out order reuses its idempotency key instead of duplicati
   expect(requestIds[0]).toMatch(/^[0-9a-f-]{36}$/i);
   expect(requestIds[1]).toBe(requestIds[0]);
 });
+
+
+test("reference hero banner cycles through four coordinated fashion scenes", async ({ page }) => {
+  const dots = page.locator("#heroSceneDots [data-hero-scene]");
+  await expect(dots).toHaveCount(4);
+  const initialTitle = await page.locator("#heroT").textContent();
+  await dots.nth(1).click();
+  await expect(page.locator("#heroL")).toHaveText("পুরুষদের কালেকশন");
+  await expect(page.locator("#heroT")).toHaveText("স্মার্ট লুকে প্রতিদিন");
+  await expect(page.locator("#heroT")).not.toHaveText(initialTitle || "");
+  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the compact brand-story panel has three manually selectable auto-rotating scenes", async ({ page }) => {
+  await expect(page.locator("#brandStory")).toBeVisible();
+  const dots = page.locator("#storyDots [data-story]");
+  await expect(dots).toHaveCount(3);
+  await dots.nth(1).click();
+  await expect(page.locator("#storyName")).toHaveText("নতুন কালেকশন");
+  await expect(dots.nth(1)).toHaveClass(/is-active/);
+});
+
+test("product colour selection uses visual swatches without showing colour-name text", async ({ page }) => {
+  await page.locator("#grid [data-open]").first().click();
+  const swatches = page.locator("#detail .detail-colors .color-choice");
+  await expect(swatches).toHaveCount(3);
+  await expect(swatches.first()).toHaveText("");
+  await swatches.nth(1).click();
+  await expect(swatches.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#detail")).not.toContainText("উপলব্ধ রং");
+});
