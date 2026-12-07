@@ -125,3 +125,44 @@ test("configured shop phone and WhatsApp numbers produce working contact actions
   await expect(page.locator('#sheet a[href*="wa.me/8801712345678"]')).toHaveCount(1);
   await expect(page.locator('#sheet a[href^="mailto:shop@example.com"]')).toHaveCount(1);
 });
+
+test("top, side-menu and bottom search entry points all open the same working filter", async ({ page }) => {
+  await page.locator("#searchToggle").click();
+  await expect(page.locator("#q")).toBeFocused();
+  await page.locator("#q").fill("shirt");
+  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
+  await page.locator("#q").fill("");
+  await page.locator("#menuToggle").click();
+  await page.locator('#siteMenu [data-menu="search"]').click();
+  await expect(page.locator("#q")).toBeFocused();
+  await page.locator("#q").fill("পাঞ্জাবি");
+  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
+  await page.locator("#q").fill("");
+  await page.locator('nav [data-n="search"]').click();
+  await expect(page.locator("#q")).toBeFocused();
+});
+
+test("demo and internal setup notices are never exposed on the customer storefront", async ({ page }) => {
+  await expect(page.locator("#demoBar")).toBeHidden();
+  await page.locator("#menuToggle").click();
+  await expect(page.locator("#siteMenu")).not.toContainText(/অ্যাডমিন|MongoDB|Google Sheets|API|ডেটাবেস/);
+});
+
+test("formatted phone and WhatsApp numbers are normalized before customer actions", async ({ page }) => {
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({
+      ofr: { on: "1", pop: "1" },
+      cfg: { tel: "+880 1712-345678", wa: "880 1712-345678" }
+    })
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator('nav [data-n="wa"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="call"]')).toBeVisible();
+  await page.evaluate(() => {
+    window.open = (url) => { window.__openedContactUrl = url; return null; };
+  });
+  await page.locator('nav [data-n="wa"]').click();
+  await expect.poll(() => page.evaluate(() => window.__openedContactUrl))
+    .toBe("https://wa.me/8801712345678");
+});
