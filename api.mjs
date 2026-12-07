@@ -97,11 +97,20 @@ function cleanProduct(p) {
   if (!m || price <= 0) return null;
   const col = typeof p.col === "string" && (HEX(p.col, "") || IMG(p.col)) ? p.col : "#6b7280";
   const o = Nn(p.o, 0, 1e8);
+  const sizes=SZ(p.sz).split(",").filter(Boolean), colors=CLR(p.clr).split(",").map(x=>x.slice(0,x.lastIndexOf(":")).trim()).filter(Boolean);
+  let vstk=null;
+  if(p.vstk&&typeof p.vstk==="object"&&!Array.isArray(p.vstk)){
+    vstk={};
+    for(const size of (sizes.length?sizes:["ফ্রি সাইজ"])) for(const color of (colors.length?colors:["ডিফল্ট"])){
+      const key=size+"::"+color, value=Number(p.vstk[key]);
+      vstk[key]=Number.isSafeInteger(value)?Math.min(1e6,Math.max(0,value)):0;
+    }
+  }
   return {
     id: p.id, b: T(p.b, 40) || "অন্যান্য", m, c: p.c === "sale" ? "sale" : "new", imp: !!p.imp, p: price, o: o > price ? o : 0,
     t: ART.includes(p.t) ? p.t : "tee", sz: SZ(p.sz), clr: CLR(p.clr), fab: T(p.fab, 80), fit: T(p.fit, 80), care: T(p.care, 200),
     stk: Math.floor(Nn(p.stk, -1, 1e6)), note: T(p.note, 600), cat: T(p.cat, 30), r: Nn(p.r, 0, 5), n: Nn(p.n, 0, 1e6), col,
-    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [],
+    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [], vstk,
   };
 }
 function cleanSite(s) {
