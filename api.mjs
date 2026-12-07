@@ -383,7 +383,7 @@ export default async (req, context) => {
       }
       const subtotal=items.reduce((n,x)=>n+x.lineTotal,0),db=await mongoDb(),orders=db.collection("orders");
       await orders.createIndex({orderId:1},{unique:true});await orders.createIndex({createdAt:-1});
-      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",deliveryStatus:"confirmed",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
+      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"received",deliveryStatus:"pending_confirmation",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
       await orders.insertOne(order);
       const sheet=await syncOrderToSheet(db,order);
       return J({ok:true,confirmed:true,orderId:order.orderId,status:"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
@@ -397,7 +397,7 @@ export default async (req, context) => {
     const statusMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/status$/);
     if(statusMatch&&method==="POST"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
-      const body=await bodyOf(req),allowed=["confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
+      const body=await bodyOf(req),allowed=["pending_confirmation","confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
       if(!allowed.includes(status))return J({error:"অবৈধ ডেলিভারি স্ট্যাটাস"},400);
       const db=await mongoDb(),result=await db.collection("orders").updateOne({orderId:statusMatch[1]},{$set:{deliveryStatus:status,updatedAt:new Date().toISOString()}});
       if(!result.matchedCount)return J({error:"অর্ডার পাওয়া যায়নি"},404);
