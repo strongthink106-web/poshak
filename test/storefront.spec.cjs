@@ -1,0 +1,87 @@
+const { test, expect } = require("@playwright/test");
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json", body: "{}"
+  }));
+  await page.route("**/api/me", route => route.fulfill({
+    status: 200, contentType: "application/json", body: JSON.stringify({ admin: false, csrf: "" })
+  }));
+  await page.route("**/api/orders", route => {
+    if (route.request().method() === "POST") {
+      return route.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({ ok: true, confirmed: true, orderId: "BSB-TEST-0001", status: "received" })
+      });
+    }
+    return route.continue();
+  });
+  await page.goto("/");
+});
+
+test("Bengali and English search both return matching products", async ({ page }) => {
+  await page.locator("#q").fill("পাঞ্জাবি");
+  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
+  await page.locator("#q").fill("shirt");
+  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0);
+  await page.locator("#q").fill("no-such-product-xyz");
+  await expect(page.locator("#empty")).toBeVisible();
+});
+
+test("header, side-menu and bottom search navigation work without exposing admin login", async ({ page }) => {
+  await page.locator("#searchToggle").click();
+  await expect(page.locator("#q")).toBeFocused();
+  await page.locator("#menuToggle").click();
+  await expect(page.locator("#siteMenu")).toBeVisible();
+  await expect(page.locator("#siteMenu").getByText("অ্যাডমিন প্যানেল")).toHaveCount(0);
+  await page.locator('#siteMenu [data-menu="search"]').click();
+  await expect(page.locator("#q")).toBeFocused();
+  await page.locator('nav [data-n="home"]').click();
+  await expect(page.locator("#siteMenu")).toBeHidden();
+});
+
+test("all product and content grids render in two columns", async ({ page }) => {
+  const gridColumns = await page.locator("#grid").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(gridColumns).toBe(2);
+  const whyColumns = await page.locator("#why>.space-y-3").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(whyColumns).toBe(2);
+  const offerColumns = await page.locator("#why").evaluate(() => {
+    const probe = document.createElement("div");
+    probe.className = "grid grid-cols-3";
+    document.body.appendChild(probe);
+    const count = getComputedStyle(probe).gridTemplateColumns.split(" ").length;
+    probe.remove();
+    return count;
+  });
+  expect(offerColumns).toBe(2);
+});
+
+test("customer sees a helpful order receipt and must press OK to dismiss it", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("cart2", JSON.stringify([
+    { id: 0, sz: "M", cl: "নেভি", q: 1 }
+  ])));
+  await page.reload();
+  await page.locator('nav [data-n="cart"]').click();
+  await page.locator('#cartOrderForm input[name="name"]').fill("Test Customer");
+  await page.locator('#cartOrderForm input[name="phone"]').fill("01712345678");
+  await page.locator('#cartOrderForm select[name="deliveryArea"]').selectOption("শহরের মধ্যে");
+  await page.locator('#cartOrderForm input[name="district"]').fill("ঢাকা");
+  await page.locator('#cartOrderForm input[name="subdistrict"]').fill("ধানমন্ডি");
+  await page.locator('#cartOrderForm textarea[name="address"]').fill("Test address, Dhaka");
+  await page.locator('#cartOrderForm button[type="submit"]').click();
+  await expect(page.locator("#sheet")).toBeVisible();
+  await expect(page.locator("#sheet")).toContainText("ফোন বা WhatsApp মেসেজের মাধ্যমে");
+  await expect(page.locator("#sheet")).toContainText("BSB-TEST-0001");
+  await expect(page.locator("#sheet")).not.toContainText(/MongoDB|Google Sheets|API|ডেটাবেস/);
+  await page.locator("#sheet").click({ position: { x: 10, y: 10 } });
+  await expect(page.locator("#sheet")).toBeVisible();
+  await page.locator('#sheet [data-do="closeorder"]').click();
+  await expect(page.locator("#sheet")).toBeHidden();
+});
+
+test("contact sheet never exposes placeholder phone or WhatsApp URLs", async ({ page }) => {
+  await page.locator("#helpFab").click();
+  await expect(page.locator("#sheet")).toContainText("যোগাযোগের তথ্য শিগগিরই যোগ করা হবে।");
+  await expect(page.locator('#sheet a[href^="tel:"]')).toHaveCount(0);
+  await expect(page.locator('#sheet a[href*="wa.me"]')).toHaveCount(0);
+});
