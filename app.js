@@ -613,33 +613,42 @@ const SECS=[["hero","হিরো ব্যানার"],["slider","প্র�
 const HT={light:["#e0e7ff","#ffffff"],dark:["#0f172a","#1e293b"],warm:["#ffedd5","#fff7ed"],green:["#d1fae5","#ecfdf5"],purple:["#ede9fe","#faf5ff"]};
 let TXTS=ls("txt",{}),VIS=ls("vis",{}),HI=null,STORY_IMG=null;
 const HERO=Object.assign({on:"1",th:"warm",c1:"#ead7b6",c2:"#fff8eb",img:MODEL_PHOTOS.women[0],p1:"auto",p2:"auto"},ls("hero",{}));if(!HERO.img||HERO.img===MODEL_PHOTOS.couple){HERO.img=MODEL_PHOTOS.women[0];lsSet("hero",HERO)}if(HERO.c1==="#ffe4d1"&&HERO.c2==="#fff8f1"){HERO.c1="#ead7b6";HERO.c2="#fff8eb";lsSet("hero",HERO)}
-const heroSceneDeck=[{img:HERO.img||MODEL_PHOTOS.women[0],kicker:"NEW COLLECTION",title:SITE.ht||"নতুন কালেকশন, নতুন স্টাইল",sub:SITE.hs||"পুরুষ, মহিলা ও শিশুদের জন্য বাছাই করা পোশাক—ঘরে বসেই অর্ডার করুন।"},{img:MODEL_PHOTOS.men[0],kicker:"WINTER COLLECTION",title:"শীতের দিনে স্টাইল থাকুক উষ্ণ",sub:"আরামদায়ক ফ্যাব্রিক, স্মার্ট ফিট ও নতুন উইন্টার কালেকশন।"},{img:MODEL_PHOTOS.women[1],kicker:"WOMENS COLLECTION",title:"প্রতিদিনের সাজে নতুন ছোঁয়া",sub:"সুন্দর রং, যত্নশীল ফিনিশিং এবং আপনার পছন্দের ডিজাইন।"},{img:MODEL_PHOTOS.kids[0],kicker:"KIDS COLLECTION",title:"ছোটদের জন্য রঙিন আয়োজন",sub:"নরম কাপড়, আরামদায়ক পোশাক এবং প্রাণবন্ত স্টাইল।"}];let heroSceneIndex=0;
+const heroSceneDeck=[
+ {left:HERO.img||MODEL_PHOTOS.women[0],right:MODEL_PHOTOS.men[0],label:"WINTER COLLECTION",title:SITE.ht||"শীতের গরম পোশাক, সাশ্রয়ী অফারে",sub:SITE.hs||"আরামদায়ক পোশাক, বাছাই করা ডিজাইন ও সাশ্রয়ী দাম"},
+ {left:MODEL_PHOTOS.women[1],right:MODEL_PHOTOS.women[2],label:"NEW ARRIVALS",title:"নতুন কালেকশন, নতুন স্টাইল",sub:"নারীদের পছন্দের আধুনিক ডিজাইন ও সুন্দর ফিনিশিং"},
+ {left:MODEL_PHOTOS.men[1],right:MODEL_PHOTOS.men[0],label:"MEN'S COLLECTION",title:"প্রতিদিনের স্টাইলে নতুনত্ব",sub:"শার্ট, পাঞ্জাবি ও ক্যাজুয়াল পোশাকে আপনার নিজস্ব স্টাইল"},
+ {left:MODEL_PHOTOS.kids[0],right:MODEL_PHOTOS.women[0],label:"FAMILY COLLECTION",title:"পরিবারের সবার পছন্দ এক জায়গায়",sub:"পুরুষ, নারী ও শিশুদের জন্য বাছাই করা পোশাক"}
+];let heroSceneIndex=0;
 const tx=(k,d)=>TXTS[k]||d;
 function applyTxt(){document.querySelectorAll("[data-t]").forEach(el=>{if(el.dataset.d===undefined)el.dataset.d=el.textContent;el.textContent=TXTS[el.dataset.t]||el.dataset.d})}
 function applyVis(){for(const[k]of SECS)if($(k)&&VIS[k]!==undefined)$(k).classList.toggle("hidden",!!VIS[k]);const whyGrid=$("why")&&$("why").querySelector(".space-y-3");if(whyGrid){whyGrid.style.setProperty("display","grid","important");whyGrid.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important")}const trustGrid=$("trust")&&$("trust").querySelector(".tr");if(trustGrid){trustGrid.style.setProperty("display","grid","important");trustGrid.style.setProperty("grid-template-columns","repeat(4,minmax(0,1fr))","important")}if(String(HERO.on)==="0")$("hero").classList.add("hidden");if(typeof applySlides==="function")applySlides()}
 function applyHero(){
-  const b=$("heroBox"),dk=lum(HERO.c1)<.55,ph=$("heroPh"),scene=heroSceneDeck[heroSceneIndex%heroSceneDeck.length]||{},heroImage=scene.img||HERO.img,photo=!!heroImage;
-  b.dataset.scene=String(heroSceneIndex%heroSceneDeck.length);
-  b.style.setProperty("background",photo?'url("'+String(heroImage).replace(/"/g,"%22")+'") center 38% / cover no-repeat':`radial-gradient(120% 120% at 100% 0%,${HERO.c1} 0,${HERO.c2} 100%)`,"important");
+  const scene=heroSceneDeck[heroSceneIndex%heroSceneDeck.length]||heroSceneDeck[0];
+  const box=$("heroBox"),left=$("heroArtLeft"),right=$("heroArtRight");
+  box.style.setProperty("background","linear-gradient(120deg,#f6e9d3 0%,#fffaf0 48%,#e9d6b9 100%)","important");
   $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
-  $("heroL").textContent=heroSceneIndex===0?(TXTS["hero.lbl"]||"NEW COLLECTION"):(scene.kicker||"NEW COLLECTION");
-  $("heroT").textContent=scene.title||SITE.ht;
-  $("heroS").textContent=scene.sub||SITE.hs;
-  const fg=photo||dk?"#fff":"#35291f",g=$("heroGo"),o=$("heroOf");
-  $("heroT").style.setProperty("color",fg,"important");
-  $("heroS").style.setProperty("color",photo?"#fff8ed":dk?"#cbd5e1":"#806d59","important");
-  $("heroL").style.setProperty("color",photo?"#f5d9a7":dk?"#94a3b8":"#806d59","important");
-  const hb=$("heroBrand");
-  if(hb){hb.style.setProperty("background","transparent","important");hb.style.setProperty("border","0","important");hb.style.setProperty("padding","0","important");}
-  g.style.setProperty("background","linear-gradient(135deg,#f4c65d,#dfa02d)","important");
-  g.style.setProperty("color","#3c2b19","important");
-  o.style.background="rgba(255,255,255,.12)";o.style.color=fg;o.style.borderColor="rgba(255,255,255,.76)";
-  if(photo){ph.classList.remove("has-custom-image");ph.innerHTML="";return}
-  ph.classList.remove("has-custom-image");
-  const pk=v=>/^\d+$/.test(String(v))?byId(+v):null,a=pk(HERO.p1)||P.find(x=>x.t==="panjabi")||P[0],c=pk(HERO.p2)||P.find(x=>x.t==="saree")||P[1]||a;
-  if(a)ph.innerHTML=`<div class="-mr-5 h-[86%] w-[56%]" style="transform:rotate(-7deg);filter:drop-shadow(0 16px 14px rgba(15,23,42,.25))">${garment(a.col,a.t,"b")}</div><div class="h-full w-[56%]" style="transform:rotate(6deg);filter:drop-shadow(0 18px 16px rgba(15,23,42,.28))">${garment(c.col,c.t)}</div>`;
+  if(left)left.src=scene.left||HERO.img||MODEL_PHOTOS.women[0];
+  if(right)right.src=scene.right||MODEL_PHOTOS.men[0];
+  $("heroSceneLabel").textContent=scene.label;
+  $("heroL").textContent=scene.label;
+  $("heroT").textContent=scene.title;
+  $("heroS").textContent=scene.sub;
+  box.dataset.sceneIndex=String(heroSceneIndex);
+  const dots=$("heroSceneDots");
+  if(dots)dots.innerHTML=heroSceneDeck.map((x,i)=>'<button type="button" data-hero-scene="'+i+'" aria-label="হিরো দৃশ্য '+(i+1)+'" class="'+(i===heroSceneIndex?"is-active":"")+'"></button>').join("");
+  const g=$("heroGo"),o=$("heroOf");
+  $("heroT").style.setProperty("color","#3d2b1c","important");
+  $("heroS").style.setProperty("color","#6f5943","important");
+  $("heroL").style.setProperty("color","#9a6a2c","important");
+  g.style.setProperty("background","linear-gradient(135deg,#f3bd48,#dc9c25)","important");
+  g.style.setProperty("color","#3d2b16","important");
+  o.style.setProperty("background","#fffaf0","important");
+  o.style.setProperty("color","#76501f","important");
+  o.style.setProperty("border-color","#dfc59c","important");
+  const ph=$("heroPh");if(ph){ph.innerHTML="";ph.classList.add("hidden")}
 }
-setInterval(()=>{if(document.hidden||!heroSceneDeck.length)return;heroSceneIndex=(heroSceneIndex+1)%heroSceneDeck.length;const box=$("heroBox");if(box){box.style.transition="opacity .42s ease";box.style.opacity=".62";setTimeout(()=>{applyHero();box.style.opacity="1"},210)}},5200);
+$("heroSceneDots").onclick=e=>{const b=e.target.closest("[data-hero-scene]");if(!b)return;heroSceneIndex=Number(b.dataset.heroScene)||0;applyHero()};
+setInterval(()=>{if(document.hidden||!heroSceneDeck.length||$("hero").classList.contains("hidden"))return;heroSceneIndex=(heroSceneIndex+1)%heroSceneDeck.length;const box=$("heroBox");if(box){box.classList.add("is-changing");setTimeout(()=>{applyHero();box.classList.remove("is-changing")},220)}},5200);
 function readHero(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return}
   const im=new Image(),fr=new FileReader();im.onload=async()=>{const m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/jpeg",.82);
     if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return}}
@@ -674,8 +683,7 @@ function pickImg(f,max){return new Promise(res=>{if(!f)return res(null);if(!/^im
 let slT=0;
 const slList=()=>(ls("slides",[])||[]).filter(s=>s&&s.img);
 function paintDots(){const b=$("slides");if(!b.children.length)return;const i=Math.round(b.scrollLeft/b.clientWidth);[...$("dots").children].forEach((d,k)=>{d.style.background=k===i?"var(--ac,#7f1d3f)":"#d1d5db";d.style.width=k===i?"18px":"6px"})}
-function applySlides(){const L=slList(),sec=$("slider");if(VIS.slider){sec.classList.add("hidden");return}sec.classList.remove("hidden");
-  if(!L.length){const defaults=[{img:MODEL_PHOTOS.men[0],title:"পুরুষদের নতুন কালেকশন",sub:"আরাম, মান ও আধুনিক স্টাইল"},{img:MODEL_PHOTOS.women[1],title:"নারীদের পছন্দের কালেকশন",sub:"নতুন ডিজাইন, সুন্দর রঙ ও ফিনিশিং"},{img:MODEL_PHOTOS.kids[0],title:"ছোটদের রঙিন আয়োজন",sub:"প্রতিদিনের জন্য আরামদায়ক পোশাক"},{img:MODEL_PHOTOS.couple,title:"পরিবারের সবার পছন্দ",sub:"বাছাই করা পোশাক, ঘরে বসে সহজ অর্ডার"}];$("slides").innerHTML=defaults.map((x,i)=>`<div class="relative w-full shrink-0 snap-center poshak-default-banner"><div class="poshak-default-banner-art"><img src="${x.img}" alt="${x.title}" loading="${i?"lazy":"eager"}"></div><div class="poshak-default-banner-copy"><small>বস্ত্র ভবন · BOSTRO BHOBON</small><strong>${x.title}</strong><span>${x.sub}</span></div></div>`).join("");$("dots").innerHTML=defaults.map(()=>`<span class="h-1.5 w-1.5 rounded-full bg-gray-300 transition-all"></span>`).join("");paintDots();return}
+function applySlides(){const L=slList(),sec=$("slider");if(VIS.slider||!L.length){sec.classList.add("hidden");return}sec.classList.remove("hidden");
   $("slides").innerHTML=L.map((s,i)=>`<div data-sl="${i}" class="relative w-full shrink-0 snap-center ${s.link?"cursor-pointer":""}" style="aspect-ratio:16/7"><img src="${s.img}" alt="${s.cap||"ব্যানার"}" class="h-full w-full object-cover"${i?' loading="lazy"':""}>${s.cap?`<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 text-sm font-semibold text-white">${s.cap}</div>`:""}</div>`).join("");
   $("dots").innerHTML=L.length>1?L.map(()=>`<span class="h-1.5 w-1.5 rounded-full bg-gray-300 transition-all"></span>`).join(""):"";paintDots()}
 $("slides").addEventListener("scroll",paintDots,{passive:true});$("slides").addEventListener("touchstart",()=>{slT=Date.now()},{passive:true});
