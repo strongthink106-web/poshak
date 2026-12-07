@@ -49,12 +49,17 @@ test("side-menu and bottom navigation work without exposing admin login", async 
   await expect(page.locator("#siteMenu")).toBeHidden();
 });
 
-test("rotates through four selectable fashion banners", async ({ page }) => {
-  await expect(page.locator("#heroArtwork .hero-banner-photo")).toHaveCount(4);
-  await expect(page.locator("#heroArtwork .hero-banner-overlay strong")).toContainText("বস্ত্র ভবন");
+test("hero rotates through four fashion scenes without text overlay", async ({ page }) => {
+  await expect(page.locator("#heroArtwork .hero-banner-photo")).toHaveCount(1);
+  await expect(page.locator("#heroArtwork .hero-banner-overlay")).toHaveCount(0);
+  await expect(page.locator("#heroBox > .hero-copy #heroBrand")).toBeVisible();
+  await expect(page.locator("#heroGo")).toBeVisible();
+  await expect(page.locator("#heroSceneDots [data-hero-scene]")).toHaveCount(4);
   await page.locator('#heroSceneDots [data-hero-scene="2"]').click();
   await expect(page.locator("#heroArtwork")).toHaveAttribute("data-scene", "2");
   await expect(page.locator("#heroSceneDots [aria-current='true']")).toHaveAttribute("data-hero-scene", "2");
+  await page.waitForTimeout(4700);
+  await expect.poll(() => page.locator("#heroArtwork").getAttribute("data-scene")).not.toBe("2");
 });
 
 test("all product and content grids render in two columns", async ({ page }) => {
