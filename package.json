@@ -2,11 +2,12 @@
   "name": "super-mobile-shop",
   "version": "1.0.0",
   "private": true,
-  "description": "Premium mobile showroom \u2013 static front-end + Netlify Functions/Blobs backend",
+  "description": "Poshak fashion storefront — Netlify Functions, Blobs and MongoDB order backend",
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "@netlify/blobs": "^8.1.0"
+    "@netlify/blobs": "^8.1.0",
+    "mongodb": "^6.21.0"
   }
 }
