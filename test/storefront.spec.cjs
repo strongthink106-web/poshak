@@ -100,8 +100,9 @@ test("customer sees a helpful order receipt and must press OK to dismiss it", as
 });
 
 test("contact sheet and bottom navigation never expose placeholder phone or WhatsApp links", async ({ page }) => {
-  await expect(page.locator('nav [data-n="call"]')).toHaveCount(0);
-  await expect(page.locator('nav [data-n="wa"]')).toHaveCount(0);
+  // Keep all six original actions visible; only hide invalid contact URLs.
+  await expect(page.locator('nav [data-n="call"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="wa"]')).toBeVisible();
   await page.locator("#helpFab").click();
   await expect(page.locator("#sheet")).toContainText("যোগাযোগের তথ্য শিগগিরই যোগ করা হবে।");
   await expect(page.locator('#sheet a[href^="tel:"]')).toHaveCount(0);
