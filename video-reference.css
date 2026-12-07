@@ -118,3 +118,12 @@ button,a,summary{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* Admin customization panel and real-photo storefront presentation */
+#heroPh.has-custom-image img{width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:20px 20px 0 0;mask-image:linear-gradient(to bottom,black 75%,transparent 100%)}
+.hero-couple-art{opacity:.14!important}
+#heroPh.has-custom-image{right:0!important;bottom:0!important;width:54%!important;height:100%!important;opacity:1!important;overflow:hidden}
+#heroPh.has-custom-image img{border-radius:0 22px 22px 0;mask-image:linear-gradient(to right,transparent 0%,black 18%,black 100%)}
+@media(max-width:640px){#heroPh.has-custom-image{width:57%!important;height:88%!important;right:-1%!important;bottom:0!important}#heroPh.has-custom-image img{object-position:44% center}}
+#heroPh.has-custom-image~.hero-copy{max-width:55%}
+@media(max-width:420px){#heroPh.has-custom-image~.hero-copy{max-width:58%}}
+/* A product demo marker identifies sample catalogue content, not the photo source. */
