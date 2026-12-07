@@ -54,6 +54,11 @@ test("all product and content grids render in two columns", async ({ page }) => 
     return count;
   });
   expect(offerColumns).toBe(2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileColumns = await page.locator("#grid").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(mobileColumns).toBe(2);
+  const mobileWhyColumns = await page.locator("#why>.space-y-3").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(mobileWhyColumns).toBe(2);
 });
 
 test("customer sees a helpful order receipt and must press OK to dismiss it", async ({ page }) => {
