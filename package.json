@@ -2,7 +2,7 @@
   "name": "bosorbhobon-store",
   "version": "1.0.0",
   "private": true,
-  "description": "বসরভবন storefront — Netlify Functions and MongoDB order backend",
+  "description": "বস্ত্র ভবন storefront — Netlify Functions and MongoDB order backend",
   "engines": {
     "node": ">=18"
   },
