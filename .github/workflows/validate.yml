@@ -23,13 +23,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install runtime dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --package-lock=false
       - name: Check JavaScript syntax
         run: |
           node --check app.js
           node --check api.mjs
-      - name: Run product data validation tests
+      - name: Run backend data validation tests
         run: node --test test/api.test.mjs
       - name: Build Netlify publish and function folders
         run: sh build.sh
@@ -40,3 +41,7 @@ jobs:
           test -s netlify/functions/api.mjs
           node --check public/app.js
           node --check netlify/functions/api.mjs
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Chromium storefront tests
+        run: npx playwright test
