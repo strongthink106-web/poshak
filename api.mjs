@@ -228,7 +228,7 @@ function cleanSlides(a) {
     s = obj(s);
     if (!IMG(s.img)) return null;
     const link = s.link === "offer" || s.link === "all" ? s.link : HTTPS(s.link);
-    return { img: s.img, cap: T(s.cap, 120), link };
+    return { img: s.img, img2: IMG(s.img2) ? s.img2 : "", cap: T(s.cap, 120), link };
   }).filter(Boolean);
 }
 function cleanPages(a) {
@@ -255,7 +255,7 @@ function cleanState(b) {
     extra, catalog,
     hide: (Array.isArray(b.hide) ? b.hide : []).filter((x) => Number.isInteger(x) && x >= 0 && x < 1e6).slice(0, 2000),
     pst, cfg: cleanCfg(b.cfg), site: cleanSite(b.site), ofr: cleanOfr(b.ofr), hero: cleanHero(b.hero), txt: cleanTxt(b.txt),
-    vis: cleanVis(b.vis), slides: cleanSlides(b.slides), pages: cleanPages(b.pages), ord, demo: b.demo === "0" ? "0" : "1",
+    vis: cleanVis(b.vis), slides: cleanSlides(b.slides), slidesLayout: b.slidesLayout === "single" ? "single" : "double", pages: cleanPages(b.pages), ord, demo: b.demo === "0" ? "0" : "1",
   };
 }
 
