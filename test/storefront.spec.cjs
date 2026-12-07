@@ -304,7 +304,7 @@ test("colour options are visual swatches and selecting one loads its matching ph
     })
   }));
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.locator('[data-open="9001"]').click();
+  await page.locator('#grid [data-open="9001"]').click();
   const swatches = page.locator("#detail [data-cl]");
   await expect(swatches).toHaveCount(2);
   await expect(swatches.first()).toHaveText("");
