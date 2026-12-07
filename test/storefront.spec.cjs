@@ -17,7 +17,9 @@ test.beforeEach(async ({ page }) => {
     }
     return route.continue();
   });
+  page.on("pageerror", error => console.log("STOREFRONT_PAGE_ERROR:", error.message));
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0, { timeout: 10000 });
 });
 
 test("Bengali and English search both return matching products", async ({ page }) => {
