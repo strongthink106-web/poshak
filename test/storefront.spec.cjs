@@ -257,3 +257,24 @@ test("retrying a timed-out order reuses its idempotency key instead of duplicati
   expect(requestIds[0]).toMatch(/^[0-9a-f-]{36}$/i);
   expect(requestIds[1]).toBe(requestIds[0]);
 });
+
+
+test("reference-style hero and secondary story scenes rotate automatically", async ({ page }) => {
+  await expect(page.locator("#heroBox")).toBeVisible();
+  await expect(page.locator("#heroBrand")).toContainText("বস্ত্র ভবন");
+  await expect(page.locator("#heroArtLeft")).toHaveAttribute("src", /images\.pexels\.com/);
+  await expect(page.locator("#heroArtRight")).toHaveAttribute("src", /images\.pexels\.com/);
+  await expect(page.locator("#heroCopyPanel")).toBeVisible();
+  const firstHero = await page.locator("#heroT").textContent();
+  await expect.poll(() => page.locator("#heroT").textContent(), { timeout: 8000 }).not.toBe(firstHero);
+  const firstStory = await page.locator("#storyName").textContent();
+  await expect.poll(() => page.locator("#storyName").textContent(), { timeout: 8000 }).not.toBe(firstStory);
+  await expect(page.locator("#slider")).toBeHidden();
+});
+
+test("product colour choices are visual swatches without printed colour names", async ({ page }) => {
+  await page.locator("#grid [data-open]").first().click();
+  await expect(page.locator("#detail .color-choice").first()).toBeVisible();
+  await expect(page.locator("#detail .color-choice")).not.toContainText(/নেভি|সাদা|আকাশি|লাল|সবুজ|নীল|কালো/);
+  await expect(page.locator("#detail .detail-row")).not.toContainText("উপলব্ধ রং");
+});
