@@ -685,8 +685,8 @@ $("cats").onclick=e=>{const b=e.target.closest("[data-k]");if(b){S.cat=S.cat===b
 // --- ব্র্যান্ডিং ও সাজানো ভিউ-এর অবস্থা ---
 let BL=null;
 const OT={navy:["#0f172a","#1e293b","#fbbf24"],red:["#7f1d1d","#be123c","#fde68a"],green:["#064e3b","#047857","#fde68a"],purple:["#3b0764","#6d28d9","#fcd34d"],gold:["#fff7ed","#ffedd5","#b45309"]};
-const OFR=Object.assign({on:"1",t:"🔥 ধামাকা অফার!",x:"সীমিত সময়ে বিশেষ ছাড় – শেষ হওয়ার আগেই কিনুন",btn:"অফার দেখুন",end:"",th:"red",c1:"#4c0519",c2:"#9f1239",ca:"#fcd34d",pop:"0",popV:"2"},ls("ofr",{}));
-if(String(OFR.popV)!=="2"){OFR.pop="0";OFR.popV="2"}
+const OFR=Object.assign({on:"1",t:"🔥 ধামাকা অফার!",x:"সীমিত সময়ে বিশেষ ছাড় – শেষ হওয়ার আগেই কিনুন",btn:"অফার দেখুন",end:"",th:"red",c1:"#4c0519",c2:"#9f1239",ca:"#fcd34d",pop:"0"},ls("ofr",{}));
+if(!OFR.popV){OFR.pop="0";OFR.popV="2"}
 const offerEnd=()=>{if(OFR.end){const t=new Date(OFR.end).getTime();if(!isNaN(t))return t}const d=new Date();d.setDate(d.getDate()+3);d.setHours(23,59,59,0);return d.getTime()};
 const offerOn=()=>String(OFR.on)!=="0"&&offerEnd()>Date.now();
 const lum=h=>{const n=parseInt(String(h).slice(1),16)||0;return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
