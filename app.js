@@ -249,9 +249,9 @@ function showDetail(id,keep){
   const detailTelOk=/^\\+?\\d{7,18}$/.test(detailTel),detailWaOk=/^\\d{7,15}$/.test(detailWa),detailEmailOk=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(detailEmail)&&!detailEmail.includes("yourshop.com");
   const wa=detailWaOk?`https://wa.me/${detailWa}?text=`+encodeURIComponent(q):"";
   const mail=detailEmailOk?`mailto:${detailEmail}?subject=`+encodeURIComponent(p.b+" – "+p.m)+"&body="+encodeURIComponent(q):"";
-  const infoPairs=[["ক্যাটাগরি",p.b],["শ্রেণি",p.cat],["ফ্যাব্রিক",p.fab],["ফিট / স্টাইল",p.fit],["ধোয়ার নিয়ম",p.care],["উৎস",p.imp?"ইম্পোর্টেড":"দেশি"],["উপলব্ধ সাইজ",sz.join(", ")],["উপলব্ধ রং",cl.map(c=>c.n).join(", ")],["অবস্থা",p.c==="new"?"নতুন আগমন":"সেল / ক্লিয়ারেন্স"]].filter(x=>x[1]);
+  const infoPairs=[["ক্যাটাগরি",p.b],["শ্রেণি",p.cat],["ফ্যাব্রিক",p.fab],["ফিট / স্টাইল",p.fit],["ধোয়ার নিয়ম",p.care],["উৎস",p.imp?"ইম্পোর্টেড":"দেশি"],["উপলব্ধ সাইজ",sz.join(", ")],["অবস্থা",p.c==="new"?"নতুন আগমন":"সেল / ক্লিয়ারেন্স"]].filter(x=>x[1]);
   const infoHtml=infoPairs.map(x=>'<div class="detail-row"><span>•</span><span>'+esc(x[0])+': '+esc(x[1])+'</span></div>').join("");
-  const colorHtml=cl.length?'<section class="detail-colors"><h2>রং নির্বাচন করুন</h2><div class="color-chip-row">'+cl.map(c=>'<button type="button" data-cl="'+esc(c.n)+'" aria-label="রং নির্বাচন করুন: '+esc(c.n)+'" title="'+esc(c.n)+'" aria-pressed="'+(c.n===SEL.cl)+'" class="color-choice '+(c.n===SEL.cl?"is-selected":"")+'"><span class="color-choice-dot" style="background:'+c.h+'"></span></button>').join("")+'</div></section>':"";
+  const colorHtml=cl.length?'<section class="detail-colors"><h2>রং নির্বাচন করুন</h2><div class="color-chip-row">'+cl.map(c=>'<button type="button" data-cl="'+esc(c.n)+'" aria-label="রং নির্বাচন করুন: '+esc(c.n)+'" aria-pressed="'+(c.n===SEL.cl)+'" class="color-choice '+(c.n===SEL.cl?"is-selected":"")+'"><span class="color-choice-dot" style="background:'+c.h+'"></span></button>').join("")+'</div></section>':"";
   const districts=[["Bagerhat","বাগেরহাট"],["Bandarban","বান্দরবান"],["Barguna","বরগুনা"],["Barishal","বরিশাল"],["Bhola","ভোলা"],["Bogura","বগুড়া"],["Brahmanbaria","ব্রাহ্মণবাড়িয়া"],["Chandpur","চাঁদপুর"],["Chapainawabganj","চাঁপাইনবাবগঞ্জ"],["Chattogram","চট্টগ্রাম"],["Chuadanga","চুয়াডাঙ্গা"],["Coxs Bazar","কক্সবাজার"],["Cumilla","কুমিল্লা"],["Dhaka","ঢাকা"],["Dinajpur","দিনাজপুর"],["Faridpur","ফরিদপুর"],["Feni","ফেনী"],["Gaibandha","গাইবান্ধা"],["Gazipur","গাজীপুর"],["Gopalganj","গোপালগঞ্জ"],["Habiganj","হবিগঞ্জ"],["Jamalpur","জামালপুর"],["Jashore","যশোর"],["Jhalokati","ঝালকাঠি"],["Jhenaidah","ঝিনাইদহ"],["Joypurhat","জয়পুরহাট"],["Khagrachhari","খাগড়াছড়ি"],["Khulna","খুলনা"],["Kishoreganj","কিশোরগঞ্জ"],["Kurigram","কুড়িগ্রাম"],["Kushtia","কুষ্টিয়া"],["Lakshmipur","লক্ষ্মীপুর"],["Lalmonirhat","লালমনিরহাট"],["Madaripur","মাদারীপুর"],["Magura","মাগুরা"],["Manikganj","মানিকগঞ্জ"],["Meherpur","মেহেরপুর"],["Moulvibazar","মৌলভীবাজার"],["Munshiganj","মুন্সিগঞ্জ"],["Mymensingh","ময়মনসিংহ"],["Naogaon","নওগাঁ"],["Narail","নড়াইল"],["Narayanganj","নারায়ণগঞ্জ"],["Narsingdi","নরসিংদী"],["Natore","নাটোর"],["Netrokona","নেত্রকোণা"],["Nilphamari","নীলফামারী"],["Noakhali","নোয়াখালী"],["Pabna","পাবনা"],["Panchagarh","পঞ্চগড়"],["Patuakhali","পটুয়াখালী"],["Pirojpur","পিরোজপুর"],["Rajbari","রাজবাড়ী"],["Rajshahi","রাজশাহী"],["Rangamati","রাঙামাটি"],["Rangpur","রংপুর"],["Satkhira","সাতক্ষীরা"],["Shariatpur","শরীয়তপুর"],["Sherpur","শেরপুর"],["Sirajganj","সিরাজগঞ্জ"],["Sunamganj","সুনামগঞ্জ"],["Sylhet","সিলেট"],["Tangail","টাঙ্গাইল"],["Thakurgaon","ঠাকুরগাঁও"]];const districtOptions=districts.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("");
   const sizeHtml=sz.length?'<label class="order-field">সাইজ *<select id="orderSize" name="size" required><option value="">সাইজ বাছাই করুন</option>'+sz.map(s=>'<option value="'+esc(s)+'" '+(s===SEL.sz?"selected":"")+'>'+esc(s)+'</option>').join("")+'</select></label><p id="szerr" class="hidden mt-2 text-xs font-semibold text-rose-600">দয়া করে একটি সাইজ বাছুন</p><details id="sg" class="order-size-guide"><summary class="cursor-pointer font-semibold">সাইজ গাইড দেখুন</summary><p class="mt-2 whitespace-pre-line">'+tx("size.guide",D_SG)+'</p></details>':'<label class="order-field">সাইজ<input name="size" value="ফ্রি সাইজ" readonly></label>';
   const productViews=viewsOf(p,hex),mainView=productViews[0]||[hex,p.t];
@@ -613,20 +613,40 @@ const SECS=[["hero","হিরো ব্যানার"],["slider","প্র�
 const HT={light:["#e0e7ff","#ffffff"],dark:["#0f172a","#1e293b"],warm:["#ffedd5","#fff7ed"],green:["#d1fae5","#ecfdf5"],purple:["#ede9fe","#faf5ff"]};
 let TXTS=ls("txt",{}),VIS=ls("vis",{}),HI=null,STORY_IMG=null;
 const HERO=Object.assign({on:"1",th:"warm",c1:"#ead7b6",c2:"#fff8eb",img:MODEL_PHOTOS.women[0],p1:"auto",p2:"auto"},ls("hero",{}));if(!HERO.img||HERO.img===MODEL_PHOTOS.couple){HERO.img=MODEL_PHOTOS.women[0];lsSet("hero",HERO)}if(HERO.c1==="#ffe4d1"&&HERO.c2==="#fff8f1"){HERO.c1="#ead7b6";HERO.c2="#fff8eb";lsSet("hero",HERO)}
-const heroSceneDeck=[HERO.img,MODEL_PHOTOS.men[0],MODEL_PHOTOS.women[1],MODEL_PHOTOS.kids[0]].filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,4);let heroSceneIndex=0;
+const heroSceneDeck=[
+ {img:HERO.img||MODEL_PHOTOS.women[0],label:"নতুন কালেকশন",title:SITE.ht||"নতুন কালেকশন, নতুন স্টাইল",sub:SITE.hs||"পুরুষ, মহিলা ও শিশুদের জন্য বাছাই করা পোশাক—ঘরে বসেই অর্ডার করুন।"},
+ {img:MODEL_PHOTOS.men[0],label:"পুরুষদের কালেকশন",title:"স্মার্ট লুকে প্রতিদিন",sub:"শার্ট, পাঞ্জাবি ও জ্যাকেট—পছন্দের স্টাইল বেছে নিন।"},
+ {img:MODEL_PHOTOS.women[1],label:"নারীদের কালেকশন",title:"নতুন রঙে নিজের স্টাইল",sub:"সুন্দর ডিজাইন ও আরামদায়ক পোশাকের নতুন আয়োজন।"},
+ {img:MODEL_PHOTOS.kids[0],label:"পরিবারের সবার জন্য",title:"প্রিয়জনের জন্য পছন্দের পোশাক",sub:"ছেলে, মেয়ে ও শিশুদের কালেকশন একসঙ্গে।"}
+].filter((x,i,a)=>x.img&&a.findIndex(y=>y.img===x.img)===i).slice(0,4);let heroSceneIndex=0;
 const tx=(k,d)=>TXTS[k]||d;
 function applyTxt(){document.querySelectorAll("[data-t]").forEach(el=>{if(el.dataset.d===undefined)el.dataset.d=el.textContent;el.textContent=TXTS[el.dataset.t]||el.dataset.d})}
 function applyVis(){for(const[k]of SECS)if($(k)&&VIS[k]!==undefined)$(k).classList.toggle("hidden",!!VIS[k]);const whyGrid=$("why")&&$("why").querySelector(".space-y-3");if(whyGrid){whyGrid.style.setProperty("display","grid","important");whyGrid.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important")}const trustGrid=$("trust")&&$("trust").querySelector(".tr");if(trustGrid){trustGrid.style.setProperty("display","grid","important");trustGrid.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important")}if(String(HERO.on)==="0")$("hero").classList.add("hidden");if(typeof applySlides==="function")applySlides()}
-function applyHero(){const b=$("heroBox"),dk=lum(HERO.c1)<.55,ph=$("heroPh"),heroImage=heroSceneDeck[heroSceneIndex%heroSceneDeck.length]||HERO.img,photo=!!heroImage;
-  b.style.setProperty("background",photo?'url("'+String(heroImage).replace(/"/g,"%22")+'") center 38% / cover no-repeat':`radial-gradient(120% 120% at 100% 0%,${HERO.c1} 0,${HERO.c2} 100%)`,"important");
-  $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
-  const fg=photo||dk?"#fff":"#0f172a",g=$("heroGo"),o=$("heroOf");
-  $("heroT").style.setProperty("color",fg,"important");$("heroS").style.setProperty("color",photo?"#fff":dk?"#cbd5e1":"#475569","important");$("heroL").style.setProperty("color",photo?"#fff":dk?"#94a3b8":"#64748b","important");const hb=$("heroBrand");if(hb){hb.style.setProperty("background","transparent","important");hb.style.setProperty("border","0","important");hb.style.setProperty("padding","0","important");}
-  g.style.setProperty("background-color",photo?"rgba(255,255,255,.14)":dk?"#fff":"var(--ac,#7f1d3f)","important");g.style.setProperty("color",photo?"#fff":dk?"#0f172a":"#fff","important");o.style.background=photo?"rgba(255,255,255,.12)":dk?"transparent":"#fff";o.style.color=fg;o.style.borderColor=photo?"rgba(255,255,255,.65)":dk?"rgba(255,255,255,.4)":"#d1d5db";
-  if(photo){ph.classList.remove("has-custom-image");ph.innerHTML="";return}ph.classList.remove("has-custom-image");
-  const pk=v=>/^\d+$/.test(String(v))?byId(+v):null,a=pk(HERO.p1)||P.find(x=>x.t==="panjabi")||P[0],c=pk(HERO.p2)||P.find(x=>x.t==="saree")||P[1]||a;
-  if(a)ph.innerHTML=`<div class="-mr-5 h-[86%] w-[56%]" style="transform:rotate(-7deg);filter:drop-shadow(0 16px 14px rgba(15,23,42,.25))">${garment(a.col,a.t,"b")}</div><div class="h-full w-[56%]" style="transform:rotate(6deg);filter:drop-shadow(0 18px 16px rgba(15,23,42,.28))">${garment(c.col,c.t)}</div>`}
-setInterval(()=>{if(document.hidden||!heroSceneDeck.length)return;heroSceneIndex=(heroSceneIndex+1)%heroSceneDeck.length;const box=$("heroBox");if(box){box.style.transition="opacity .35s ease";box.style.opacity=".72";setTimeout(()=>{applyHero();box.style.opacity="1"},180)}},5200);
+function applyHero(){
+ const b=$("heroBox"),scene=heroSceneDeck[heroSceneIndex]||heroSceneDeck[0],ph=$("heroPh"),dots=$("heroSceneDots");
+ if(!scene)return;
+ const image=scene.img||HERO.img;
+ b.style.setProperty("background-image",image?'url("'+String(image).replace(/"/g,"%22")+'")':`radial-gradient(120% 120% at 100% 0%,${HERO.c1},${HERO.c2})`,"important");
+ b.style.setProperty("background-position","center 38%","important");
+ b.style.setProperty("background-size","cover","important");
+ b.style.setProperty("background-repeat","no-repeat","important");
+ $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
+ $("heroL").textContent=scene.label||"নতুন কালেকশন";
+ $("heroT").textContent=scene.title||SITE.ht;
+ $("heroS").textContent=scene.sub||SITE.hs;
+ if(ph){ph.innerHTML="";ph.classList.remove("has-custom-image")}
+ if(dots)dots.innerHTML=heroSceneDeck.map((s,i)=>'<button type="button" data-hero-scene="'+i+'" aria-label="হিরো স্লাইড '+(i+1)+'" aria-pressed="'+(i===heroSceneIndex)+'" class="hero-scene-dot '+(i===heroSceneIndex?"is-active":"")+'"></button>').join("");
+}
+$("heroSceneDots").addEventListener("click",e=>{
+ const b=e.target.closest("[data-hero-scene]");if(!b)return;
+ const n=Number(b.dataset.heroScene);if(!Number.isInteger(n)||n<0||n>=heroSceneDeck.length)return;
+ heroSceneIndex=n;applyHero();
+});
+setInterval(()=>{
+ if(document.hidden||!heroSceneDeck.length||$("hero").classList.contains("hidden"))return;
+ heroSceneIndex=(heroSceneIndex+1)%heroSceneDeck.length;
+ const box=$("heroBox");if(box){box.classList.add("scene-changing");setTimeout(()=>{applyHero();box.classList.remove("scene-changing")},180)}
+},4800);
 function readHero(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return}
   const im=new Image(),fr=new FileReader();im.onload=async()=>{const m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/jpeg",.82);
     if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return}}
