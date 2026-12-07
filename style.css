@@ -1277,3 +1277,25 @@ nav.fixed{z-index:40!important;border-top:1px solid #e6d7c9!important;background
   .product-badge{top:6px!important;left:6px!important;padding:4px 6px!important;border-radius:5px!important;font-size:10px!important}
   .product-heart{top:6px!important;right:6px!important;width:29px!important;height:29px!important}
 }
+
+
+/* BOSTRO BHOBON — refined bilingual brand system */
+.brand-lockup{gap:2px!important}
+#shopName{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important;line-height:1!important;color:#452b24!important;font-family:"Hind Siliguri",sans-serif!important;font-size:inherit!important;letter-spacing:0!important}
+.brand-bn{display:block;font-family:"Hind Siliguri",sans-serif;font-size:clamp(22px,4.5vw,30px);font-weight:700;line-height:1.04;letter-spacing:-.045em;color:#542b2d;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.brand-en{display:block;margin-top:3px;font-family:"Inter",sans-serif;font-size:8px;font-weight:700;line-height:1.2;letter-spacing:.23em;color:#a27658}
+.brand-menu-wordmark{display:inline-flex;align-items:center}
+.brand-menu-wordmark .brand-bn{font-size:24px}
+.brand-menu-wordmark .brand-en{font-size:8px}
+#heroBrand{display:inline-flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0!important;border:0!important;background:transparent!important;font-family:"Hind Siliguri",sans-serif!important;font-size:inherit!important;line-height:1!important;white-space:normal!important}
+#heroBrand .brand-bn{font-size:clamp(25px,5vw,36px);color:#fff;font-weight:700;letter-spacing:-.04em;text-shadow:0 2px 14px rgba(0,0,0,.18)}
+#heroBrand .brand-en{font-size:8px;letter-spacing:.25em;color:#f3d8bd;margin-top:5px}
+.hero-brandline{align-items:center;gap:12px}
+#ftN,.brand-story .story-monogram,#locT{display:inline-flex;flex-direction:column;align-items:center;gap:0;line-height:1.05}
+#ftN .brand-bn,#locT .brand-bn{font-size:24px}
+#ftN .brand-en,#locT .brand-en{font-size:8px}
+.story-monogram .brand-bn{font-size:clamp(27px,5vw,42px);color:inherit}
+.story-monogram .brand-en{font-size:8px;letter-spacing:.24em;color:inherit;opacity:.72}
+.site-menu-head .brand-bn{color:#542b2d}
+.site-menu-head .brand-en{color:#a27658}
+@media(max-width:380px){#shopName .brand-bn{font-size:21px}#shopName .brand-en{font-size:7px;letter-spacing:.2em}}
