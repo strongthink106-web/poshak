@@ -583,7 +583,7 @@ main.poshak-shell{max-width:1180px!important;padding:0 0 112px!important}
 .poshak-topbar{height:76px;padding:8px 16px!important;background:#fffaf6!important;border-bottom:1px solid #eadbd0!important;box-shadow:none!important}
 .poshak-topbar-inner{max-width:1120px;grid-template-columns:54px minmax(0,1fr) 40px;gap:8px}
 .topbar-icon{width:46px;height:46px;color:#3f2b1e;font-size:31px}
-#searchToggle{display:none!important}
+#searchToggle{display:grid!important}
 .brand-lockup{text-align:center}
 #shopName{font-family:"Playfair Display","Hind Siliguri",serif!important;font-size:clamp(23px,3.4vw,34px)!important;font-weight:700!important;color:#704b2e!important;letter-spacing:.015em!important}
 #shopTag{display:none!important}
@@ -751,7 +751,7 @@ main.poshak-shell{display:flex!important;flex-direction:column!important;width:1
 #shopTag{display:none!important}
 .topbar-icon{width:40px!important;height:40px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:0!important;background:transparent!important;color:#422d1d!important;font-size:25px!important;box-shadow:none!important}
 .topbar-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important}
-#searchToggle{display:none!important}
+#searchToggle{display:grid!important}
 .admin-mini{width:34px!important;height:34px!important;border:1px solid var(--pd-line)!important;border-radius:50%!important}
 .site-menu-backdrop{background:rgba(35,24,16,.46)!important;backdrop-filter:blur(2px)!important}
 .site-menu-panel{background:#fffaf4!important;color:#4e3522!important;border-right:1px solid var(--pd-line)!important;box-shadow:18px 0 45px rgba(35,24,16,.15)!important}
