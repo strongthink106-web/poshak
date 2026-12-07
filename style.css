@@ -1408,3 +1408,5 @@ main.poshak-shell{width:100%!important;max-width:none!important;min-width:0!impo
 
 #trust .tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important}
 #trust .tr span{min-width:0!important;white-space:normal!important;text-align:center!important}
+
+html body #why>.space-y-3{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
