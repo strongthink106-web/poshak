@@ -1,5 +1,5 @@
 (async()=>{
-const SYNC=["extra","hide","pst","cfg","site","ofr","demo","hero","txt","vis","slides","pages","ord","catalog"];let REM={},API_OK=false,CSRF="",ME={admin:false};
+const SYNC=["extra","hide","pst","cfg","site","ofr","demo","hero","txt","vis","slides","slidesLayout","pages","ord","catalog"];let REM={},API_OK=false,CSRF="",ME={admin:false};
 try{const r=await fetch("/api/state",{credentials:"same-origin"});if(r.ok&&(r.headers.get("content-type")||"").includes("json")){REM=await r.json();API_OK=true;try{ME=await(await fetch("/api/me",{credentials:"same-origin"})).json()}catch(e){}CSRF=ME.csrf||""}}catch(e){}
 
 const CFG={shop:"বস্ত্র ভবন",addr:"আপনার দোকানের ঠিকানা, শহর",tel:"01XXXXXXXXX",wa:"8801XXXXXXXXX",email:"info@yourshop.com"};
@@ -465,7 +465,7 @@ function adminAct(t){
     if(BL!==null)SITE.logo=BL;BL=null;SITE.font=g("b_font");const o={fb:g("b_fb"),ig:g("b_ig"),yt:g("b_yt"),tt:g("b_tt")};Object.assign(CFG,o);lsSet("cfg",{...ls("cfg",{}),...o});lsSet("site",SITE);applySite();render();toast("\u2705 সংরক্ষিত");settingsSheet("brand")}
   else if(a==="sldel"){slCap();SL.splice(+t.dataset.i,1);slidesView()}
   else if(a==="slsave"){slCap();const bad=SL.find(s=>s.link&&!/^(offer|all|https:\/\/[^\s<>"'`]{4,300})$/.test(s.link));if(bad){err("লিংক হতে হবে: offer, all, বা https://… ঠিকানা");return}
-    lsSet("slides",SL.map(s=>({img:s.img,cap:s.cap||"",link:s.link||""})));render();toast("\u2705 স্লাইডার সংরক্ষিত");closeSheet()}
+    lsSet("slidesLayout",SL_LAYOUT);lsSet("slides",SL.map(s=>({img:s.img,img2:s.img2||"",cap:s.cap||"",link:s.link||""})));render();toast("\u2705 ব্যানার সংরক্ষিত");closeSheet()}
   else if(a==="pgadd"){pgCap();PG.push({id:Math.random().toString(36).slice(2,8),t:"",b:""});pagesView()}
   else if(a==="pgdel"){pgCap();PG.splice(+t.dataset.i,1);pagesView()}
   else if(a==="pgsave"){pgCap();if(PG.some(p=>!p.t.trim())){err("প্রতিটি পেজের নাম দিন");return}lsSet("pages",PG.map(p=>({id:p.id,t:p.t.trim(),b:p.b})));render();toast("\u2705 পেজ সংরক্ষিত");closeSheet()}
@@ -655,7 +655,7 @@ function readHero(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f
 $("sheetBody").addEventListener("change",async e=>{const i=e.target.id;
   if(i==="h_file")readHero(e.target.files[0]);
   else if(i==="b_file"){const u=await pickImg(e.target.files[0],600);if(u){BL=u;$("bprev").innerHTML=`<img src="${u}" alt="" class="h-12 rounded-lg border bg-white object-contain p-1">`}}
-  else if(i==="sl_file"){slCap();const u=await pickImg(e.target.files[0],1200);if(u){SL.push({img:u,cap:"",link:""});slidesView()}}else if(i==="story_file"){const u=await pickImg(e.target.files[0],1200);if(u){STORY_IMG=u;$("storyPreview").innerHTML=`<img src="${u}" alt="" class="h-24 w-full rounded-xl border object-cover">`}}});
+  else if(i==="sl_file"){slCap();const u=await pickImg(e.target.files[0],1200);if(u){SL.push({img:u,img2:"",cap:"",link:""});slidesView()}}else if(i.startsWith("sl2_file_")){slCap();const index=Number(i.slice("sl2_file_".length)),u=await pickImg(e.target.files[0],1200);if(u&&SL[index]){SL[index].img2=u;slidesView()}}else if(i==="story_file"){const u=await pickImg(e.target.files[0],1200);if(u){STORY_IMG=u;$("storyPreview").innerHTML=`<img src="${u}" alt="" class="h-24 w-full rounded-xl border object-cover">`}}});
 $("sheetBody").addEventListener("input",e=>{const i=e.target.id;if(i==="h_th"&&HT[e.target.value]){$("h_c1").value=HT[e.target.value][0];$("h_c2").value=HT[e.target.value][1]}else if(i==="h_c1"||i==="h_c2")$("h_th").value="custom"});
 /* ===== লোগো, ফন্ট, সোশ্যাল, পেজ, স্লাইডার, ক্যাটাগরি, সেকশন সাজানো ===== */
 const FONTS={"":["ডিফল্ট (Hind Siliguri)",""],anek:["Anek Bangla","Anek+Bangla"],baloo:["Baloo Da 2","Baloo+Da+2"],noto:["Noto Sans Bengali","Noto+Sans+Bengali"],tiro:["Tiro Bangla (সেরিফ)","Tiro+Bangla"]};
@@ -678,7 +678,7 @@ function pickImg(f,max){return new Promise(res=>{if(!f)return res(null);if(!/^im
     if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return res(null)}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return res(null)}}
     res(u)};im.onerror=()=>{toast("ছবিটি পড়া যায়নি");res(null)};fr.onload=()=>{im.src=fr.result};fr.readAsDataURL(f)})}
 // --- স্লাইডার ---
-let slT=0;
+let slT=0,SL_LAYOUT=ls("slidesLayout","double")==="single"?"single":"double";
 const slList=()=>(ls("slides",[])||[]).filter(s=>s&&s.img);
 function paintDots(){const b=$("slides");if(!b.children.length)return;const i=Math.round(b.scrollLeft/b.clientWidth);[...$("dots").children].forEach((d,k)=>{const active=k===i;d.style.background=active?"var(--pd-rose,#b77a2d)":"#d8cbb8";d.style.width=active?"20px":"7px";d.setAttribute("aria-current",active?"true":"false")})}
 function applySlides(){const L=slList(),sec=$("slider");if(VIS.slider){sec.classList.add("hidden");return}sec.classList.remove("hidden");
@@ -690,11 +690,12 @@ $("slides").onclick=e=>{const d=e.target.closest("[data-sl]");if(!d)return;const
   if(s.link==="offer"){S.deal=true;upd();$("gridSec").scrollIntoView()}else if(s.link==="all")$("gridSec").scrollIntoView();else if(/^https:\/\//.test(s.link))window.open(s.link,"_blank","noopener,noreferrer")};
 setInterval(()=>{const b=$("slides"),n=b.children.length;if(n<2||document.hidden||Date.now()-slT<8000)return;b.scrollTo({left:((Math.round(b.scrollLeft/b.clientWidth)+1)%n)*b.clientWidth,behavior:"smooth"})},4500);
 let SL=[];
-const slCap=()=>SL.forEach((s,i)=>{if($("sc_"+i)){s.cap=esc($("sc_"+i).value);s.link=$("sl_"+i).value.trim()}});
-function slidesView(){openSheet(`${back}<h3 class="mb-1 text-lg font-bold">🎞️ স্লাইডার ব্যানার</h3><p class="mb-3 text-xs text-gray-500">সর্বোচ্চ ৮টি ছবি (১৬:৭ মাপ ভালো)। লিংক ঘরে লিখুন: <b>offer</b> (অফারের পণ্য), <b>all</b> (সব পণ্য), অথবা https:// দিয়ে শুরু ঠিকানা; ফাঁকা রাখলে ক্লিক কাজ করবে না।</p>
-  ${SL.map((s,i)=>`<div class="mb-3 rounded-2xl border border-gray-200 p-3"><img src="${s.img}" alt="" class="mb-2 h-20 w-full rounded-lg object-cover"><div class="space-y-2">${inp("sc_"+i,"ছোট লেখা (ঐচ্ছিক)","")}${inp("sl_"+i,"লিংক","")}</div><button data-do="sldel" data-i="${i}" class="mt-2 text-xs font-medium text-rose-600">এই স্লাইড মুছুন</button></div>`).join("")}
-  ${SL.length<8?`<label class="block text-xs font-medium text-gray-600">নতুন ছবি যোগ করুন<input id="sl_file" type="file" accept="image/jpeg,image/png,image/webp" class="${CL}"></label>`:""}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("slsave","স্লাইডার সংরক্ষণ করুন")}`);
-  SL.forEach((s,i)=>{$("sc_"+i).value=s.cap||"";$("sl_"+i).value=s.link||""})}
+const slCap=()=>{SL_LAYOUT=$("sl_layout")?.value==="single"?"single":"double";SL.forEach((s,i)=>{if($("sc_"+i)){s.cap=esc($("sc_"+i).value);s.link=$("sl_"+i).value.trim()}})};
+function slidesView(){openSheet(`${back}<h3 class="mb-1 text-lg font-bold">🎞️ প্রচারমূলক ব্যানার</h3><p class="mb-3 text-xs leading-6 text-gray-600">এখানে গ্রাহককে পণ্য/অফার দেখানোর ব্যানার সাজাবেন। <b>একটি বড় ছবি</b> দিলে একটাই ছবি পুরো জায়গা নেবে। <b>দুটি ছবি পাশাপাশি</b> দিলে দুইটি বড় ছবি সমান জায়গায় থাকবে—মোবাইলেও দুইটির বেশি ছবি একসাথে দেখাবে না। একই পোশাকের দুই রঙ দেখাতে চাইলে এই অপশনটি ব্যবহার করুন।</p>
+<label class="mb-3 block text-xs font-semibold text-gray-700">ব্যানারের ধরন<select id="sl_layout" class="${CL}"><option value="single">একটি বড় ব্যানার — একটি ছবি</option><option value="double">ডাবল ব্যানার — দুটি ছবি পাশাপাশি</option></select></label>
+${SL.map((s,i)=>`<div class="mb-3 rounded-2xl border border-gray-200 p-3"><div class="grid ${s.img2?"grid-cols-2":"grid-cols-1"} gap-2"><img src="${s.img}" alt="প্রথম ব্যানার ছবি" class="h-24 w-full rounded-lg object-cover">${s.img2?`<img src="${s.img2}" alt="দ্বিতীয় ব্যানার ছবি" class="h-24 w-full rounded-lg object-cover">`:""}</div><p class="mt-2 text-xs font-semibold text-gray-700">ব্যানার ${i+1} · প্রথম ছবি</p><div class="space-y-2">${inp("sc_"+i,"ছোট লেখা (ঐচ্ছিক)","")}${inp("sl_"+i,"ক্লিক করলে কোথায় যাবে? (offer / all / https://...)","")}</div><button data-do="sldel" data-i="${i}" class="mt-2 text-xs font-medium text-rose-600">এই ব্যানার মুছুন</button><label class="mt-3 block text-xs font-semibold text-gray-700">দ্বিতীয় ছবি (ডাবল ব্যানারের জন্য, ঐচ্ছিক)<input id="sl2_file_${i}" type="file" accept="image/jpeg,image/png,image/webp" class="${CL}"></label></div>`).join("")}
+${SL.length<8?`<label class="block text-xs font-semibold text-gray-700">নতুন ব্যানারের প্রথম ছবি<input id="sl_file" type="file" accept="image/jpeg,image/png,image/webp" class="${CL}"></label>`:""}<p id="err" class="mt-2 text-sm text-rose-600"></p>${btn("slsave","ব্যানার সংরক্ষণ করুন")}`);
+$("sl_layout").value=SL_LAYOUT;SL.forEach((s,i)=>{$("sc_"+i).value=s.cap||"";$("sl_"+i).value=s.link||""})}
 // --- পেজ (নীতিমালা ইত্যাদি) ---
 let PG=[];
 const pgCap=()=>PG.forEach((p,i)=>{if($("pt_"+i)){p.t=esc($("pt_"+i).value);p.b=$("pb_"+i).value.replace(/[<>`]/g,"")}});
