@@ -324,3 +324,13 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
  #heroBox>.hero-copy{padding:12px 10px 14px!important}
 }
 @media(prefers-reduced-motion:reduce){.hero-banner-photo img{transition:none!important}}
+
+
+/* Humayra-inspired compact stock card: one product photo per card in the two-column grid. */
+#grid>.stock-mode-humayra-stock{grid-column:auto!important}
+.stock-card.stock-mode-humayra-stock .aspect-square{aspect-ratio:1/1!important;padding:7px!important;background:#f7f0e5!important}
+.stock-card.stock-mode-humayra-stock .humayra-stock-photo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:8px!important}
+.stock-card.stock-mode-humayra-stock{border:1px solid #eadcc6!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(75,49,25,.07)!important}
+.stock-card.stock-mode-humayra-stock .product-badge{background:#b63b35!important;color:#fff!important}
+.stock-card.stock-mode-humayra-stock .cf-btn{background:#f4b62e!important;color:#382719!important;border-radius:8px!important;font-weight:800!important}
+.stock-card.stock-mode-humayra-stock .stock-status{color:#17804a!important;font-weight:800!important}
