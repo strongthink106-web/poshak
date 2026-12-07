@@ -115,3 +115,49 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
  .hero-copy{max-width:66%!important}
  #heroT{font-size:21px!important}
 }
+
+
+/* === BOSTRO BHOBON — reference-matched two-level visual carousel === */
+#hero{padding:9px 12px 0!important;margin:0!important}
+#heroBox{position:relative!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:2.62/1!important;max-height:360px!important;overflow:hidden!important;padding:0!important;border:1px solid #e8d8c1!important;border-radius:14px 14px 0 0!important;background-color:#eadcc7!important;box-shadow:0 5px 18px rgba(66,45,25,.12)!important;isolation:isolate!important;transition:opacity .35s ease!important}
+#heroBox:before,#heroBox:after{content:none!important;display:none!important}
+#heroBox.scene-changing{opacity:.55!important}
+#heroPh{display:none!important}
+.hero-scene-dots{position:absolute!important;z-index:4!important;left:50%!important;bottom:9px!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:5px 9px!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:999px!important;background:rgba(40,31,23,.28)!important;backdrop-filter:blur(8px)!important}
+.hero-scene-dot{display:block!important;width:7px!important;height:7px!important;min-width:7px!important;padding:0!important;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.75)!important;transition:width .22s ease,background .22s ease!important}
+.hero-scene-dot.is-active{width:19px!important;background:#f1c46e!important}
+.hero-scene-dot:focus-visible{outline:2px solid white!important;outline-offset:3px!important}
+.hero-caption{display:block!important;margin:0!important;padding:14px 14px 16px!important;border:1px solid #e9dcc7!important;border-top:0!important;border-radius:0 0 14px 14px!important;background:#fffdf8!important;text-align:center!important;box-shadow:0 5px 16px rgba(66,45,25,.045)!important}
+.hero-copy{position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;max-width:780px!important;min-width:0!important;margin:0 auto!important;padding:0!important;transform:none!important;border:0!important;border-radius:0!important;background:transparent!important;text-align:center!important;box-shadow:none!important;backdrop-filter:none!important}
+.hero-brandline{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:6px!important;margin:0 0 5px!important;color:#9b6b2b!important;font-size:10px!important;letter-spacing:.04em!important}
+.hero-brandline #heroBrand{display:inline-flex!important;align-items:center!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#70491f!important}
+#heroBrand .brand-bn{font-size:14px!important;line-height:1.1!important;color:#70491f!important;text-shadow:none!important}
+#heroBrand .brand-en{font-size:6px!important;letter-spacing:.2em!important;color:#a47d4b!important;margin-top:2px!important}
+.hero-brand-divider{color:#c69a55!important}
+#heroL,.hero-scene-label{display:inline!important;margin:0!important;color:#9a6b30!important;font-size:10px!important;font-weight:800!important;letter-spacing:.04em!important;text-shadow:none!important}
+#heroT{display:block!important;max-width:100%!important;margin:2px 0 0!important;color:#392b20!important;font-family:"Hind Siliguri",sans-serif!important;font-size:clamp(20px,3vw,28px)!important;line-height:1.35!important;font-weight:700!important;text-shadow:none!important}
+#heroS{display:block!important;max-width:620px!important;margin:3px auto 0!important;color:#786650!important;font-size:clamp(12px,1.5vw,14px)!important;line-height:1.55!important;text-shadow:none!important}
+.hero-actions{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin-top:11px!important}
+.hero-actions button{min-height:38px!important;padding:8px 16px!important;border-radius:8px!important;font-size:12px!important;font-weight:800!important;box-shadow:0 3px 9px rgba(130,86,30,.13)!important}
+#heroGo{background:linear-gradient(135deg,#f3c45d,#e6a92f)!important;color:#3d2b17!important;border:1px solid #e9b54b!important}
+#heroOf{background:#fffdf8!important;color:#89602c!important;border:1px solid #d9c39f!important}
+#heroGo:active,#heroOf:active{transform:scale(.98)!important}
+#brandStory{display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;align-items:stretch!important;gap:0!important;min-height:148px!important;margin:12px 12px 0!important;overflow:hidden!important;border:1px solid #e9dcc7!important;border-radius:14px!important;background:#fffdf8!important;box-shadow:0 4px 15px rgba(66,45,25,.055)!important}
+.brand-story-visual{position:relative!important;min-width:0!important;min-height:148px!important;height:100%!important;overflow:hidden!important;background:#eadcc7!important}
+.brand-story-visual img{display:block!important;width:100%!important;height:100%!important;min-height:148px!important;max-height:none!important;object-fit:cover!important;object-position:center!important;animation:bbSceneIn .48s ease both!important}
+.brand-story-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;padding:12px 11px!important;text-align:left!important;background:#fffdf8!important}
+.brand-story-kicker{font-size:8px!important;letter-spacing:.09em!important}
+.brand-story-copy h2{margin:4px 0 2px!important;font-family:"Playfair Display","Hind Siliguri",serif!important;font-size:clamp(15px,2vw,20px)!important;line-height:1.25!important;color:#38291f!important}
+.brand-story-copy p{margin:2px 0 0!important;font-size:clamp(10px,1.25vw,12px)!important;line-height:1.45!important;color:#76634d!important;overflow-wrap:anywhere!important}
+.story-dots{display:flex!important;align-items:center!important;gap:5px!important;margin-top:9px!important}
+.story-dots button{width:6px!important;height:6px!important;padding:0!important;border:0!important;border-radius:999px!important;background:#d9c7ac!important;transition:width .2s ease,background .2s ease!important}
+.story-dots button.is-active{width:17px!important;background:#b77a2d!important}
+@keyframes bbSceneIn{from{opacity:.55;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+.detail-colors .color-chip-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:11px!important;padding:4px 0!important}
+.detail-colors .color-choice{display:flex!important;align-items:center!important;justify-content:center!important;width:39px!important;min-width:39px!important;height:39px!important;min-height:39px!important;padding:4px!important;border:1px solid transparent!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;font-size:0!important}
+.detail-colors .color-choice .color-choice-dot{display:block!important;width:28px!important;height:28px!important;min-width:28px!important;border:2px solid #fff!important;border-radius:50%!important;box-shadow:0 0 0 1px #cbbda9!important}
+.detail-colors .color-choice>span:not(.color-choice-dot){display:none!important}
+.detail-colors .color-choice.is-selected{border-color:#b77a2d!important;background:#fbf3e6!important;box-shadow:0 0 0 1px rgba(183,122,45,.12)!important}
+.detail-colors .color-choice.is-selected .color-choice-dot{box-shadow:0 0 0 2px #b77a2d!important}
+@media(min-width:700px){#hero{padding:14px 18px 0!important}#heroBox{aspect-ratio:3/1!important;max-height:420px!important}.hero-caption{padding:18px 24px 19px!important}#brandStory{max-width:980px!important;margin:16px auto 0!important;min-height:190px!important}.brand-story-visual,.brand-story-visual img{min-height:190px!important}.brand-story-copy{padding:18px 22px!important}}
+@media(max-width:420px){#hero{padding-left:10px!important;padding-right:10px!important}#heroBox{aspect-ratio:2.45/1!important}.hero-caption{padding:12px 11px 14px!important}#heroT{font-size:20px!important;line-height:1.3!important}#heroS{font-size:11px!important}.hero-actions button{min-height:36px!important;padding:7px 13px!important}#brandStory{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;margin:10px 10px 0!important;min-height:138px!important}.brand-story-visual,.brand-story-visual img{min-height:138px!important}.brand-story-copy{padding:10px 9px!important}.brand-story-copy h2{font-size:15px!important}.brand-story-copy p{font-size:10px!important}}
