@@ -308,6 +308,8 @@ test("online-only customer copy never advertises a physical showroom", async ({ 
   await page.locator("#why").evaluate(el => el.classList.remove("hidden"));
   await expect(page.locator("#trust")).not.toContainText("শোরুম");
   await expect(page.locator("#why")).not.toContainText("শোরুম");
+  await expect(page.locator("#why")).not.toContainText("দোকানে");
+  await expect(page.locator("#trust")).not.toContainText("দোকানে");
   await expect(page.locator("#why")).toContainText("ঘরে বসেই পছন্দের পোশাক অর্ডার করুন");
   await expect(page.locator("#storyName")).not.toContainText("শোরুম");
 });
