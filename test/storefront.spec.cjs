@@ -70,7 +70,8 @@ test("customer sees a helpful order receipt and must press OK to dismiss it", as
   await page.evaluate(() => localStorage.setItem("cart2", JSON.stringify([
     { id: 0, sz: "M", cl: "নেভি", q: 1 }
   ])));
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0, { timeout: 10000 });
   await page.locator('nav [data-n="cart"]').click();
   await page.locator('#cartOrderForm input[name="name"]').fill("Test Customer");
   await page.locator('#cartOrderForm input[name="phone"]').fill("01712345678");
