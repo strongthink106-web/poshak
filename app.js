@@ -636,7 +636,7 @@ function applyHero(){
   o.style.background="rgba(255,255,255,.12)";o.style.color=fg;o.style.borderColor="rgba(255,255,255,.76)";
   if(photo){ph.classList.remove("has-custom-image");ph.innerHTML="";return}
   ph.classList.remove("has-custom-image");
-  const pk=v=>/^\\d+$/.test(String(v))?byId(+v):null,a=pk(HERO.p1)||P.find(x=>x.t==="panjabi")||P[0],c=pk(HERO.p2)||P.find(x=>x.t==="saree")||P[1]||a;
+  const pk=v=>/^\d+$/.test(String(v))?byId(+v):null,a=pk(HERO.p1)||P.find(x=>x.t==="panjabi")||P[0],c=pk(HERO.p2)||P.find(x=>x.t==="saree")||P[1]||a;
   if(a)ph.innerHTML=`<div class="-mr-5 h-[86%] w-[56%]" style="transform:rotate(-7deg);filter:drop-shadow(0 16px 14px rgba(15,23,42,.25))">${garment(a.col,a.t,"b")}</div><div class="h-full w-[56%]" style="transform:rotate(6deg);filter:drop-shadow(0 18px 16px rgba(15,23,42,.28))">${garment(c.col,c.t)}</div>`;
 }
 setInterval(()=>{if(document.hidden||!heroSceneDeck.length)return;heroSceneIndex=(heroSceneIndex+1)%heroSceneDeck.length;const box=$("heroBox");if(box){box.style.transition="opacity .42s ease";box.style.opacity=".62";setTimeout(()=>{applyHero();box.style.opacity="1"},210)}},5200);
