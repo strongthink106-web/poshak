@@ -674,7 +674,7 @@ function pickImg(f,max){return new Promise(res=>{if(!f)return res(null);if(!/^im
     if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return res(null)}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return res(null)}}
     res(u)};im.onerror=()=>{toast("ছবিটি পড়া যায়নি");res(null)};fr.onload=()=>{im.src=fr.result};fr.readAsDataURL(f)})}
 // --- স্লাইডার ---
-let slT=0,SL_LAYOUT=["single","double","colors"].includes(ls("slidesLayout","single"))?ls("slidesLayout","single"):"single";
+let slT=0,SL_LAYOUT=["single","double","colors"].includes(ls("slidesLayout","double"))?ls("slidesLayout","double"):"double";
 const slList=()=>(ls("slides",[])||[]).filter(s=>s&&s.img).map(s=>({...s,imgs:Array.isArray(s.imgs)?s.imgs.filter(Boolean).slice(0,12):[]}));
 function paintDots(){const b=$("slides");if(!b.children.length)return;const i=Math.round(b.scrollLeft/b.clientWidth);[...$("dots").children].forEach((d,k)=>{const active=k===i;d.style.background=active?"var(--pd-rose,#b77a2d)":"#d8cbb8";d.style.width=active?"20px":"7px";d.setAttribute("aria-current",active?"true":"false")})}
 function applySlides(){const L=slList(),sec=$("slider");if(VIS.slider){sec.classList.add("hidden");return}sec.classList.remove("hidden");
