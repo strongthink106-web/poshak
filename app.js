@@ -163,9 +163,9 @@ function render(){
   $("dealBtn").textContent=S.deal?"সব পণ্য দেখুন":OFR.btn;
   const n=cart.reduce((s,x)=>s+x.q,0);
   const navItems=[["home","⌂","হোম"],["search","⌕","পণ্য খুঁজুন"],["fav","♡","আমার পছন্দ"],["cart","▣","অর্ডার"]];
-  const navTel=String(CFG.tel||"").replace(/[^\\d+]/g,""),navWa=String(CFG.wa||"").replace(/\\D/g,"");
-  if(/^\\d{7,15}$/.test(navWa))navItems.push(["wa","◉","WhatsApp"]);
-  if(/^\\+?\\d{7,18}$/.test(navTel))navItems.push(["call","☎","কল"]);
+  const navTel=String(CFG.tel||"").replace(/[^\d+]/g,""),navWa=String(CFG.wa||"").replace(/\D/g,"");
+  if(/^\d{7,15}$/.test(navWa))navItems.push(["wa","◉","WhatsApp"]);
+  if(/^\+?\d{7,18}$/.test(navTel))navItems.push(["call","☎","কল"]);
   $("nav").innerHTML=navItems.map(x=>"<button data-n=\\""+x[0]+"\\" class=\\"nav-item\\"><span class=\\"nav-symbol\\">"+x[1]+"</span><span>"+tx("nav."+x[0],x[2])+"</span>"+(x[0]==="cart"&&n?"<i class=\\"nav-count\\">"+bn(n)+"</i>":"")+"</button>").join("");
 }
 let ft;const feedback=(dl=400)=>{clearTimeout(ft);ft=setTimeout(()=>{const act=S.q||S.b||S.cat||S.c!=="all"||S.deal||S.min>0||S.max<Infinity;if(!act)return;const n=filtered().length;toast(n?n+"টি পণ্য পাওয়া গেছে ↓":"কোনো পণ্য পাওয়া যায়নি");const el=$("grid").parentElement,top=el.getBoundingClientRect().top;if(n&&(top>innerHeight*.5||top<-40))el.scrollIntoView({behavior:"smooth",block:"start"})},dl)};
