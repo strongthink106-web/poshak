@@ -1,58 +1,56 @@
-# Poshak — Netlify production setup (বাংলা)
+# বসরভবন — Production setup (বাংলা)
 
-এই ওয়েবসাইটে অর্ডার নিশ্চিত হলে প্রথমে MongoDB Atlas-এ স্থায়ীভাবে সংরক্ষণ হয়। এরপর Google Sheets-এ কপি পাঠানো হয়। Sheets সাময়িকভাবে বন্ধ থাকলে অর্ডার MongoDB-তে confirmed অবস্থায় থাকবে এবং অ্যাডমিন অর্ডার প্যানেল খুললে Pending sync আবার চেষ্টা হবে।
+এই ওয়েবসাইটের মূল ব্র্যান্ড ও MongoDB database-এর নাম **বসরভবন**। অর্ডার নিশ্চিত হলে প্রথমে MongoDB Atlas-এর `বসরভবন.orders` collection-এ সংরক্ষণ হয়। Google Sheets API পরে যোগ করা যাবে; credentials না থাকলে অর্ডার MongoDB-তেই থাকবে।
 
 ## Netlify Environment Variables
 
-Netlify → Site configuration → Environment variables-এ নিচের ভেরিয়েবলগুলো যোগ করুন। সবগুলো Functions/Runtime-এ উপলভ্য রাখুন।
-
 | Key | Value |
 |---|---|
-| \`MONGODB_URI\` | Atlas → Cluster0 → Connect → Drivers থেকে পাওয়া URI; নিজের Database User credentials বসাবেন |
-| \`MONGODB_DB\` | \`poshak_store\` |
-| \`GOOGLE_CLIENT_EMAIL\` | Google Cloud Service Account-এর email |
-| \`GOOGLE_PRIVATE_KEY\` | Service Account JSON-এর \`private_key\` সম্পূর্ণ value |
-| \`GOOGLE_SHEET_ID\` | Google Spreadsheet URL-এর \`/d/\` ও পরের \`/edit\`-এর মাঝের ID |
-| \`GOOGLE_SHEET_TAB\` | \`Orders\` |
-| \`ADMIN_PASSWORD\` | অন্তত ১০ অক্ষরের শক্তিশালী অ্যাডমিন পাসওয়ার্ড |
-| \`SESSION_SECRET\` | কমপক্ষে ৩২ অক্ষরের random secret |
+| `MONGODB_URI` | Atlas → Cluster0 → Connect → Drivers থেকে পাওয়া URI |
+| `MONGODB_DB` | `বসরভবন` |
+| `ADMIN_PASSWORD` | শক্তিশালী অ্যাডমিন পাসওয়ার্ড |
+| `SESSION_SECRET` | কমপক্ষে ৩২ অক্ষরের random secret |
 
-**গুরুত্বপূর্ণ:** কোনো URI, private key, password বা secret GitHub-এ commit করবেন না এবং ChatGPT-তে পাঠাবেন না। Netlify-তেই secret values দিন।
+কোনো URI, password বা secret GitHub-এ commit করবেন না বা ChatGPT-তে পাঠাবেন না। Netlify Environment Variables-এ সরাসরি বসাবেন।
 
-## MongoDB Atlas প্রস্তুতি
+## MongoDB Atlas
 
-1. Atlas-এর Cluster0 → Database Access-এ একটি Database User তৈরি/নিশ্চিত করুন।
-2. Network Access-এ Netlify Functions-এর outbound access-এর জন্য প্রয়োজনীয় access policy দিন।
-3. \`MONGODB_URI\`-তে ওই user-এর credentials বসান। \`MONGODB_DB=poshak_store\` রাখুন।
-4. প্রথম সফল অর্ডার insert হলে \`poshak_store\` database এবং \`orders\` collection স্বয়ংক্রিয়ভাবে তৈরি হবে।
+- Cluster: `Cluster0`
+- Database: `বসরভবন`
+- Collection: `orders`
+- Database User ও Network Access সঠিকভাবে configure করতে হবে।
+- প্রথম order insert হওয়ার আগেই database ও collection তৈরি করে রাখা হয়েছে।
 
-## Google Sheets প্রস্তুতি
+## অর্ডার ও কাস্টমার নোটিফিকেশন
 
-1. Google Cloud Console-এ project তৈরি/নির্বাচন করে Google Sheets API enable করুন।
-2. Service Account তৈরি করে JSON key তৈরি করুন; শুধু \`client_email\` এবং \`private_key\` Netlify variables-এ ব্যবহার করুন।
-3. একটি Google Spreadsheet তৈরি করে \`Orders\` নামে tab রাখুন।
-4. Spreadsheet-টি Service Account email-এ **Editor** permission দিয়ে Share করুন।
-5. প্রথম সফল sync-এ প্রয়োজন হলে header row স্বয়ংক্রিয়ভাবে তৈরি হবে।
+1. কাস্টমার অর্ডার Confirm করলে সার্ভার পণ্য, সাইজ, রং ও স্টক যাচাই করে।
+2. MongoDB-তে অর্ডার insert সফল হলেই অর্ডার গ্রহণ/Confirmed হয়।
+3. কাস্টমার Confirmation Window-তে অর্ডার নম্বর ও পরবর্তী যোগাযোগের ব্যাখ্যা দেখতে পাবে।
+4. OK চাপলে উইন্ডো বন্ধ হবে। সাইটের মেনু → “আমার অর্ডার কনফার্মেশন” থেকে আবার দেখা যাবে।
+5. Admin → Orders থেকে ডেলিভারি স্ট্যাটাস বদলাতে পারবেন।
+6. Admin অর্ডার কার্ডের WhatsApp মেসেজ লিংক দিয়ে প্রস্তুত বার্তা পাঠাতে এবং ফোন লিংক দিয়ে কল করতে পারবেন। এই মুহূর্তে মেসেজটি অ্যাডমিন নিজে WhatsApp-এ Send করবেন; স্বয়ংক্রিয় WhatsApp API notification পরে configure করতে হবে।
 
-## অর্ডার প্রবাহ
+## Delivery status
 
-- গ্রাহক Order Confirm চাপলে সার্ভার পণ্য/সাইজ/রং/স্টক যাচাই করে।
-- MongoDB-তে \`status: confirmed\` সহ অর্ডার insert সফল হলেই গ্রাহককে confirmation দেখানো হয়।
-- তারপর Google Sheets-এ append চেষ্টা হয়।
-- Sheets ব্যর্থ হলে \`sheetSync.status: pending\` এবং error MongoDB-তে থাকে; অর্ডার বাতিল হয় না।
-- Admin → Orders খুললে pending sync স্বয়ংক্রিয়ভাবে retry হয়; “সব Pending অর্ডার আবার Sync করুন” দিয়েও retry করা যায়।
-- Google Sheets-এ Order ID মিলিয়ে duplicate row এড়ানোর check আছে।
-- Admin → Integrations-এ MongoDB ping এবং Google Sheets API read test-এর ফল দেখা যায়।
+- `confirmed` — অর্ডার গ্রহণ
+- `processing` — প্রসেসিং
+- `ready_for_delivery` — ডেলিভারির জন্য প্রস্তুত
+- `out_for_delivery` — ডেলিভারির পথে
+- `delivered` — ডেলিভারি সম্পন্ন
+- `cancelled` — বাতিল
 
-## Production test checklist
+এগুলো Admin-নিয়ন্ত্রিত delivery tracking status; কোনো Mastermind Core approval/reject workflow নয়।
 
-1. Deploy-এর আগে সব Environment Variable যোগ করুন।
-2. নতুন deploy দিন।
-3. Admin login করে Integrations খুলুন—MongoDB Ping এবং Google Sheets API test দুটোই সফল হতে হবে।
-4. একটি test order দিন; confirmation page থেকে Order ID নিন।
-5. MongoDB-এর \`poshak_store.orders\` এবং Google Sheets-এর \`Orders\` tab—দুই জায়গায় একই Order ID যাচাই করুন।
-6. outage fallback যাচাই staging/preview-তে করুন; production-এ ইচ্ছাকৃতভাবে Sheets বন্ধ করে test order দেবেন না।
+## Google Sheets
 
-## Mastermind Core বিচ্ছিন্নতা
+Google Sheets API এখন বাধ্যতামূলক নয়। পরবর্তীতে Service Account, Sheets API এবং spreadsheet permission configure করে sync সুবিধা চালু করা যাবে। MongoDB-ই অর্ডারের মূল সংরক্ষণস্থল থাকবে।
 
-Poshak storefront-এর order endpoint-এ Mastermind Core/AI approval dependency নেই। অর্ডার সরাসরি confirmed হয়; approval/reject workflow ছাড়াই MongoDB ও Sheets sync চলে। Mastermind Core আলাদা deployment ও আলাদা integration হিসেবে থাকবে।
+## Production verification
+
+1. Netlify-তে `MONGODB_URI`, `MONGODB_DB=বসরভবন`, `ADMIN_PASSWORD`, `SESSION_SECRET` সেট করুন।
+2. Preview-তে Admin → Integrations থেকে MongoDB Ping সফল দেখুন।
+3. একটি পরীক্ষামূলক অর্ডার দিয়ে Confirmation Window, OK, এবং মেনু থেকে receipt আবার খোলা যাচাই করুন।
+4. Admin → Orders-এ অর্ডার, গ্রাহকের তথ্য, WhatsApp/phone links ও delivery status update যাচাই করুন।
+5. Google Sheets API পরে যোগ করুন; এর অনুপস্থিতি যেন order confirmation আটকায় না।
+
+Mastermind Core আলাদা deployment। বসরভবন storefront-এর order confirmation ও delivery tracking তার approval/reject system-এর ওপর নির্ভর করে না।
