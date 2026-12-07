@@ -148,6 +148,8 @@ function cleanProduct(p) {
   const col = typeof p.col === "string" && (HEX(p.col, "") || IMG(p.col)) ? p.col : "#6b7280";
   const o = Nn(p.o, 0, 1e8);
   const sizes=SZ(p.sz).split(",").filter(Boolean), colors=CLR(p.clr).split(",").map(x=>x.slice(0,x.lastIndexOf(":")).trim()).filter(Boolean);
+  const rawCimgs=obj(p.cimgs),cimgs={};
+  for(const color of colors){const images=Array.isArray(rawCimgs[color])?rawCimgs[color].filter(IMG).slice(0,5):[];if(images.length)cimgs[color]=images;}
   let vstk=null;
   if(p.vstk&&typeof p.vstk==="object"&&!Array.isArray(p.vstk)){
     vstk={};
@@ -160,7 +162,7 @@ function cleanProduct(p) {
     id: p.id, b: T(p.b, 40) || "অন্যান্য", m, c: p.c === "sale" ? "sale" : "new", imp: !!p.imp, p: price, o: o > price ? o : 0,
     t: ART.includes(p.t) ? p.t : "tee", sz: SZ(p.sz), clr: CLR(p.clr), fab: T(p.fab, 80), fit: T(p.fit, 80), care: T(p.care, 200),
     stk: Math.floor(Nn(p.stk, -1, 1e6)), note: T(p.note, 600), cat: T(p.cat, 30), r: Nn(p.r, 0, 5), n: Nn(p.n, 0, 1e6), col,
-    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [], vstk,
+    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [], cimgs, vstk,
   };
 }
 function cleanSite(s) {
