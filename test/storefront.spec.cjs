@@ -272,10 +272,19 @@ test("hero slideshow has four selectable scenes and advances automatically", asy
   await expect(dots).toHaveCount(4);
   await dots.nth(3).click();
   await expect(dots.nth(3)).toHaveAttribute("aria-pressed", "true");
-  const selectedBackground = await page.locator("#heroBox").evaluate(el => el.style.background);
+  const selectedImage = await page.locator("#heroArtwork .hero-art-left img").getAttribute("src");
+  await expect(page.locator("#heroArtwork .hero-art-brand")).toContainText("বস্ত্র ভবন");
   await page.waitForTimeout(5300);
-  const nextBackground = await page.locator("#heroBox").evaluate(el => el.style.background);
-  expect(nextBackground).not.toBe(selectedBackground);
+  const nextImage = await page.locator("#heroArtwork .hero-art-left img").getAttribute("src");
+  expect(nextImage).not.toBe(selectedImage);
+});
+
+test("the hero follows the reference collage layout with a separate caption panel", async ({ page }) => {
+  await expect(page.locator("#heroArtwork .hero-art-side img")).toHaveCount(2);
+  await expect(page.locator("#heroArtwork .hero-art-thumbs img")).toHaveCount(3);
+  await expect(page.locator("#heroBox > .hero-copy")).toBeVisible();
+  await expect(page.locator("#heroGo")).toBeVisible();
+  await expect(page.locator("#storyMini img")).toHaveCount(3);
 });
 
 test("the banner below the hero contains four scenes, supports dot navigation, and auto-advances", async ({ page }) => {
