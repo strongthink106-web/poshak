@@ -257,3 +257,68 @@ test("retrying a timed-out order reuses its idempotency key instead of duplicati
   expect(requestIds[0]).toMatch(/^[0-9a-f-]{36}$/i);
   expect(requestIds[1]).toBe(requestIds[0]);
 });
+
+
+test("Humayra reference stylesheet is included in the published site and loaded last", async ({ page }) => {
+  await expect(page.locator('link[href="/humayra-reference.css"]')).toHaveCount(1);
+  const response = await page.request.get(new URL("/humayra-reference.css", page.url()).toString());
+  expect(response.status()).toBe(200);
+  const stylesheets = await page.locator('link[rel="stylesheet"]').evaluateAll(links => links.map(link => link.getAttribute("href")));
+  expect(stylesheets.at(-1)).toBe("/humayra-reference.css");
+});
+
+test("hero slideshow has four selectable scenes and advances automatically", async ({ page }) => {
+  const dots = page.locator("#heroSceneDots [data-hero-scene]");
+  await expect(dots).toHaveCount(4);
+  await dots.nth(3).click();
+  await expect(dots.nth(3)).toHaveAttribute("aria-pressed", "true");
+  const selectedBackground = await page.locator("#heroBox").evaluate(el => el.style.background);
+  await page.waitForTimeout(5300);
+  const nextBackground = await page.locator("#heroBox").evaluate(el => el.style.background);
+  expect(nextBackground).not.toBe(selectedBackground);
+});
+
+test("the banner below the hero contains four scenes, supports dot navigation, and auto-advances", async ({ page }) => {
+  await expect(page.locator("#slides > div")).toHaveCount(4);
+  await expect(page.locator("#dots [data-slide-to]")).toHaveCount(4);
+  const start = await page.locator("#slides").evaluate(el => el.scrollLeft);
+  await page.waitForTimeout(5100);
+  await expect.poll(() => page.locator("#slides").evaluate(el => el.scrollLeft)).toBeGreaterThan(start);
+  await page.locator('#dots [data-slide-to="3"]').click();
+  await expect(page.locator('#dots [data-slide-to="3"]')).toHaveAttribute("aria-current", "true");
+});
+
+test("colour options are visual swatches and selecting one loads its matching photo gallery", async ({ page }) => {
+  const redPhoto = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='12' height='12' fill='%23ff0000'/%3E%3C/svg%3E";
+  const bluePhoto = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='12' height='12' fill='%230000ff'/%3E%3C/svg%3E";
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({
+      extra: [{
+        id: 9001, b: "শার্ট", m: "কালার গ্যালারি টেস্ট", c: "new", imp: false,
+        p: 1500, o: 0, t: "shirt", col: "#ff0000", sz: "M,L",
+        clr: "লাল:#ff0000,নীল:#0000ff", fab: "কটন", fit: "রেগুলার",
+        cat: "পুরুষ", stk: 10, r: 0, n: 0, imgs: [redPhoto],
+        cimgs: { "লাল": [redPhoto], "নীল": [bluePhoto] }
+      }]
+    })
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator('[data-open="9001"]').click();
+  const swatches = page.locator("#detail [data-cl]");
+  await expect(swatches).toHaveCount(2);
+  await expect(swatches.first()).toHaveText("");
+  await expect(page.locator("#detail .detail-info-card")).not.toContainText("লাল");
+  await expect(page.locator("#detail .detail-info-card")).not.toContainText("নীল");
+  await expect(page.locator("#dmain img")).toHaveAttribute("src", redPhoto);
+  await swatches.nth(1).click();
+  await expect(page.locator('#detail [data-cl="নীল"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#dmain img")).toHaveAttribute("src", bluePhoto);
+});
+
+test("default customer benefits describe an online store instead of a physical showroom", async ({ page }) => {
+  await expect(page.locator("#why")).toContainText("অনলাইনে সহজ অর্ডার");
+  await expect(page.locator("#why")).toContainText("ফোন ও WhatsApp সহায়তা");
+  await expect(page.locator("#why")).not.toContainText("শোরুমে সরাসরি দেখুন");
+  await expect(page.locator("#why")).not.toContainText("কেন আমাদের শোরুম");
+});
