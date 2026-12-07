@@ -3,7 +3,7 @@ const { test, expect } = require("@playwright/test");
 test.beforeEach(async ({ page }) => {
   await page.route("https://images.pexels.com/**", route => route.abort());
   await page.route("**/api/state", route => route.fulfill({
-    status: 200, contentType: "application/json", body: "{}"
+    status: 200, contentType: "application/json", body: JSON.stringify({ ofr: { on: "1", pop: "1" } })
   }));
   await page.route("**/api/me", route => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ admin: false, csrf: "" })
