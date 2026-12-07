@@ -1,4 +1,4 @@
-// Fashion House – সার্ভার-সাইড API (Netlify Functions v2 + Netlify Blobs)
+// বস্ত্র ভবন – সার্ভার-সাইড API (Netlify Functions v2 + Netlify Blobs)
 // রুট: GET /api/state · PUT /api/state · POST /api/login · POST /api/logout · GET /api/me
 //      POST /api/upload · GET /api/img/:id · GET /api/health
 import { getStore } from "@netlify/blobs";
@@ -57,7 +57,7 @@ async function sheetAppend(order){
   if(idRows.some(row=>String(row[0]||"")===order.orderId))return true;
   const itemText=order.items.map(x=>x.name+" / "+(x.size||"-")+" / "+(x.color||"-")+" × "+x.quantity+" = "+x.lineTotal).join(" | ");
   const row=[order.orderId,order.createdAt,order.status,order.customer.name,order.customer.phone,order.customer.deliveryArea,order.customer.district,order.customer.subdistrict,order.customer.area,order.customer.address,itemText,order.subtotal,order.customer.note||"", "SYNCED"];
-  const res=await fetch(base+encodeURIComponent(tab+"!A:N")+":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[row]})});
+  const res=await fetch(base+encodeURIComponent(tab+"!A:N")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({values:[row]})});
   if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||"Google Sheets append failed ("+res.status+")")}
   return true;
 }
@@ -141,13 +141,15 @@ const SECTIONS = ["hero", "slider", "brandStory", "offerSec", "trust", "rows", "
 const ART = ["tee", "shirt", "panjabi", "jeans", "saree", "dress", "kids", "jacket"];
 const SZ = (s) => T(s, 120).split(",").map((x) => x.trim()).filter((x) => x && x.length <= 14).slice(0, 12).join(",");
 const CLR = (s) => T(s, 400).split(",").map((x) => x.trim()).filter((x) => /^[^:]{1,30}:#[0-9a-fA-F]{6}$/.test(x)).slice(0, 12).join(",");
-function cleanProduct(p) {
+export function cleanProduct(p) {
   if (!p || typeof p !== "object" || !Number.isInteger(p.id) || p.id < 0 || p.id > 1e6) return null;
   const m = T(p.m, 80), price = Nn(p.p, 0, 1e8);
   if (!m || price <= 0) return null;
   const col = typeof p.col === "string" && (HEX(p.col, "") || IMG(p.col)) ? p.col : "#6b7280";
   const o = Nn(p.o, 0, 1e8);
   const sizes=SZ(p.sz).split(",").filter(Boolean), colors=CLR(p.clr).split(",").map(x=>x.slice(0,x.lastIndexOf(":")).trim()).filter(Boolean);
+  const rawCimgs=obj(p.cimgs),cimgs={};
+  for(const color of colors){const images=Array.isArray(rawCimgs[color])?rawCimgs[color].filter(IMG).slice(0,5):[];if(images.length)cimgs[color]=images;}
   let vstk=null;
   if(p.vstk&&typeof p.vstk==="object"&&!Array.isArray(p.vstk)){
     vstk={};
@@ -160,7 +162,7 @@ function cleanProduct(p) {
     id: p.id, b: T(p.b, 40) || "অন্যান্য", m, c: p.c === "sale" ? "sale" : "new", imp: !!p.imp, p: price, o: o > price ? o : 0,
     t: ART.includes(p.t) ? p.t : "tee", sz: SZ(p.sz), clr: CLR(p.clr), fab: T(p.fab, 80), fit: T(p.fit, 80), care: T(p.care, 200),
     stk: Math.floor(Nn(p.stk, -1, 1e6)), note: T(p.note, 600), cat: T(p.cat, 30), r: Nn(p.r, 0, 5), n: Nn(p.n, 0, 1e6), col,
-    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [], vstk,
+    imgs: Array.isArray(p.imgs) ? p.imgs.filter(IMG).slice(0, 8) : [], cimgs, vstk,
   };
 }
 function cleanSite(s) {
@@ -366,7 +368,7 @@ export default async (req, context) => {
       if(!Array.isArray(body.items)||!body.items.length||body.items.length>20)return J({error:"অর্ডারে পণ্য যোগ করুন"},400);
       const state=(await getStore({name:"shop",consistency:"strong"}).get("state",{type:"json"}))||{};
       const catalog=Array.isArray(state.catalog)?state.catalog:[];
-      if(!catalog.length)return J({error:"অ্যাডমিন প্যানেল থেকে পণ্যের ক্যাটালগ সার্ভারে সিঙ্ক করুন"},503);
+      if(!catalog.length)return J({error:"এই মুহূর্তে অর্ডার গ্রহণ করা যাচ্ছে না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।"},503);
       const items=[];
       for(const raw of body.items){
         const id=Number(raw?.id),p=catalog.find(x=>x.id===id),quantity=Number(raw?.quantity),size=T(raw?.size,20),color=T(raw?.color,30);
@@ -380,11 +382,24 @@ export default async (req, context) => {
         items.push({productId:id,name:p.m,category:p.b,size,color,quantity,unitPrice:p.p,lineTotal:p.p*quantity});
       }
       const subtotal=items.reduce((n,x)=>n+x.lineTotal,0),db=await mongoDb(),orders=db.collection("orders");
+      const requestId=typeof body.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.requestId)?body.requestId:"";
       await orders.createIndex({orderId:1},{unique:true});await orders.createIndex({createdAt:-1});
-      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",deliveryStatus:"confirmed",source:"বসরভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
-      await orders.insertOne(order);
+      if(requestId){
+        await orders.createIndex({requestId:1},{unique:true,sparse:true});
+        const previous=await orders.findOne({requestId});
+        if(previous)return J({ok:true,confirmed:true,orderId:previous.orderId,status:previous.status||"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
+      }
+      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"received",deliveryStatus:"pending_confirmation",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null},...(requestId?{requestId}:{})};
+      try{await orders.insertOne(order)}
+      catch(error){
+        if(requestId&&error?.code===11000){
+          const previous=await orders.findOne({requestId});
+          if(previous)return J({ok:true,confirmed:true,orderId:previous.orderId,status:previous.status||"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
+        }
+        throw error;
+      }
       const sheet=await syncOrderToSheet(db,order);
-      return J({ok:true,confirmed:true,orderId:order.orderId,status:"confirmed",sheetSync:sheet.status,message:"অর্ডার নিশ্চিত হয়েছে",warning:sheet.status==="synced"?"": "অর্ডার MongoDB-তে নিরাপদে সংরক্ষিত; Google Sheets-এ পাঠানো বাকি আছে"});
+      return J({ok:true,confirmed:true,orderId:order.orderId,status:"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
     }
     if(path==="/api/orders"&&method==="GET"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
@@ -395,7 +410,7 @@ export default async (req, context) => {
     const statusMatch=path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/status$/);
     if(statusMatch&&method==="POST"){
       if(!(await adminOf(req)))return J({error:"অনুমতি নেই"},401);
-      const body=await bodyOf(req),allowed=["confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
+      const body=await readJSON(req,2000),allowed=["pending_confirmation","confirmed","processing","ready_for_delivery","out_for_delivery","delivered","cancelled"],status=String(body.status||"");
       if(!allowed.includes(status))return J({error:"অবৈধ ডেলিভারি স্ট্যাটাস"},400);
       const db=await mongoDb(),result=await db.collection("orders").updateOne({orderId:statusMatch[1]},{$set:{deliveryStatus:status,updatedAt:new Date().toISOString()}});
       if(!result.matchedCount)return J({error:"অর্ডার পাওয়া যায়নি"},404);
@@ -419,6 +434,10 @@ export default async (req, context) => {
     }
     return J({ error: "not found" }, 404);
   } catch (e) {
+    if(path==="/api/orders"&&method==="POST"){
+      console.error("order submission failed:",e&&e.message);
+      return J({error:"অর্ডারটি এখনই গ্রহণ করা যাচ্ছে না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন অথবা ফোনে যোগাযোগ করুন।"},503);
+    }
     if (e && e.status) return J({ error: e.message }, e.status);
     if (e && e.message === "MONGODB_URI not configured") return J({ error: "MongoDB Atlas সংযোগ সেট করা নেই" }, 503);
     console.error("api error:", e && e.message);
