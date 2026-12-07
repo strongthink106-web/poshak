@@ -223,3 +223,14 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
  .poshak-default-banner-copy strong{font-size:15px!important}
  .poshak-default-banner-copy span{font-size:9px!important}
 }
+
+
+/* Three banner modes: single image, two-image split, or full-width swipe gallery. */
+#slides>div.is-colors{overflow:hidden!important}
+#slides .slide-color-track{position:absolute;inset:0;display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;background:#eadcc6}
+#slides .slide-color-track::-webkit-scrollbar{display:none}
+#slides .slide-color-track img{display:block;flex:0 0 100%;width:100%;height:100%;min-width:100%;object-fit:cover;object-position:center 35%;scroll-snap-align:start}
+#slides .slide-color-hint{position:absolute;z-index:4;right:9px;top:9px;padding:4px 8px;border-radius:999px;background:rgba(45,32,21,.62);color:#fff;font-size:9px;line-height:1.4;pointer-events:none;backdrop-filter:blur(4px)}
+.poshak-default-banner.is-colors .slide-color-track{position:absolute;inset:0}
+.poshak-default-banner.is-colors .slide-color-track img{opacity:.95}
+@media(max-width:480px){#slides .slide-color-hint{font-size:8px;top:7px;right:7px}}
