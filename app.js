@@ -628,7 +628,7 @@ function applyHero(){
  const deck=heroScenePhotos();if(heroSceneIndex>=deck.length)heroSceneIndex=0;
  const scene=deck[heroSceneIndex]||deck[0],art=$("heroArtwork"),dots=$("heroSceneDots");
  $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
- const img=(src,alt,cls)=>'<img class="'+cls+'" src="'+String(src||"").replace(/"/g,"%22")+'" alt="'+alt+'" loading="lazy">';
+ const img=(src,alt,cls)=>'<img class="'+cls+'" src="'+String(src||"").replace(/"/g,"%22")+'" alt="'+alt+'" loading="eager" decoding="async">';
  const thumbs=[["পুরুষ",MODEL_PHOTOS.men[0]],["নারী",MODEL_PHOTOS.women[1]],["শিশু",MODEL_PHOTOS.kids[0]]];
  art.innerHTML='<div class="hero-art-side hero-art-left">'+img(scene.main,"বস্ত্র ভবন ফ্যাশন কালেকশন","hero-art-photo")+'</div>'+
  '<div class="hero-art-center"><span class="hero-art-crown">✦</span><div class="hero-art-brand">'+brandMarkup()+'</div><strong>BOSTRO BHOBON</strong><small>'+scene.title+'</small><div class="hero-art-thumbs">'+thumbs.map(x=>'<span>'+img(x[1],x[0],"")+'<i>'+x[0]+'</i></span>').join("")+'</div><div class="hero-art-promise">PREMIUM QUALITY · YOUR STYLE · OUR CARE</div></div>'+
