@@ -124,7 +124,7 @@ function card(p){
     </div>
     <div class="flex flex-1 flex-col p-3">
       <div class="text-[11px] font-medium text-gray-500 cf-brand">${p.b}${p.cat?" · "+p.cat:""}</div>
-      <h3 class="text-sm font-semibold leading-snug">${p.m}</h3>
+      <h3 class="text-sm font-semibold leading-snug">${p.m}</h3><div class="card-quick-meta">${sz.length?'<span>সাইজ উপলব্ধ</span>':""}${cl.length?'<span>রং · '+cl.length+'টি</span>':""}${p.o>p.p?'<span class="quick-offer">অফার</span>':""}</div>
       <div class="mt-1 text-[11px] text-amber-500 cf-rat">${p.r?stars(p.r)+` <span class="text-gray-500">${p.r.toLocaleString("en-IN")} (${bn(p.n)})</span>`:""}</div>
       <div class="mt-1.5 space-y-1 text-[11px] text-gray-600">
         ${sz.length?`<div class="cf-sz truncate">📏 ${sz.slice(0,5).join(" · ")}${sz.length>5?" …":""}</div>`:""}
