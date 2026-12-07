@@ -13,13 +13,13 @@ test("keeps up to twelve valid images for each configured colour only", () => {
     clr: "লাল:#ff0000,নীল:#0000ff",
     imgs: [img(1)],
     cimgs: {
-      "লাল": [img(2), img(3), img(4), img(5), img(6), img(7)],
+      "লাল": Array.from({ length: 12 }, (_, i) => img(i + 2)),
       "নীল": ["javascript:alert(1)", img(8)],
       "অন্য রং": [img(9)]
     }
   });
   assert.deepEqual(product.cimgs, {
-    "লাল": [img(2), img(3), img(4), img(5), img(6), img(7)],
+    "লাল": Array.from({ length: 12 }, (_, i) => img(i + 2)),
     "নীল": [img(8)]
   });
   assert.deepEqual(product.imgs, [img(1)]);
