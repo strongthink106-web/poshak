@@ -20,6 +20,12 @@ test.beforeEach(async ({ page }) => {
   page.on("pageerror", error => console.log("STOREFRONT_PAGE_ERROR:", error.message));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#grid [data-open]")).not.toHaveCount(0, { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#why>.space-y-3");
+    return el && el.style.getPropertyValue("grid-template-columns").includes("repeat(2");
+  }, null, { timeout: 10000 });
+  await page.waitForTimeout(900);
+  await expect(page.locator("#pop")).toBeHidden();
 });
 
 test("Bengali and English search both return matching products", async ({ page }) => {
