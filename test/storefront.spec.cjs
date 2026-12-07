@@ -223,3 +223,37 @@ test("admin can sign in, open order management, and submit a delivery status upd
   expect(statusHeaders["x-csrf-token"]).toBe("mock-csrf-token");
   expect(statusHeaders["content-type"]).toContain("application/json");
 });
+
+test("retrying a timed-out order reuses its idempotency key instead of duplicating the order", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("cart2", JSON.stringify([
+    { id: 0, sz: "M", cl: "নেভি", q: 1 }
+  ])));
+  let calls = 0, requestIds = [];
+  await page.route(url => url.pathname === "/api/orders" && url.search === "", async route => {
+    if (route.request().method() !== "POST") return route.continue();
+    calls++;
+    requestIds.push(route.request().postDataJSON().requestId);
+    if (calls === 1) {
+      await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "যোগাযোগ বিচ্ছিন্ন হয়েছে" }) });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      ok: true, confirmed: true, orderId: "BSB-RETRY-0001", status: "received"
+    }) });
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator('nav [data-n="cart"]').click();
+  await page.locator('#cartOrderForm input[name="name"]').fill("Retry Customer");
+  await page.locator('#cartOrderForm input[name="phone"]').fill("01712345678");
+  await page.locator('#cartOrderForm select[name="deliveryArea"]').selectOption("শহরের মধ্যে");
+  await page.locator('#cartOrderForm input[name="district"]').fill("ঢাকা");
+  await page.locator('#cartOrderForm input[name="subdistrict"]').fill("ধানমন্ডি");
+  await page.locator('#cartOrderForm textarea[name="address"]').fill("Test address");
+  await page.locator('#cartOrderForm button[type="submit"]').click();
+  await expect(page.locator("#cartOrderError")).toContainText("যোগাযোগ বিচ্ছিন্ন");
+  await page.locator('#cartOrderForm button[type="submit"]').click();
+  await expect(page.locator("#sheet")).toContainText("BSB-RETRY-0001");
+  expect(calls).toBe(2);
+  expect(requestIds[0]).toMatch(/^[0-9a-f-]{36}$/i);
+  expect(requestIds[1]).toBe(requestIds[0]);
+});
