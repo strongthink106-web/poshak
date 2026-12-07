@@ -199,3 +199,27 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
  .brand-story-visual,.brand-story-visual img{min-height:148px!important}
 }
 @media(prefers-reduced-motion:reduce){#heroArtwork,#heroBox{transition:none!important}}
+
+
+/* Spacious promotional banner layouts: never squeeze three images together. */
+#slides>div{min-height:154px!important;overflow:hidden!important;border-radius:14px!important}
+#slides>div.is-double .slide-image-pair,
+#slides>div.is-single .slide-image-pair{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;background:#f7efe3}
+#slides>div.is-single .slide-image-pair{display:block;padding:0}
+#slides .slide-image-pair img{width:100%;height:100%;min-width:0;object-fit:cover;object-position:center 35%;border-radius:9px}
+#slides>div.is-double .slide-image-pair img{border-radius:9px}
+#slides>div.is-single .slide-image-pair img{border-radius:0}
+#slides>div[data-sl] .absolute.inset-x-0{z-index:2}
+.poshak-default-banner{min-height:154px!important;padding:12px!important}
+.poshak-default-banner.is-double .poshak-default-banner-art{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#eadcc6}
+.poshak-default-banner.is-double .poshak-default-banner-art img{width:100%;height:100%;min-width:0;object-fit:cover;border-radius:9px;opacity:1}
+.poshak-default-banner.is-double:after{background:linear-gradient(0deg,rgba(40,28,17,.82),rgba(40,28,17,.08) 72%)}
+.poshak-default-banner.is-double .poshak-default-banner-copy{max-width:92%;align-self:flex-end;padding:8px 10px;border-radius:9px;background:rgba(55,38,22,.56);backdrop-filter:blur(5px)}
+@media(max-width:480px){
+ #slides>div{min-height:138px!important}
+ .poshak-default-banner{min-height:138px!important}
+ #slides>div.is-double .slide-image-pair{gap:4px;padding:4px}
+ .poshak-default-banner.is-double .poshak-default-banner-art{gap:4px;padding:4px}
+ .poshak-default-banner-copy strong{font-size:15px!important}
+ .poshak-default-banner-copy span{font-size:9px!important}
+}
