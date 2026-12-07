@@ -288,3 +288,26 @@ test("product colour selection uses visual swatches without showing colour-name 
   await expect(swatches.nth(1)).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#detail")).not.toContainText("উপলব্ধ রং");
 });
+
+
+test("online-only customer copy never advertises a physical showroom", async ({ page }) => {
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({
+      ofr: { on: "1", pop: "1" },
+      txt: {
+        "trust.3": "শোরুমে দেখে কিনুন",
+        "why.t": "কেন আমাদের শোরুম",
+        "why.1t": "শোরুমে সরাসরি দেখুন",
+        "why.1d": "কাপড় ছুঁয়ে, রং মিলিয়ে, ট্রায়াল দিয়ে তবেই কিনুন।"
+      },
+      site: { story: { title: "আমাদের শোরুম" } }
+    })
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#why").evaluate(el => el.classList.remove("hidden"));
+  await expect(page.locator("#trust")).not.toContainText("শোরুম");
+  await expect(page.locator("#why")).not.toContainText("শোরুম");
+  await expect(page.locator("#why")).toContainText("ঘরে বসেই পছন্দের পোশাক অর্ডার করুন");
+  await expect(page.locator("#storyName")).not.toContainText("শোরুম");
+});
