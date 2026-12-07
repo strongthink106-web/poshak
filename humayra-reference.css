@@ -341,7 +341,7 @@ nav.fixed{border-top:1px solid #e9dcc7!important;border-radius:14px 14px 0 0!imp
 #heroArtwork{position:relative!important;display:block!important;width:100%!important;height:clamp(190px,43vw,470px)!important;min-height:190px!important;overflow:hidden!important;background:#e8dfd4!important;isolation:isolate!important}
 #heroArtwork .hero-banner-photo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 30%!important;filter:none!important;transition:opacity .6s ease!important}
 #heroArtwork .hero-banner-overlay,#heroArtwork .hero-banner-mark{display:none!important}
-#heroSceneDots{position:absolute!important;z-index:5!important;right:16px!important;bottom:12px!important;display:flex!important;gap:7px!important}
+#heroSceneDots{position:relative!important;z-index:5!important;align-self:flex-end!important;right:auto!important;bottom:auto!important;margin:-28px 16px 5px 0!important;display:flex!important;gap:7px!important}
 #heroSceneDots button{width:8px!important;height:8px!important;padding:0!important;border:1px solid #fff!important;border-radius:50%!important;background:rgba(30,25,20,.35)!important;box-shadow:0 1px 4px #0005!important}
 #heroSceneDots button[aria-current="true"]{width:24px!important;border-radius:8px!important;background:#fff!important}
 #heroBox>.hero-copy{position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;max-width:none!important;margin:0!important;padding:16px 14px 20px!important;background:#fff!important;text-align:center!important}
