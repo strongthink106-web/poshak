@@ -621,16 +621,37 @@ const HERO=Object.assign({on:"1",th:"warm",c1:"#ead7b6",c2:"#fff8eb",img:MODEL_P
 const tx=(k,d)=>TXTS[k]||d;
 function applyTxt(){document.querySelectorAll("[data-t]").forEach(el=>{if(el.dataset.d===undefined)el.dataset.d=el.textContent;el.textContent=TXTS[el.dataset.t]||el.dataset.d})}
 function applyVis(){for(const[k]of SECS)if($(k)&&VIS[k]!==undefined)$(k).classList.toggle("hidden",!!VIS[k]);const whyGrid=$("why")&&$("why").querySelector(".space-y-3");if(whyGrid){whyGrid.style.setProperty("display","grid","important");whyGrid.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important")}const trustGrid=$("trust")&&$("trust").querySelector(".tr");if(trustGrid){trustGrid.style.setProperty("display","grid","important");trustGrid.style.setProperty("grid-template-columns","repeat(2,minmax(0,1fr))","important")}if(String(HERO.on)==="0")$("hero").classList.add("hidden");if(typeof applySlides==="function")applySlides()}
-function applyHero(){const b=$("heroBox"),dk=lum(HERO.c1)<.55;
-  b.style.background=`radial-gradient(120% 120% at 100% 0%,${HERO.c1} 0,${HERO.c2} 100%)`;
-  $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
-  const fg=dk?"#fff":"#0f172a",g=$("heroGo"),o=$("heroOf");
-  $("heroT").style.color=fg;$("heroS").style.color=dk?"#cbd5e1":"#475569";$("heroL").style.color=dk?"#94a3b8":"#64748b";
-  g.style.setProperty("background-color",dk?"#fff":"var(--ac,#7f1d3f)","important");g.style.setProperty("color",dk?"#0f172a":"#fff","important");o.style.background=dk?"transparent":"#fff";o.style.color=fg;o.style.borderColor=dk?"rgba(255,255,255,.4)":"#d1d5db";
-  const ph=$("heroPh");
-  if(HERO.img){ph.classList.add("has-custom-image");ph.innerHTML=`<img src="${HERO.img}" alt="" class="h-full w-full object-contain" style="filter:drop-shadow(0 16px 14px rgba(15,23,42,.25))">`;return}ph.classList.remove("has-custom-image");
-  const pk=v=>/^\d+$/.test(String(v))?byId(+v):null,a=pk(HERO.p1)||P.find(x=>x.t==="panjabi")||P[0],c=pk(HERO.p2)||P.find(x=>x.t==="saree")||P[1]||a;
-  if(a)ph.innerHTML=`<div class="-mr-5 h-[86%] w-[56%]" style="transform:rotate(-7deg);filter:drop-shadow(0 16px 14px rgba(15,23,42,.25))">${garment(a.col,a.t,"b")}</div><div class="h-full w-[56%]" style="transform:rotate(6deg);filter:drop-shadow(0 18px 16px rgba(15,23,42,.28))">${garment(c.col,c.t)}</div>`}
+const HERO_SCENES=[
+ {title:"নতুন কালেকশন",sub:"নারী, পুরুষ ও শিশুদের বাছাই করা পোশাক",left:MODEL_PHOTOS.women[0],right:MODEL_PHOTOS.men[0],tone:"warm"},
+ {title:"নিজস্ব স্টাইল",sub:"প্রতিদিনের পছন্দে নতুন রঙ ও নতুন ডিজাইন",left:MODEL_PHOTOS.men[1],right:MODEL_PHOTOS.women[1],tone:"sand"},
+ {title:"পরিবারের সবার জন্য",sub:"শিশু থেকে বড়দের জন্য আরামদায়ক কালেকশন",left:MODEL_PHOTOS.kids[0],right:MODEL_PHOTOS.couple,tone:"cream"},
+ {title:"উৎসবের আয়োজন",sub:"বিশেষ দিনের জন্য বাছাই করা ফ্যাশন",left:MODEL_PHOTOS.women[2],right:MODEL_PHOTOS.women[0],tone:"gold"}
+];
+let heroSceneManual=null;
+function heroSceneForToday(){return Math.floor(Date.now()/86400000/3)%HERO_SCENES.length}
+function paintHeroScene(index){
+ const art=$("heroArtwork"),dots=$("heroSceneDots");if(!art||!dots)return;
+ const scene=HERO_SCENES[index],brand=esc(SITE.name||"বস্ত্র ভবন"),english="BOSTRO BHOBON";
+ const left=(index===0&&HERO.img)?HERO.img:scene.left;
+ art.dataset.scene=String(index);
+ art.innerHTML=`<div class="hero-art-photo hero-art-left"><img src="${left}" alt="${scene.title}" loading="eager"></div>
+ <div class="hero-art-center"><span class="hero-art-spark">✦</span><strong class="hero-art-brand">${brand}</strong><small class="hero-art-en">${english}</small><span class="hero-art-scene">${scene.title}</span><div class="hero-art-thumbs"><span><img src="${MODEL_PHOTOS.men[0]}" alt=""><b>পুরুষ</b></span><span><img src="${MODEL_PHOTOS.women[1]}" alt=""><b>নারী</b></span><span><img src="${MODEL_PHOTOS.kids[0]}" alt=""><b>শিশু</b></span></div><small class="hero-art-promise">PREMIUM QUALITY · YOUR STYLE · OUR CARE</small></div>
+ <div class="hero-art-photo hero-art-right"><img src="${scene.right}" alt="${scene.title}" loading="lazy"></div>
+ <div class="hero-art-caption">${scene.sub}</div>`;
+ dots.innerHTML=HERO_SCENES.map((s,i)=>`<button type="button" data-hero-scene="${i}" aria-label="হিরো থিম ${i+1}: ${s.title}" aria-current="${i===index?"true":"false"}"></button>`).join("");
+}
+function applyHero(){
+ const b=$("heroBox"),dk=lum(HERO.c1)<.55;
+ b.style.background=`radial-gradient(120% 120% at 100% 0%,${HERO.c1} 0,${HERO.c2} 100%)`;
+ $("hero").classList.toggle("hidden",String(HERO.on)==="0"||!!VIS.hero);
+ const fg=dk?"#fff":"#0f172a",g=$("heroGo"),o=$("heroOf");
+ $("heroT").style.color=fg;$("heroS").style.color=dk?"#cbd5e1":"#475569";$("heroL").style.color=dk?"#94a3b8":"#64748b";
+ g.style.setProperty("background-color",dk?"#fff":"var(--ac,#7f1d3f)","important");g.style.setProperty("color",dk?"#0f172a":"#fff","important");o.style.background=dk?"transparent":"#fff";o.style.color=fg;o.style.borderColor=dk?"rgba(255,255,255,.4)":"#d1d5db";
+ const ph=$("heroPh");if(ph)ph.innerHTML="";
+ const index=heroSceneManual===null?heroSceneForToday():heroSceneManual;
+ paintHeroScene(index);
+}
+$("heroSceneDots")?.addEventListener("click",e=>{const b=e.target.closest("[data-hero-scene]");if(!b)return;heroSceneManual=Number(b.dataset.heroScene);paintHeroScene(heroSceneManual)});
 function readHero(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8e6){toast("শুধু jpg/png/webp, ৮MB এর মধ্যে");return}
   const im=new Image(),fr=new FileReader();im.onload=async()=>{const m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/jpeg",.82);
     if(API_OK){try{const r=await fetch("/api/upload",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin",body:JSON.stringify({data:u})});const jj=await r.json();if(!r.ok){toast("⚠️ "+(jj.error||"আপলোড হয়নি"));return}u=jj.url}catch(e){toast("⚠️ আপলোড হয়নি");return}}
