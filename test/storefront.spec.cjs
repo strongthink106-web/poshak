@@ -107,3 +107,21 @@ test("contact sheet and bottom navigation never expose placeholder phone or What
   await expect(page.locator('#sheet a[href^="tel:"]')).toHaveCount(0);
   await expect(page.locator('#sheet a[href*="wa.me"]')).toHaveCount(0);
 });
+
+test("configured shop phone and WhatsApp numbers produce working contact actions", async ({ page }) => {
+  await page.route("**/api/state", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({
+      ofr: { on: "1", pop: "1" },
+      cfg: { tel: "01712345678", wa: "8801712345678", email: "shop@example.com", addr: "Dhaka, Bangladesh" }
+    })
+  }));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("#grid [data-open]")).not.toHaveCount(0, { timeout: 10000 });
+  await expect(page.locator('nav [data-n="call"]')).toBeVisible();
+  await expect(page.locator('nav [data-n="wa"]')).toBeVisible();
+  await page.locator("#helpFab").click();
+  await expect(page.locator('#sheet a[href="tel:01712345678"]')).toHaveCount(1);
+  await expect(page.locator('#sheet a[href*="wa.me/8801712345678"]')).toHaveCount(1);
+  await expect(page.locator('#sheet a[href^="mailto:shop@example.com"]')).toHaveCount(1);
+});
