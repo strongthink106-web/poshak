@@ -272,7 +272,7 @@ function showDetail(id,keep){
   '<div class="order-summary"><div><span>পণ্যের মূল্য</span><strong>'+fmt(p.p)+'</strong></div><div><span>পরিমাণসহ মোট</span><strong id="orderSubtotal">'+fmt(p.p)+'</strong></div><div><span>ডেলিভারি চার্জ</span><strong>ঠিকানা অনুযায়ী জানানো হবে</strong></div><div class="order-summary-final"><span>চূড়ান্ত মোট</span><strong id="orderFinalTotal">'+fmt(p.p)+'</strong></div><p>জেলা ও ঠিকানা অনুযায়ী ডেলিভারি চার্জ নিশ্চিত করে চূড়ান্ত মোট জানানো হবে।</p></div>'+
   '<p class="order-payment-note">পেমেন্ট: অর্ডার নিশ্চিত করার সময় জানানো হবে।</p>'+
   '<button class="order-submit" type="submit" form="productOrderForm" '+(out?'disabled':"")+'>'+(out?"স্টক শেষ":"অর্ডার কনফার্ম করুন")+'</button>'+
-  '<p class="order-note">অর্ডারের তথ্য WhatsApp-এ পাঠানো হবে। অর্ডার পাঠানোর আগে পণ্য, সাইজ, পরিমাণ ও ঠিকানা যাচাই করুন।</p></section>'+
+  '<p class="order-note">অর্ডার নিশ্চিত করলে তা সরাসরি MongoDB-তে সংরক্ষিত হবে। Google Sheets সাময়িক বন্ধ থাকলে অ্যাডমিন প্যানেল থেকে পরে Sync করা যাবে।</p></section>'+
   '<section class="detail-delivery"><strong>🚚 পাঠানো ও ডেলিভারি</strong>ডেলিভারি চার্জ ও সম্ভাব্য সময় আপনার ঠিকানা অনুযায়ী অর্ডার নিশ্চিত করার সময় জানানো হবে। কোনো সমস্যা হলে দোকানের সঙ্গে যোগাযোগ করুন।</section>'+
   '<section class="detail-reviews"><h2>রেটিং ও মন্তব্য</h2><div class="review-stars" aria-label="রেটিং দিন">'+[1,2,3,4,5].map(i=>'<button type="button" data-rating="'+i+'" aria-label="'+i+' তারা" class="'+(REVIEW_RATING>=i?"is-picked":"")+'">★</button>').join("")+'</div><p class="review-muted">এখনও কোনো মতামত প্রকাশিত হয়নি। আপনার অভিজ্ঞতা আমাদের জানান।</p><form id="reviewForm" class="review-form"><input name="reviewer" maxlength="80" placeholder="আপনার নাম (ঐচ্ছিক)"><textarea name="review" required maxlength="1200" placeholder="পণ্যটি সম্পর্কে আপনার মতামত লিখুন"></textarea><button type="submit">মতামত পাঠান</button></form><p class="order-note">মতামতটি দোকানের WhatsApp নম্বরে পাঠানো হবে।</p></section>'+
   contactHtml+'<section class="detail-related"><h2>আপনার আরও পছন্দ হতে পারে</h2><div class="grid grid-cols-2 gap-3">'+relatedHtml+'</div></section></div>';
@@ -337,16 +337,19 @@ async function integrationsView(){
  openSheet(`<h3 class="mb-2 text-lg font-bold">🔗 ডেটাবেস ও Google Sheets</h3><p class="text-sm text-gray-500">সংযোগের অবস্থা যাচাই হচ্ছে…</p>`);
  try{const r=await fetch("/api/integrations",{credentials:"same-origin"}),j=await r.json();if(!r.ok)throw new Error(j.error||"স্ট্যাটাস পাওয়া যায়নি");
  openSheet(`<h3 class="mb-3 text-lg font-bold">🔗 ইন্টিগ্রেশন স্ট্যাটাস</h3>
- <div class="rounded-xl border p-3"><b>MongoDB Atlas</b><p class="mt-1 text-sm">${j.mongo.connected?"সংযুক্ত ও Ping সফল":j.mongo.configured?"কনফিগার করা, কিন্তু সংযোগ ব্যর্থ":"MONGODB_URI সেট করা নেই"}</p><small class="text-gray-500">Database: ${esc(j.mongo.database)}</small></div>
- <div class="mt-3 rounded-xl border p-3"><b>Google Sheets</b><p class="mt-1 text-sm">${j.googleSheets.configured?"Credentials কনফিগার করা":"Credentials অসম্পূর্ণ"}</p><small class="text-gray-500">Tab: ${esc(j.googleSheets.tab)}</small></div>
+ <div class="rounded-xl border p-3"><b>MongoDB Atlas</b><p class="mt-1 text-sm">${j.mongo.connected?"সংযুক্ত ও Ping সফল":j.mongo.configured?"কনফিগার করা, কিন্তু সংযোগ ব্যর্থ":"MONGODB_URI সেট করা নেই"}</p><small class="text-gray-500">Database: ${esc(j.mongo.database)} · মোট অর্ডার: ${j.mongo.totalOrders||0} · Sheets Sync বাকি: ${j.mongo.pendingOrders||0}</small></div>
+ <div class="mt-3 rounded-xl border p-3"><b>Google Sheets</b><p class="mt-1 text-sm">${j.googleSheets.connected?"সংযুক্ত ও API পরীক্ষা সফল":j.googleSheets.configured?"Credentials আছে, কিন্তু API সংযোগ ব্যর্থ":"Credentials অসম্পূর্ণ"}</p><small class="text-gray-500">Tab: ${esc(j.googleSheets.tab)}${j.googleSheets.error?" · "+esc(j.googleSheets.error):""}</small></div>
  <p class="mt-3 text-xs text-gray-500">কোনো API key বা private key ওয়েবসাইটে দেখানো হয় না। এগুলো Netlify Environment Variables-এ রাখতে হবে।</p><button data-s="menu" class="mt-4 w-full rounded-xl border py-3">← অ্যাডমিন মেনু</button>`);
  }catch(e){openSheet(`<h3 class="text-lg font-bold">ইন্টিগ্রেশন স্ট্যাটাস</h3><p class="mt-3 text-sm text-rose-600">${esc(e.message)}</p>`)}
 }
 async function ordersView(){
  openSheet(`<h3 class="text-lg font-bold">🧾 অর্ডার ম্যানেজমেন্ট</h3><p class="py-5 text-sm text-gray-500">MongoDB থেকে অর্ডার লোড হচ্ছে…</p>`);
- try{const r=await fetch("/api/orders?limit=100",{credentials:"same-origin"}),j=await r.json();if(!r.ok)throw new Error(j.error||"অর্ডার লোড হয়নি");
- const rows=j.orders||[];
+ try{
+  await fetch("/api/orders/sync-pending",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin"}).catch(()=>{});
+  const r=await fetch("/api/orders?limit=100",{credentials:"same-origin"}),j=await r.json();if(!r.ok)throw new Error(j.error||"অর্ডার লোড হয়নি");
+ const rows=j.orders||[],pending=rows.filter(o=>o.sheetSync?.status!=="synced").length;
  openSheet(`<h3 class="mb-2 text-lg font-bold">🧾 অর্ডার ম্যানেজমেন্ট (${rows.length})</h3>
+ <div class="mb-3 rounded-xl border p-3 text-sm">Sheets Sync বাকি: <b>${pending}</b><button data-sync-pending class="mt-2 w-full rounded-lg border py-2 font-semibold">সব Pending অর্ডার আবার Sync করুন</button></div>
  ${rows.length?rows.map(o=>`<article class="mb-3 rounded-xl border p-3"><div class="flex flex-wrap justify-between gap-2"><b>${esc(o.orderId)}</b><span class="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">নিশ্চিত</span></div><p class="mt-1 text-sm font-semibold">${esc(o.customer?.name)} · ${esc(o.customer?.phone)}</p><p class="text-xs text-gray-500">${esc(o.customer?.district)} / ${esc(o.customer?.subdistrict)}</p><p class="mt-2 text-sm">${(o.items||[]).map(x=>esc(x.name)+" × "+x.quantity+" ("+fmt(x.lineTotal)+")").join("<br>")}</p><div class="mt-2 flex justify-between text-sm"><b>মোট: ${fmt(o.subtotal||0)}</b><span class="text-xs ${o.sheetSync?.status==="synced"?"text-emerald-700":"text-amber-700"}">Sheets: ${esc(o.sheetSync?.status||"pending")}</span></div>${o.sheetSync?.status!=="synced"?`<button data-sync="${esc(o.orderId)}" class="mt-3 w-full rounded-lg border border-amber-300 py-2 text-sm font-semibold">Google Sheets-এ আবার পাঠান</button>`:""}</article>`).join(""):"<p class='py-5 text-sm text-gray-500'>এখনো কোনো অর্ডার নেই।</p>"}
  <button data-s="menu" class="mt-2 w-full rounded-xl border py-3">← অ্যাডমিন মেনু</button>`);
  }catch(e){openSheet(`<h3 class="text-lg font-bold">অর্ডার ম্যানেজমেন্ট</h3><p class="mt-3 text-sm text-rose-600">${esc(e.message)}</p><button data-s="integrations" class="mt-3 w-full rounded-xl border py-3">ইন্টিগ্রেশন দেখুন</button>`)}
@@ -387,6 +390,7 @@ function settingsSheet(v){
 function adminAct(t){
   const g=id=>(($(id)||{}).value||"").trim(),num=id=>parseInt(g(id),10)||0,err=m=>{const x=$("err");if(x)x.textContent=m};
   if(t.dataset.adm!==undefined){settingsSheet();return}
+  if(t.dataset.syncPending!==undefined){(async()=>{t.disabled=true;t.textContent="সব অর্ডার Sync হচ্ছে…";try{const r=await fetch("/api/orders/sync-pending",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin"}),j=await r.json();if(!r.ok)throw new Error(j.error||"সিঙ্ক ব্যর্থ");toast("Sync সম্পন্ন · সফল "+j.synced+" · বাকি "+j.failed);ordersView()}catch(e){toast(e.message||"সিঙ্ক ব্যর্থ");t.disabled=false;t.textContent="আবার চেষ্টা করুন"}})();return}
   if(t.dataset.sync){(async()=>{const id=t.dataset.sync;t.disabled=true;t.textContent="পাঠানো হচ্ছে…";try{const r=await fetch("/api/orders/"+encodeURIComponent(id)+"/sync",{method:"POST",headers:{"content-type":"application/json","x-csrf-token":CSRF},credentials:"same-origin"});const j=await r.json();if(!r.ok)throw new Error(j.error||"সিঙ্ক ব্যর্থ");toast("Google Sheets-এ পাঠানো হয়েছে");ordersView()}catch(e){toast(e.message||"সিঙ্ক ব্যর্থ");t.disabled=false;t.textContent="আবার চেষ্টা করুন"}})();return}
   if(t.dataset.pa){const id=+t.dataset.pid,a=t.dataset.pa,s=PS[id]=PS[id]||{};
     if(a==="edit"){editProduct(id);return}
