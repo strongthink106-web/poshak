@@ -105,7 +105,9 @@ test("customer sees a helpful order receipt and must press OK to dismiss it", as
   await expect(page.locator("#sheet")).toBeHidden();
 });
 
-test("contact sheet never exposes placeholder phone or WhatsApp URLs", async ({ page }) => {
+test("contact sheet and bottom navigation never expose placeholder phone or WhatsApp links", async ({ page }) => {
+  await expect(page.locator('nav [data-n="call"]')).toHaveCount(0);
+  await expect(page.locator('nav [data-n="wa"]')).toHaveCount(0);
   await page.locator("#helpFab").click();
   await expect(page.locator("#sheet")).toContainText("যোগাযোগের তথ্য শিগগিরই যোগ করা হবে।");
   await expect(page.locator('#sheet a[href^="tel:"]')).toHaveCount(0);
