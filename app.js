@@ -209,7 +209,7 @@ function contactSheet(){
 $("sheetBody").onclick=e=>{
   const qq=e.target.closest("[data-qd],[data-qu]");if(qq){const i=+(qq.dataset.qd||qq.dataset.qu),x=cart[i];if(x){const p=byId(x.id),n=variantStock(p,x.sz,x.cl),next=Math.max(1,Math.min(9,x.q+(qq.dataset.qu?1:-1)));if(qq.dataset.qu&&n>=0&&next>n){toast("এই ভ্যারিয়েন্টে আর স্টক নেই");return}x.q=next;save();render()}cartSheet();return}
   const b=e.target.closest("[data-rm]");if(b){cart.splice(+b.dataset.rm,1);save();render();cartSheet();return}
-  const t=e.target.closest("[data-adm],[data-s],[data-do],[data-del],[data-edit],[data-pa],[data-sm]");if(t)adminAct(t)};
+  const t=e.target.closest("[data-adm],[data-s],[data-do],[data-del],[data-edit],[data-pa],[data-sm],[data-sync],[data-sync-pending]");if(t)adminAct(t)};
 $("nav").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;
   const n=b.dataset.n;
   if(n==="home"){hideDetail();S.fav=false;$("filters").classList.remove("search-mode");window.scrollTo({top:0,behavior:"smooth"});render()}
