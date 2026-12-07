@@ -246,8 +246,10 @@ function showDetail(id,keep){
   const cl=colorsOf(p),sz=sizesOf(p),hex=selHex(p),selectedSize=SEL.sz||(sz[0]||"ফ্রি সাইজ"),selectedColor=SEL.cl||(cl[0]?.n||"ডিফল্ট"),selectedStock=variantStock(p,selectedSize,selectedColor),out=outOf(p)||selectedStock===0,low=variantStockText(p,selectedSize,selectedColor);
   const d=$("detail"),was=!d.classList.contains("hidden"),top=keep?d.scrollTop:0;cur=id;
   const q=`আসসালামু আলাইকুম, আমি "${p.b} – ${p.m}" (${fmt(p.p)})`+(SEL.sz?`, সাইজ ${SEL.sz}`:"")+(SEL.cl?`, রং ${SEL.cl}`:"")+` সম্পর্কে জানতে চাই।`;
-  const wa=`https://wa.me/${CFG.wa}?text=`+encodeURIComponent(q);
-  const mail=`mailto:${CFG.email}?subject=`+encodeURIComponent(p.b+" – "+p.m)+"&body="+encodeURIComponent(q);
+  const detailTel=String(CFG.tel||"").replace(/[^\\d+]/g,""),detailWa=String(CFG.wa||"").replace(/\\D/g,""),detailEmail=String(CFG.email||"");
+  const detailTelOk=/^\\+?\\d{7,18}$/.test(detailTel),detailWaOk=/^\\d{7,15}$/.test(detailWa),detailEmailOk=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(detailEmail)&&!detailEmail.includes("yourshop.com");
+  const wa=detailWaOk?`https://wa.me/${detailWa}?text=`+encodeURIComponent(q):"";
+  const mail=detailEmailOk?`mailto:${detailEmail}?subject=`+encodeURIComponent(p.b+" – "+p.m)+"&body="+encodeURIComponent(q):"";
   const infoPairs=[["ক্যাটাগরি",p.b],["শ্রেণি",p.cat],["ফ্যাব্রিক",p.fab],["ফিট / স্টাইল",p.fit],["ধোয়ার নিয়ম",p.care],["উৎস",p.imp?"ইম্পোর্টেড":"দেশি"],["উপলব্ধ সাইজ",sz.join(", ")],["উপলব্ধ রং",cl.map(c=>c.n).join(", ")],["অবস্থা",p.c==="new"?"নতুন আগমন":"সেল / ক্লিয়ারেন্স"]].filter(x=>x[1]);
   const infoHtml=infoPairs.map(x=>'<div class="detail-row"><span>•</span><span>'+esc(x[0])+': '+esc(x[1])+'</span></div>').join("");
   const colorHtml=cl.length?'<section class="detail-colors"><h2>রং নির্বাচন করুন</h2><div class="color-chip-row">'+cl.map(c=>'<button type="button" data-cl="'+esc(c.n)+'" aria-pressed="'+(c.n===SEL.cl)+'" class="color-choice '+(c.n===SEL.cl?"is-selected":"")+'"><span class="color-choice-dot" style="background:'+c.h+'"></span><span>'+esc(c.n)+'</span></button>').join("")+'</div></section>':"";
@@ -257,7 +259,8 @@ function showDetail(id,keep){
   const thumbs=productViews.map((v,i)=>'<button type="button" data-gi="'+i+'" aria-label="ছবি '+(i+1)+'">'+garment(v[0],v[1],v[2])+'</button>').join("");
   const ratingHtml=p.r?'<div class="detail-rating">'+stars(p.r)+' <span>'+p.r.toLocaleString("en-IN")+' ('+bn(p.n)+' রিভিউ)</span></div>':'';
   const oldPrice=p.o>p.p?'<span class="old-price">'+fmt(p.o)+'</span><span class="discount-pill">'+Math.round((1-p.p/p.o)*100)+'% ছাড়</span>':"";
-  const contactHtml='<section class="detail-contact"><h2>যোগাযোগ করুন</h2><div class="grid grid-cols-2 gap-3"><a href="'+mail+'" class="flex h-16 items-center justify-center gap-2 rounded-xl border border-gray-200 text-sm font-bold">✉️ ইমেইল</a><a href="'+wa+'" target="_blank" rel="noopener" class="wa flex h-16 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white">💬 WhatsApp</a></div><a href="tel:'+CFG.tel+'" class="mt-3 block rounded-xl border border-gray-200 py-3 text-center text-sm font-bold">📞 '+CFG.tel+'</a></section>';
+  const detailContactLinks=[detailEmailOk?'<a href="'+mail+'" class="flex h-16 items-center justify-center gap-2 rounded-xl border border-gray-200 text-sm font-bold">✉️ ইমেইল</a>':"",detailWaOk?'<a href="'+wa+'" target="_blank" rel="noopener" class="wa flex h-16 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white">💬 WhatsApp</a>':"",detailTelOk?'<a href="tel:'+detailTel+'" class="col-span-2 block rounded-xl border border-gray-200 py-3 text-center text-sm font-bold">📞 '+detailTel+'</a>':""].filter(Boolean);
+  const contactHtml='<section class="detail-contact"><h2>যোগাযোগ করুন</h2>'+(detailContactLinks.length?'<div class="grid grid-cols-2 gap-3">'+detailContactLinks.join("")+'</div>':'<p class="text-sm text-gray-600">যোগাযোগের তথ্য শিগগিরই যোগ করা হবে।</p>')+'</section>';
   const relatedHtml=related(p).map(card).join("");
   d.innerHTML='<div class="detail-toolbar"><button type="button" data-back aria-label="পেছনে যান">‹</button><span>'+esc(p.m)+'</span>'+(ADM?'<button type="button" data-pm="'+p.id+'" aria-label="অপশন">⋮</button>':"")+'</div>'+
   '<div class="detail-content"><div id="dmain">'+garment(mainView[0],mainView[1],mainView[2])+'</div><div class="detail-thumbnails">'+thumbs+'</div>'+
