@@ -1,4 +1,4 @@
-// Fashion House – সার্ভার-সাইড API (Netlify Functions v2 + Netlify Blobs)
+// বস্ত্র ভবন – সার্ভার-সাইড API (Netlify Functions v2 + Netlify Blobs)
 // রুট: GET /api/state · PUT /api/state · POST /api/login · POST /api/logout · GET /api/me
 //      POST /api/upload · GET /api/img/:id · GET /api/health
 import { getStore } from "@netlify/blobs";
@@ -383,7 +383,7 @@ export default async (req, context) => {
       }
       const subtotal=items.reduce((n,x)=>n+x.lineTotal,0),db=await mongoDb(),orders=db.collection("orders");
       await orders.createIndex({orderId:1},{unique:true});await orders.createIndex({createdAt:-1});
-      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",deliveryStatus:"confirmed",source:"বসরভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
+      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"confirmed",deliveryStatus:"confirmed",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null}};
       await orders.insertOne(order);
       const sheet=await syncOrderToSheet(db,order);
       return J({ok:true,confirmed:true,orderId:order.orderId,status:"confirmed",sheetSync:sheet.status,message:"অর্ডার নিশ্চিত হয়েছে",warning:sheet.status==="synced"?"": "অর্ডার MongoDB-তে নিরাপদে সংরক্ষিত; Google Sheets-এ পাঠানো বাকি আছে"});
