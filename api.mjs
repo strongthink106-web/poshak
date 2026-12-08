@@ -1,4 +1,4 @@
-// বস্ত্র ভবন – সার্ভার-সাইড API (Netlify Functions v2 + Netlify Blobs)
+// বস্ত্র ভাবনা – সার্ভার-সাইড API (Netlify Functions v2 + Netlify Blobs)
 // রুট: GET /api/state · PUT /api/state · POST /api/login · POST /api/logout · GET /api/me
 //      POST /api/upload · GET /api/img/:id · GET /api/health
 import { getStore } from "@netlify/blobs";
@@ -390,7 +390,7 @@ export default async (req, context) => {
         const previous=await orders.findOne({requestId});
         if(previous)return J({ok:true,confirmed:true,orderId:previous.orderId,status:previous.status||"received",message:"অর্ডারের অনুরোধ গ্রহণ করা হয়েছে"});
       }
-      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"received",deliveryStatus:"pending_confirmation",source:"বস্ত্র ভবন-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null},...(requestId?{requestId}:{})};
+      const order={orderId:orderId(),createdAt:new Date().toISOString(),status:"received",deliveryStatus:"pending_confirmation",source:"বস্ত্র ভাবনা-website",customer,items,subtotal,currency:"BDT",sheetSync:{status:"pending",lastAttemptAt:null,syncedAt:null,lastError:null},...(requestId?{requestId}:{})};
       try{await orders.insertOne(order)}
       catch(error){
         if(requestId&&error?.code===11000){

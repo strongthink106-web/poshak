@@ -28,6 +28,13 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("#pop")).toBeHidden();
 });
 
+test("storefront brand is consistently Bostro Bhabna", async ({ page }) => {
+  await expect(page).toHaveTitle(/বস্ত্র ভাবনা/);
+  await expect(page.locator("#shopName .brand-bn")).toHaveText("বস্ত্র ভাবনা");
+  await expect(page.locator("#heroBrand .brand-bn")).toHaveText("বস্ত্র ভাবনা");
+  await expect(page.locator("#menuBrandName .brand-bn")).toHaveText("বস্ত্র ভাবনা");
+});
+
 test("Bengali and English search both return matching products", async ({ page }) => {
   await page.locator('nav [data-n="search"]').click();
   await expect(page.locator("#q")).toBeFocused();
